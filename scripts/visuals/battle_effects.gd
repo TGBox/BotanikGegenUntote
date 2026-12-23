@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	for defender: LaneBattle.Defender in _battle.defenders:
 		_track(present, defender, defender.health, BattleField.ground_point(defender.lane, defender.position), Palette.THORN, delta)
 	for enemy: LaneBattle.Enemy in _battle.enemies:
-		_track(present, enemy, enemy.health + enemy.shield, BattleField.ground_point(enemy.lane, enemy.position), Palette.BONE, delta)
+		_track(present, enemy, enemy.health + enemy.shield, BattleField.ground_point(enemy.visible_lane, enemy.position), Palette.BONE, delta)
 	for soil: LaneBattle.GraveSoil in _battle.soils:
 		_track(present, soil, 1.0 - soil.compost_progress, BattleField.ground_point(soil.lane, soil.tile), Palette.VIOLET, delta)
 	for thing: RefCounted in _seen:
@@ -88,12 +88,23 @@ func _track(present: Dictionary, thing: RefCounted, health: float, place: Vector
 	# Only sudden damage flashes, steady bites show in the health bar.
 	if seen.health - health > 8.0:
 		seen.hit_age = 0.0
+	elif health - seen.health > 8.0:
+		_burst_upwards(place, color)
 	seen.age += delta
 	seen.hit_age += delta
 	seen.health = health
 	seen.place = place
 	seen.color = color
 	present[thing] = seen
+
+
+## Shows sudden growth, such as a fed bear or a regrown neighbour.
+func _burst_upwards(place: Vector2, color: Color) -> void:
+	var burst: Burst = Burst.new()
+	burst.origin = place
+	burst.color = color
+	burst.is_rising = true
+	_bursts.append(burst)
 
 
 func _burst_for(thing: RefCounted, seen: Seen) -> void:

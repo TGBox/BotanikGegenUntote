@@ -91,7 +91,7 @@ func _record_victory() -> void:
 	if reward != LevelCatalog.NO_REWARD:
 		_victory_text = "Gewonnen! Neu im Hain: %s" % DefenderCatalog.NAMES[reward]
 	elif Progress.current.levels_won == LevelCatalog.LEVELS.size():
-		_victory_text = "Das Tor ist zu. Der Wald ist gerettet!"
+		_victory_text = "Der Thron ist leer. Der Wald ist gerettet!"
 	Progress.current.selected_level = mini(_level_index + 1, LevelCatalog.LEVELS.size() - 1)
 
 

@@ -45,13 +45,13 @@ text = ""
 horizontal_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="."]
-offset_left = 110.0
-offset_top = 146.0
-offset_right = 1170.0
-offset_bottom = 546.0
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 20
-columns = 3
+offset_left = 40.0
+offset_top = 134.0
+offset_right = 1240.0
+offset_bottom = 602.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 4
 
 [node name="BackButton" type="Button" parent="."]
 offset_left = 110.0

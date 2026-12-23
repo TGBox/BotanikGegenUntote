@@ -9,8 +9,9 @@ var _battle: LaneBattle = null
 var _wave: int = 0
 var _life_rings: int = 0
 var _outcome: LaneBattle.Outcome = LaneBattle.Outcome.RUNNING
+## Known defenders with stun, shot timer, charge and seeds of the previous frame.
 var _defenders: Dictionary = {}
-## Known enemies with the bell timer of the previous frame.
+## Known enemies with the bell and ability timer of the previous frame.
 var _enemies: Dictionary = {}
 var _soils: Dictionary = {}
 var _projectiles: Dictionary = {}
@@ -54,9 +55,12 @@ func _check_defenders(delta: float) -> void:
 	var present: Dictionary = {}
 	var is_biting: bool = false
 	for defender: LaneBattle.Defender in _battle.defenders:
-		present[defender] = true
+		var state: Vector4 = Vector4(defender.stun_time, defender.shot_timer, 1.0 if defender.is_charging else 0.0, defender.seeds)
+		present[defender] = state
 		if not _defenders.has(defender):
 			SoundManager.play_sound("place")
+		else:
+			_check_abilities(defender, _defenders[defender], state)
 		is_biting = is_biting or _is_wolf_biting(defender)
 	for defender: LaneBattle.Defender in _defenders:
 		if not present.has(defender):
@@ -66,6 +70,17 @@ func _check_defenders(delta: float) -> void:
 	if is_biting and _bite_timer <= 0.0 and _battle.outcome == LaneBattle.Outcome.RUNNING:
 		_bite_timer = BITE_INTERVAL
 		SoundManager.play_sound("bite", 0.15)
+
+
+func _check_abilities(defender: LaneBattle.Defender, before: Vector4, now: Vector4) -> void:
+	if now.x > before.x:
+		SoundManager.play_sound("wail", 0.03)
+	if defender.kind == LaneBattle.DefenderKind.BELL_TOAD and now.y > before.y:
+		SoundManager.play_sound("toad")
+	if now.z > before.z:
+		SoundManager.play_sound("stag")
+	if now.w < before.w:
+		SoundManager.play_sound("regrow")
 
 
 func _is_wolf_biting(defender: LaneBattle.Defender) -> bool:
@@ -81,15 +96,23 @@ func _check_enemies() -> void:
 	var present: Dictionary = {}
 	for enemy: LaneBattle.Enemy in _battle.enemies:
 		if not _enemies.has(enemy):
-			if not enemy.leaves_soil:
+			if enemy.is_risen:
 				SoundManager.play_sound("rise")
-		elif enemy.bell_timer < float(_enemies[enemy]):
-			SoundManager.play_sound("bell", 0.03)
-		present[enemy] = enemy.bell_timer
+		else:
+			_check_timers(enemy, _enemies[enemy])
+		present[enemy] = Vector2(enemy.bell_timer, enemy.ability_timer)
 	for enemy: LaneBattle.Enemy in _enemies:
 		if not present.has(enemy) and enemy.health <= 0.0:
 			SoundManager.play_sound("crumble")
 	_enemies = present
+
+
+## A toad also resets the timers, so only full ones count as used.
+func _check_timers(enemy: LaneBattle.Enemy, before: Vector2) -> void:
+	if enemy.bell_timer < before.x and before.x > LaneBattle.BELL_INTERVAL - 0.2:
+		SoundManager.play_sound("bell", 0.03)
+	if enemy.kind == LaneBattle.EnemyKind.HOLLOW_KING and enemy.ability_timer < before.y:
+		SoundManager.play_sound("king", 0.02)
 
 
 func _check_soils() -> void:

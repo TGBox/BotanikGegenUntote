@@ -10,8 +10,9 @@ func _assert_true(condition: bool, message: String) -> bool:
 	return true
 
 
-func test_full_team_refuses_fifth_member() -> bool:
+func test_full_team_refuses_sixth_member() -> bool:
 	var team: TeamSelection = TeamSelection.new()
+	team.toggle(LaneBattle.DefenderKind.SPRING_NYMPH)
 	var added: bool = team.toggle(LaneBattle.DefenderKind.GRIM_BADGER)
 	return _assert_true(not added and team.members.size() == TeamSelection.MAX_SIZE, "Full team must refuse new members")
 
@@ -43,3 +44,14 @@ func test_prepare_drops_locked_and_adds_unlocked() -> bool:
 	var unlocked: Array[LaneBattle.DefenderKind] = [LaneBattle.DefenderKind.THORN_WOLF, LaneBattle.DefenderKind.GRIM_BADGER]
 	team.prepare(unlocked)
 	return _assert_true(team.members == unlocked, "Team must hold exactly the unlocked defenders")
+
+
+func test_every_enemy_has_texts_and_values_and_a_level() -> bool:
+	var introduced: Array[LaneBattle.EnemyKind] = []
+	for index: int in range(LevelCatalog.LEVELS.size()):
+		introduced.append_array(LevelCatalog.new_enemies(index))
+	var complete: bool = introduced.size() == LaneBattle.EnemyKind.size()
+	for kind: LaneBattle.EnemyKind in LaneBattle.EnemyKind.values():
+		complete = complete and EnemyCatalog.NAMES.has(kind) and EnemyCatalog.HINTS.has(kind) and introduced.has(kind)
+		complete = complete and LaneBattle.ENEMY_HEALTH.has(kind) and LaneBattle.ENEMY_SPEED.has(kind) and LaneBattle.ENEMY_DAMAGE.has(kind)
+	return _assert_true(complete, "Every enemy needs texts, values and a first level")

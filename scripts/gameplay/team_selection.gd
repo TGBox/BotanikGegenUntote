@@ -3,7 +3,7 @@ extends RefCounted
 
 ## The defenders the player takes into battle.
 
-const MAX_SIZE: int = 4
+const MAX_SIZE: int = 5
 
 ## Survives scene changes, so the last team is still selected after a battle.
 static var current: TeamSelection = TeamSelection.new()

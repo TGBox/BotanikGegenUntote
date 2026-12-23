@@ -31,9 +31,9 @@ godot --path .
 
 ## 🌲 Prototyp „Wurzelwacht“
 
-Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 4 Verteidiger) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 12 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
 
-Sechs Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den ersten vier je einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+Zwölf Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den ersten zehn je einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
 | Verteidiger | Saft | Aufgabe |
 | --- | --- | --- |
@@ -43,12 +43,25 @@ Sechs Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level
 | Eulenweide | 80 | Schießt 5 Felder weit in die eigene und die Nachbarreihen |
 | Quellnymphe | 60 | Heilt Verteidiger auf den Feldern ringsum |
 | Grimmdachs | 70 | Bewirft Gegner in seiner Reihe mit Totenerde |
+| Weberspinne | 50 | Netze halbieren das Tempo der Gegner, auch in den Nachbarreihen |
+| Glockenunke | 80 | Ruf schiebt Gegner zurück und setzt Glocken und Klagen zurück |
+| Mondfalter | 60 | Gegner in seinem Licht nehmen 50 % mehr Schaden |
+| Moosbär | 90 | Hält viel aus und wächst bis zu dreimal an Totenerde |
+| Geisterhirsch | 110 | Stürmt durch die Reihe und trifft jeden Gegner auf dem Weg |
+| Samenbirke | 70 | Lässt gefallene Nachbarn nachwachsen (bis zu 3 Samen) |
 
 | Gegner | Besonderheit |
 | --- | --- |
 | Knochenknecht | Schwach, kommt in Massen |
 | Glöckner | Weckt mit seiner Glocke alle Totenerde seiner Reihe |
 | Grabfürstin | Macht aus Totenerde einen Schild |
+| Irrwisch | Wechselt die Reihe und sucht die Lücke |
+| Grabkäfer | Sammelt Totenerde und lässt sie beim Sterben auf einen Haufen fallen |
+| Kerzenmönch | Halbiert den Schaden an allen Toten ringsum |
+| Klagewitwe | Lähmt Verteidiger in drei Reihen |
+| Fährmann | Setzt beim Sterben zwei Knechte in den Nachbarreihen ab |
+| Torfkoloss | Lässt sich nicht festhalten und zerfällt zu Totenerde in drei Reihen |
+| Der hohle König | Endgegner: streut Totenerde und nimmt nur halben Schaden, solange welche liegt |
 
 Alle Figuren und Kulissen zeichnet der Code in `scripts/visuals/` als animierte Scherenschnitte, ohne Bilddateien. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
 
@@ -60,7 +73,7 @@ Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein
 
 ## 🖥️ Steuerung & Fenster-/Vollbildmodus
 
-- **Verteidiger wählen:** `1` bis `4` oder Klick auf die Karte
+- **Verteidiger wählen:** `1` bis `5` oder Klick auf die Karte
 - **Setzen:** Linksklick auf ein Feld
 - **Pause:** `Esc`
 - **Vollbild ↔ Fenstermodus:** `F11` oder `Alt + Enter`

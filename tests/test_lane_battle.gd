@@ -191,3 +191,143 @@ func test_battle_is_won_when_nothing_is_left() -> bool:
 	battle.soils.clear()
 	battle.step(STEP)
 	return _assert_true(still_running and battle.outcome == LaneBattle.Outcome.WON, "Battle must be won only once soil is gone")
+
+
+func test_web_slows_neighbouring_lanes() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.WEAVER_SPIDER, 1, 5)
+	var caught: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 2, 5.5)
+	var free: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 3, 5.5)
+	_run(battle, 1.0)
+	return _assert_true(is_equal_approx((5.5 - free.position) * LaneBattle.WEB_SPEED_FACTOR, 5.5 - caught.position), "Webs must slow the neighbouring lane")
+
+
+func test_toad_pushes_and_resets_bell_once() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.sap = 500
+	battle.place(LaneBattle.DefenderKind.BELL_TOAD, 0, 2)
+	battle.place(LaneBattle.DefenderKind.BELL_TOAD, 0, 3)
+	var ringer: LaneBattle.Enemy = battle.spawn_enemy(RINGER, 0, 6.0)
+	ringer.bell_timer = 5.0
+	battle.step(STEP)
+	return (
+		_assert_true(ringer.position > 6.5 and ringer.position < 7.1, "Only one toad may push the same enemy")
+		and _assert_true(ringer.bell_timer < 0.1, "The call must break the rhythm of the bell")
+	)
+
+
+func test_moonlight_outshines_candles() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.MOON_MOTH, 0, 4)
+	battle.spawn_enemy(LaneBattle.EnemyKind.CANDLE_MONK, 2, 6.0)
+	var lit: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 1, 6.0)
+	var guarded: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 3, 6.0)
+	battle.step(STEP)
+	return (
+		_assert_true(lit.damage_factor == LaneBattle.MOTH_DAMAGE_FACTOR, "Light must win against candles")
+		and _assert_true(guarded.damage_factor == LaneBattle.CANDLE_DAMAGE_FACTOR, "Candles must protect the dead around")
+	)
+
+
+func test_bear_grows_three_times() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.MOSS_BEAR, 0, 4)
+	for _index: int in range(4):
+		battle.add_soil(0, 5)
+	_run(battle, 0.5)
+	var bear: LaneBattle.Defender = battle.defender_at(0, 4)
+	return _assert_true(battle.soils.size() == 1 and bear.max_health == 200.0 + 3 * LaneBattle.BEAR_GROWTH, "Bear must be full after three portions")
+
+
+func test_stag_tramples_every_enemy_once_and_returns() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.GHOST_STAG, 0, 1)
+	var first: LaneBattle.Enemy = battle.spawn_enemy(LADY, 0, 4.0)
+	var second: LaneBattle.Enemy = battle.spawn_enemy(LADY, 0, 5.0)
+	_run(battle, 2.5)
+	return (
+		_assert_true(first.health == 160.0 - LaneBattle.STAG_DAMAGE and second.health == first.health, "Each enemy must be hit once")
+		and _assert_true(battle.defender_at(0, 1).position == 1.0, "Stag must return to its tile")
+	)
+
+
+func test_birch_regrows_neighbour_for_a_seed() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.sap = 500
+	battle.place(LaneBattle.DefenderKind.SEED_BIRCH, 1, 3)
+	battle.place(WOLF, 0, 4)
+	battle.place(WOLF, 0, 6)
+	battle.defender_at(0, 4).health = 0.0
+	battle.defender_at(0, 6).health = 0.0
+	battle.step(STEP)
+	return (
+		_assert_true(battle.defender_at(0, 4) != null and battle.defender_at(0, 4).health == 45.0, "Neighbour must grow back")
+		and _assert_true(battle.defender_at(0, 6) == null, "Defenders far away must fall")
+		and _assert_true(battle.defender_at(1, 3).seeds == LaneBattle.BIRCH_MAX_SEEDS - 1, "Regrowing must cost a seed")
+	)
+
+
+func test_wisp_changes_to_the_emptier_lane() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(SPORES, 0, 0)
+	var wisp: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.WISP, 1, 9.0)
+	_run(battle, LaneBattle.WISP_INTERVAL + 0.1)
+	return _assert_true(wisp.lane == 2, "Wisp must avoid the guarded lane")
+
+
+func test_beetle_carries_soil_and_drops_it() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.add_soil(0, 6)
+	var beetle: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.GRAVE_BEETLE, 0, 6.0)
+	battle.step(STEP)
+	var picked: bool = battle.soils.is_empty() and beetle.carried_soil == 1
+	beetle.health = 0.0
+	battle.step(STEP)
+	return _assert_true(picked and battle.soils.size() == 2, "Beetle must drop its ball and its own remains")
+
+
+func test_wail_stuns_neighbouring_lanes_for_a_while() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(SPORES, 0, 4)
+	battle.place(SPORES, 3, 4)
+	battle.spawn_enemy(LaneBattle.EnemyKind.WAILING_WIDOW, 1, 6.0).ability_timer = LaneBattle.WAIL_INTERVAL
+	battle.step(STEP)
+	var near: LaneBattle.Defender = battle.defender_at(0, 4)
+	var is_right: bool = near.stun_time > 0.0 and battle.defender_at(3, 4).stun_time == 0.0
+	_run(battle, LaneBattle.WAIL_STUN + 0.1)
+	return _assert_true(is_right and near.stun_time == 0.0, "Wail must reach neighbours and wear off")
+
+
+func test_ferryman_leaves_passengers_and_colossus_leaves_soil() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.spawn_enemy(LaneBattle.EnemyKind.FERRYMAN, 1, 7.0).health = 0.0
+	battle.step(STEP)
+	var passengers: int = battle.enemies.size()
+	battle.spawn_enemy(LaneBattle.EnemyKind.PEAT_COLOSSUS, 0, 5.0).health = 0.0
+	battle.step(STEP)
+	return (
+		_assert_true(passengers == 2 and battle.enemies[0].lane == 0 and battle.enemies[1].lane == 2, "Two servants must step out")
+		and _assert_true(battle.soils.size() == 2, "Colossus must cover its own and the existing neighbouring lane")
+	)
+
+
+func test_roots_cannot_hold_the_colossus() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(YEW, 0, 4)
+	var colossus: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.PEAT_COLOSSUS, 0, 5.4)
+	battle.step(STEP)
+	return _assert_true(colossus.held_by == null, "Colossus must be too heavy")
+
+
+func test_king_is_protected_by_soil() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	var king: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.HOLLOW_KING, 1, 9.0)
+	battle.step(STEP)
+	var bare: float = king.damage_factor
+	king.ability_timer = LaneBattle.KING_INTERVAL
+	battle.step(STEP)
+	battle.step(STEP)
+	return (
+		_assert_true(battle.soils.size() == LaneBattle.LANE_COUNT, "King must strew soil in every lane")
+		and _assert_true(bare == 1.0 and king.damage_factor == LaneBattle.KING_DAMAGE_FACTOR, "Soil must protect the king")
+	)

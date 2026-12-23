@@ -67,6 +67,34 @@ static var BADGER_STRIPE: PackedVector2Array = PaperBrush.smooth([
 	Vector2(-8.0, -6.0), Vector2(6.0, -9.0), Vector2(22.0, 3.0), Vector2(6.0, 0.0),
 ])
 
+static var SPIDER_ABDOMEN: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-30.0, -20.0), Vector2(-26.0, -36.0), Vector2(-10.0, -42.0), Vector2(4.0, -34.0), Vector2(6.0, -20.0), Vector2(-6.0, -10.0), Vector2(-22.0, -11.0),
+])
+static var TOAD_BODY: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-32.0, 2.0), Vector2(-34.0, -16.0), Vector2(-20.0, -34.0), Vector2(4.0, -40.0), Vector2(24.0, -30.0), Vector2(30.0, -12.0), Vector2(24.0, 3.0), Vector2(-4.0, 6.0),
+])
+static var MOTH_WING: PackedVector2Array = PaperBrush.smooth([
+	Vector2(0.0, 0.0), Vector2(-8.0, -20.0), Vector2(-28.0, -34.0), Vector2(-46.0, -26.0), Vector2(-44.0, -8.0), Vector2(-28.0, 2.0), Vector2(-34.0, 14.0), Vector2(-22.0, 22.0), Vector2(-6.0, 14.0),
+])
+static var BEAR_BODY: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-38.0, 4.0), Vector2(-42.0, -24.0), Vector2(-32.0, -52.0), Vector2(-8.0, -64.0), Vector2(16.0, -58.0), Vector2(28.0, -34.0), Vector2(26.0, 4.0), Vector2(-4.0, 7.0),
+])
+static var BEAR_HEAD: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-16.0, -6.0), Vector2(-8.0, -17.0), Vector2(8.0, -16.0), Vector2(18.0, -6.0), Vector2(29.0, 2.0), Vector2(27.0, 10.0), Vector2(8.0, 13.0), Vector2(-12.0, 9.0),
+])
+static var STAG_BODY: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-34.0, -30.0), Vector2(-30.0, -46.0), Vector2(-8.0, -46.0), Vector2(12.0, -50.0), Vector2(24.0, -60.0), Vector2(32.0, -50.0), Vector2(24.0, -30.0), Vector2(6.0, -24.0), Vector2(-18.0, -23.0),
+])
+static var STAG_HEAD: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-7.0, -8.0), Vector2(4.0, -11.0), Vector2(14.0, -4.0), Vector2(26.0, 4.0), Vector2(23.0, 10.0), Vector2(8.0, 6.0), Vector2(-5.0, 6.0),
+])
+static var BIRCH_TRUNK: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-12.0, 5.0), Vector2(-6.0, -16.0), Vector2(-6.0, -44.0), Vector2(-11.0, -74.0), Vector2(0.0, -66.0), Vector2(10.0, -76.0), Vector2(7.0, -44.0), Vector2(7.0, -16.0), Vector2(14.0, 5.0), Vector2(0.0, 1.0),
+])
+static var BIRCH_LEAVES: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-20.0, 4.0), Vector2(-16.0, -12.0), Vector2(0.0, -19.0), Vector2(16.0, -12.0), Vector2(20.0, 4.0), Vector2(6.0, 13.0), Vector2(-8.0, 12.0),
+])
+
 
 ## action runs from 0 to 1 while a defender bites, shoots or throws.
 static func draw(
@@ -90,6 +118,18 @@ static func draw(
 			painter = _paint_nymph.bind(time, action)
 		LaneBattle.DefenderKind.GRIM_BADGER:
 			painter = _paint_badger.bind(time, action)
+		LaneBattle.DefenderKind.WEAVER_SPIDER:
+			painter = _paint_spider.bind(time, action)
+		LaneBattle.DefenderKind.BELL_TOAD:
+			painter = _paint_toad.bind(time, action)
+		LaneBattle.DefenderKind.MOON_MOTH:
+			painter = _paint_moth.bind(time, action)
+		LaneBattle.DefenderKind.MOSS_BEAR:
+			painter = _paint_bear.bind(time, action)
+		LaneBattle.DefenderKind.GHOST_STAG:
+			painter = _paint_stag.bind(time, action)
+		LaneBattle.DefenderKind.SEED_BIRCH:
+			painter = _paint_birch.bind(time)
 	brush.draw_figure(base, figure_scale, painter)
 
 
@@ -229,3 +269,139 @@ static func _paint_badger(brush: PaperBrush, time: float, action: float) -> void
 	brush.stroke([Vector2(14.0, -20.0), paw], 9.0, Palette.FUR.darkened(0.3))
 	for nail: float in [-4.0, 0.0, 4.0]:
 		brush.detail_stroke([paw + Vector2(nail, 1.0), paw + Vector2(nail + 6.0, 6.0)], 2.2, Palette.BONE)
+
+
+## A mossy garden spider that plucks her threads when something is caught.
+static func _paint_spider(brush: PaperBrush, time: float, action: float) -> void:
+	var shell: Color = Palette.MUSHROOM.darkened(0.35)
+	for leg: int in range(8):
+		var side: float = -1.0 if leg < 4 else 1.0
+		var spread: float = float(leg % 4)
+		var pluck: float = sin(time * (2.0 + 9.0 * action) + leg * 1.4) * (1.5 + 4.0 * action)
+		var knee: Vector2 = Vector2(4.0 + side * (18.0 + spread * 7.0), -48.0 + spread * 8.0 + pluck)
+		brush.stroke([Vector2(4.0 + side * 5.0, -22.0), knee, Vector2(4.0 + side * (24.0 + spread * 9.0), 4.0 - spread * 2.0)], 3.5, shell.darkened(0.3))
+	brush.part(Vector2(0.0, sin(time * 2.0)))
+	brush.paper(SPIDER_ABDOMEN, shell)
+	brush.detail_stroke([Vector2(-14.0, -38.0), Vector2(-13.0, -14.0)], 2.5, Palette.PALE)
+	brush.detail_stroke([Vector2(-22.0, -28.0), Vector2(-5.0, -29.0)], 2.5, Palette.PALE)
+	brush.dot(Vector2(13.0, -22.0), 11.0, shell.lightened(0.08))
+	for eye: Vector2 in [Vector2(12.0, -25.0), Vector2(19.0, -25.0), Vector2(15.0, -30.0), Vector2(21.0, -20.0)]:
+		brush.eye(eye, 2.2, Palette.AMBER, time)
+
+
+## A fire-bellied toad. Her throat swells like a bell before it rings out.
+static func _paint_toad(brush: PaperBrush, time: float, action: float) -> void:
+	var breath: float = sin(time * 3.0) * 0.5 + 0.5
+	var skin: Color = Palette.MOSS.lerp(Palette.WATER, 0.25)
+	brush.stroke([Vector2(-22.0, -10.0), Vector2(-36.0, -4.0), Vector2(-24.0, 5.0)], 9.0, skin.darkened(0.3))
+	brush.part(Vector2.ZERO, 0.0, Vector2(1.0 + action * 0.06, 1.0 - action * 0.08))
+	brush.paper(TOAD_BODY, skin)
+	brush.dot(Vector2(16.0, -9.0), 11.0 + breath * 2.0 + action * 9.0, Palette.MUSHROOM.lightened(0.1))
+	for spot: Vector2 in [Vector2(10.0, -10.0), Vector2(20.0, -5.0), Vector2(18.0, -15.0)]:
+		brush.detail_dot(spot, 2.4, Palette.GROUND)
+	for wart: Vector2 in [Vector2(-22.0, -18.0), Vector2(-12.0, -28.0), Vector2(-8.0, -14.0)]:
+		brush.detail_dot(wart, 3.0, skin.darkened(0.35))
+	brush.dot(Vector2(12.0, -38.0), 7.5, skin.lightened(0.1))
+	brush.eye(Vector2(14.0, -39.0), 4.0, Palette.AMBER, time)
+	brush.detail_stroke([Vector2(8.0, -25.0), Vector2(20.0, -23.0 + action * 3.0), Vector2(29.0, -26.0)], 2.5, Palette.GROUND)
+	brush.stroke([Vector2(14.0, -4.0), Vector2(22.0, 4.0), Vector2(30.0, 4.0)], 6.0, skin.darkened(0.2))
+
+
+## Hovers above a flower stem and spreads moonlight with its wings.
+static func _paint_moth(brush: PaperBrush, time: float, action: float) -> void:
+	var beat: float = 0.72 + 0.28 * sin(time * (4.0 + 5.0 * action))
+	var center: Vector2 = Vector2(0.0, -52.0 + sin(time * 1.9) * 4.0)
+	brush.stroke([Vector2(-3.0, 4.0), Vector2(3.0, -12.0), Vector2(0.0, -27.0)], 3.5, Palette.MOSS)
+	for petal: float in [-0.7, 0.0, 0.7]:
+		brush.stroke([Vector2(0.0, -24.0), Vector2(0.0, -24.0) + Vector2(sin(petal), -cos(petal)) * 11.0], 6.0, Palette.WATER)
+	if not brush.is_shadow:
+		brush.dot(center, 40.0 + action * 8.0, Color(Palette.PALE, 0.12 + 0.1 * action))
+	for side: float in [1.0, -1.0]:
+		brush.part(center, 0.0, Vector2(side * beat, 1.0))
+		brush.paper(MOTH_WING, Palette.PALE.lerp(Palette.THORN, 0.2))
+		brush.detail_dot(Vector2(-29.0, -17.0), 7.0, Palette.WATER)
+		brush.detail_dot(Vector2(-29.0, -17.0), 3.0, Palette.GROUND)
+		brush.detail_dot(Vector2(-22.0, 11.0), 3.0, Palette.AMBER)
+	brush.part(center)
+	brush.stroke([Vector2(0.0, -12.0), Vector2(0.0, 14.0)], 8.0, Palette.PALE.darkened(0.15))
+	for side: float in [-1.0, 1.0]:
+		brush.stroke([Vector2(side * 2.0, -14.0), Vector2(side * 8.0, -24.0), Vector2(side * 14.0, -26.0)], 2.0, Palette.AMBER)
+		brush.eye(Vector2(side * 3.0, -13.0), 2.0, Palette.GROUND, time)
+
+
+## A sleepy bear overgrown with moss and small mushrooms.
+static func _paint_bear(brush: PaperBrush, time: float, action: float) -> void:
+	var breath: float = sin(time * 1.6)
+	var fur: Color = Palette.ROOT.darkened(0.25)
+	for x: float in [-24.0, 10.0]:
+		brush.stroke([Vector2(x, -12.0), Vector2(x + 3.0, 3.0)], 15.0, fur.darkened(0.3))
+	brush.part(Vector2.ZERO, 0.0, Vector2(1.0, 1.0 + breath * 0.015))
+	brush.paper(BEAR_BODY, fur)
+	for patch: Vector3 in [Vector3(-30.0, -42.0, 11.0), Vector3(-18.0, -56.0, 12.0), Vector3(-2.0, -61.0, 10.0), Vector3(-37.0, -27.0, 8.0)]:
+		brush.dot(Vector2(patch.x, patch.y), patch.z, Palette.THORN.darkened(0.25))
+	brush.stroke([Vector2(-20.0, -64.0), Vector2(-20.0, -73.0)], 3.0, Palette.BONE)
+	brush.dot(Vector2(-20.0, -74.0), 5.0, Palette.MUSHROOM)
+	var head: Vector2 = Vector2(20.0, -50.0 + breath)
+	brush.part(head, 0.12 - 0.15 * action)
+	brush.dot(Vector2(-9.0, -15.0), 6.0, fur.darkened(0.15))
+	brush.dot(Vector2(7.0, -16.0), 6.0, fur.darkened(0.15))
+	brush.paper(BEAR_HEAD, fur.lightened(0.1))
+	brush.dot(Vector2(27.0, 3.0), 3.5, Palette.GROUND)
+	brush.eye(Vector2(8.0, -4.0), 2.4, Palette.AMBER, time)
+	brush.part()
+	var swipe: float = absf(sin(time * 5.0)) * action
+	var paw: Vector2 = Vector2(28.0 + swipe * 10.0, -8.0 - swipe * 26.0)
+	brush.stroke([Vector2(12.0, -34.0), paw], 12.0, fur.darkened(0.12))
+	for claw: float in [-4.0, 0.0, 4.0]:
+		brush.detail_stroke([paw + Vector2(2.0, claw), paw + Vector2(9.0, claw + 2.0)], 2.2, Palette.BONE)
+
+
+## A pale spirit whose antlers carry young leaves.
+static func _paint_stag(brush: PaperBrush, time: float, action: float) -> void:
+	var coat: Color = Palette.PALE.lerp(Palette.WATER, 0.35)
+	var gallop: float = time * 16.0
+	var bob: float = sin(gallop) * 4.0 * action + sin(time * 1.8)
+	for leg: int in range(4):
+		var swing: float = sin(gallop + leg * 1.7) * 13.0 * action
+		var x: float = [-27.0, -20.0, 10.0, 18.0][leg]
+		brush.stroke([Vector2(x, -30.0 + bob), Vector2(x - 2.0 + swing * 0.4, -14.0), Vector2(x + swing, 4.0)], 4.0, coat.darkened(0.3 if leg % 2 == 0 else 0.15))
+	if action > 0.0:
+		for streak: int in range(3):
+			var y: float = -46.0 + streak * 13.0
+			brush.detail_stroke([Vector2(-42.0, y), Vector2(-68.0 - streak * 5.0, y + 2.0)], 3.0, Color(Palette.PALE, 0.4))
+	brush.part(Vector2(0.0, bob))
+	brush.paper(STAG_BODY, coat)
+	for spot: Vector2 in [Vector2(-22.0, -39.0), Vector2(-12.0, -35.0), Vector2(-3.0, -41.0)]:
+		brush.detail_dot(spot, 2.4, Palette.PALE.lightened(0.4))
+	brush.part(Vector2(28.0, -58.0 + bob), 0.1 + 0.55 * action)
+	for side: float in [-1.0, 1.0]:
+		var tip: Vector2 = Vector2(-8.0 + side * 9.0, -36.0)
+		brush.stroke([Vector2(0.0, -8.0), Vector2(-7.0 + side * 5.0, -20.0), tip], 3.5, Palette.ROOT.lightened(0.15))
+		brush.stroke([Vector2(-6.0 + side * 5.0, -19.0), Vector2(2.0 + side * 13.0, -25.0)], 3.0, Palette.ROOT.lightened(0.15))
+		brush.dot(tip, 3.5, Palette.THORN)
+		brush.dot(Vector2(2.0 + side * 13.0, -25.0), 3.0, Palette.THORN)
+	brush.paper(STAG_HEAD, coat.lightened(0.1))
+	brush.eye(Vector2(5.0, -3.0), 2.2, Palette.GROUND, time)
+
+
+## A gentle birch. Glowing seeds drift down from her twigs.
+static func _paint_birch(brush: PaperBrush, time: float) -> void:
+	var sway: float = sin(time * 1.3)
+	brush.paper(BIRCH_TRUNK, Palette.PALE)
+	for mark: Vector2 in [Vector2(-5.0, -14.0), Vector2(1.0, -24.0), Vector2(-5.0, -52.0), Vector2(1.0, -61.0)]:
+		brush.detail_stroke([mark, mark + Vector2(5.0, 1.0)], 2.5, Palette.GROUND)
+	brush.eye(Vector2(-3.0, -40.0), 2.0, Palette.GROUND, time)
+	brush.eye(Vector2(4.0, -40.0), 2.0, Palette.GROUND, time)
+	brush.detail_stroke([Vector2(-3.0, -33.0), Vector2(0.5, -31.0), Vector2(4.0, -33.0)], 2.0, Palette.GROUND)
+	var crowns: Array[Vector3] = [Vector3(-19.0, -70.0, 0.85), Vector3(20.0, -72.0, 0.85), Vector3(0.0, -84.0, 1.0)]
+	for index: int in range(crowns.size()):
+		var crown: Vector3 = crowns[index]
+		brush.part(Vector2(crown.x + sway * 2.5, crown.y), sway * 0.05, Vector2.ONE * crown.z)
+		brush.paper(BIRCH_LEAVES, Palette.THORN.lerp(Palette.AMBER, 0.25 + index * 0.08))
+		for leaf: Vector2 in [Vector2(-9.0, -3.0), Vector2(3.0, -10.0), Vector2(8.0, 3.0)]:
+			brush.detail_dot(leaf, 2.4, Palette.THORN.darkened(0.2))
+	brush.part()
+	for seed_index: int in range(4):
+		var fall: float = fposmod(time * 0.22 + seed_index * 0.25, 1.0)
+		var drift: float = -24.0 + seed_index * 15.0 + sin(time * 2.0 + seed_index) * 5.0
+		brush.detail_dot(Vector2(drift, -62.0 + fall * 60.0), 2.2, Color(Palette.AMBER.lightened(0.3), 1.0 - fall))

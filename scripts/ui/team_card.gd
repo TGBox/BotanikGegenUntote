@@ -16,13 +16,13 @@ static func create(card_kind: LaneBattle.DefenderKind, is_unlocked: bool) -> Tea
 	var card: TeamCard = TeamCard.new()
 	card.kind = card_kind
 	card.disabled = not is_unlocked
-	card.custom_minimum_size = Vector2(340.0, 190.0)
-	card.add_child(_create_label(DefenderCatalog.NAMES[card_kind], Rect2(130.0, 18.0, 196.0, 30.0), 22))
+	card.custom_minimum_size = Vector2(291.0, 148.0)
+	card.add_child(_create_label(DefenderCatalog.NAMES[card_kind], Rect2(100.0, 8.0, 184.0, 26.0), 19))
 	var status: String = "%d Saft" % int(LaneBattle.COSTS[card_kind])
 	if not is_unlocked:
 		status = "Belohnung für Level %d" % Progress.unlocking_level(card_kind)
-	card.add_child(_create_label(status, Rect2(130.0, 48.0, 196.0, 26.0), 17))
-	card.add_child(_create_label(DefenderCatalog.HINTS[card_kind], Rect2(130.0, 80.0, 196.0, 100.0), 15))
+	card.add_child(_create_label(status, Rect2(100.0, 34.0, 184.0, 22.0), 14))
+	card.add_child(_create_label(DefenderCatalog.HINTS[card_kind], Rect2(100.0, 58.0, 184.0, 86.0), 13))
 	return card
 
 
@@ -48,4 +48,4 @@ func _draw() -> void:
 	var alpha: float = 1.0 if is_member else 0.5
 	if disabled:
 		alpha = 0.15
-	DefenderFigure.draw(self, kind, Vector2(64.0, 130.0), Vector2.ONE * 0.9, _time, 0.0, alpha)
+	DefenderFigure.draw(self, kind, Vector2(51.0, 112.0), Vector2.ONE * 0.78, _time, 0.0, alpha)

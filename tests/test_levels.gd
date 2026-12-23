@@ -8,6 +8,8 @@ const WOLF: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 const SPORES: LaneBattle.DefenderKind = LaneBattle.DefenderKind.SPORE_CIRCLE
 const YEW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OLD_YEW
 const WILLOW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OWL_WILLOW
+const MOTH: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOON_MOTH
+const BEAR: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOSS_BEAR
 
 
 func _assert_true(condition: bool, message: String) -> bool:
@@ -34,12 +36,14 @@ func _create_plan(level_index: int) -> Array[Array]:
 	var progress: Progress = Progress.new()
 	progress.levels_won = level_index
 	var unlocked: Array[LaneBattle.DefenderKind] = progress.unlocked_defenders()
+	# Bears replace the yews, so the team never exceeds its limit.
+	var guard: LaneBattle.DefenderKind = BEAR if unlocked.has(BEAR) else YEW
 	var wishes: Array[Array] = []
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		wishes.append([WOLF, lane, 5])
 	wishes.append_array([
 		[SPORES, 1, 4], [SPORES, 2, 4], [WILLOW, 1, 2], [WILLOW, 2, 2],
-		[YEW, 0, 6], [YEW, 1, 6], [YEW, 2, 6], [YEW, 3, 6],
+		[guard, 0, 6], [guard, 1, 6], [guard, 2, 6], [guard, 3, 6], [MOTH, 1, 3], [MOTH, 2, 3],
 		[WOLF, 0, 4], [WOLF, 3, 4], [WILLOW, 0, 2], [WILLOW, 3, 2],
 		[WOLF, 1, 3], [WOLF, 2, 3], [WILLOW, 0, 1], [WILLOW, 3, 1], [WILLOW, 1, 1], [WILLOW, 2, 1],
 		[WOLF, 0, 3], [WOLF, 3, 3], [WOLF, 1, 0], [WOLF, 2, 0],

@@ -7,6 +7,7 @@ const MUSIC: Array[String] = ["forest", "battle"]
 const SOUNDS: Array[String] = [
 	"select", "place", "bite", "owl", "throw", "hit", "crumble", "compost",
 	"rise", "bell", "wither", "heart_hit", "wave", "win", "lose",
+	"toad", "stag", "wail", "regrow", "king",
 ]
 
 

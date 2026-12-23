@@ -8,6 +8,7 @@ signal tile_clicked(lane: int, tile: int)
 ## Tile coordinates are stored as Vector2i(tile, lane).
 const NO_TILE: Vector2i = Vector2i(-1, -1)
 const FIGURE_SCALE: float = 0.85
+const HEAVY_SCALE: float = 1.2
 const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
 const LANE_ORIGIN: Vector2 = Vector2(210.0, 190.0)
 
@@ -83,6 +84,7 @@ func _draw() -> void:
 	_draw_hover()
 	for soil: LaneBattle.GraveSoil in battle.soils:
 		_draw_soil(soil)
+	_draw_auras()
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		_draw_lane_figures(lane)
 	for projectile: LaneBattle.Projectile in battle.projectiles:
@@ -103,21 +105,84 @@ func _draw_lane_figures(lane: int) -> void:
 			continue
 		var base: Vector2 = ground_point(lane, defender.position)
 		DefenderFigure.draw(
-			self, defender.kind, base, _grown_scale(defender), _time + defender.tile * 0.7 + lane * 1.3,
+			self, defender.kind, base, _grown_scale(defender) * (1.0 + 0.08 * defender.growths), _time + defender.tile * 0.7 + lane * 1.3,
 			_defender_action(defender), 1.0, _effects.hit_flash(defender)
 		)
-		_draw_health(base, defender.health / float(LaneBattle.DEFENDER_HEALTH[defender.kind]), Palette.THORN)
+		_draw_health(base, defender.health / defender.max_health, Palette.THORN)
+		for seed_index: int in range(defender.seeds):
+			draw_circle(base + Vector2(-12.0 + seed_index * 12.0, 12.0), 4.0, Palette.AMBER)
+		if defender.stun_time > 0.0:
+			_draw_fright(base + Vector2(0.0, -88.0))
 	for enemy: LaneBattle.Enemy in battle.enemies:
 		if enemy.lane != lane:
 			continue
-		var base: Vector2 = ground_point(lane, enemy.position)
+		var base: Vector2 = ground_point(enemy.visible_lane, enemy.position)
 		if enemy.held_by != null:
 			_draw_roots(ground_point(lane, enemy.held_by.position), base)
 		EnemyFigure.draw(
-			self, enemy, base, _grown_scale(enemy), _time + enemy.position * 0.2,
+			self, enemy, base, _grown_scale(enemy) * (HEAVY_SCALE if LaneBattle.HEAVY_KINDS.has(enemy.kind) else 1.0), _time + enemy.position * 0.2,
 			1.0 if _is_biting(enemy) else 0.0, _effects.hit_flash(enemy)
 		)
 		_draw_health(base, enemy.health / enemy.max_health, Palette.VIOLET)
+
+
+## Webs, light and candle glow lie on the ground below all figures.
+func _draw_auras() -> void:
+	for defender: LaneBattle.Defender in battle.defenders:
+		if defender.stun_time > 0.0:
+			continue
+		var base: Vector2 = ground_point(defender.lane, defender.position)
+		if defender.kind == LaneBattle.DefenderKind.WEAVER_SPIDER:
+			_draw_web(defender)
+		elif defender.kind == LaneBattle.DefenderKind.MOON_MOTH:
+			for halo: int in range(4):
+				_draw_glow(base, Vector2(LaneBattle.MOTH_RANGE * TILE_SIZE.x, 150.0) * (1.0 - halo * 0.2), Color(Palette.PALE, 0.035))
+		elif defender.kind == LaneBattle.DefenderKind.BELL_TOAD:
+			var age: float = LaneBattle.TOAD_INTERVAL - defender.shot_timer
+			for ring: int in range(3):
+				var radius: float = (age - ring * 0.15) * 420.0
+				if age < 1.0 and radius > 0.0:
+					draw_arc(base + Vector2(0.0, -28.0), radius, -0.18, 0.18, 12, Color(Palette.AMBER, 1.0 - age), 5.0, true)
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		var base: Vector2 = ground_point(enemy.visible_lane, enemy.position)
+		if enemy.kind == LaneBattle.EnemyKind.CANDLE_MONK:
+			for halo: int in range(3):
+				_draw_glow(base, Vector2(LaneBattle.CANDLE_RANGE * TILE_SIZE.x, 130.0) * (1.0 - halo * 0.25), Color(Palette.AMBER, 0.05 + 0.01 * sin(_time * 9.0)))
+		elif battle.is_king_protected(enemy):
+			for soil: LaneBattle.GraveSoil in battle.soils:
+				var ground: Vector2 = ground_point(soil.lane, soil.tile)
+				var pulse: float = 0.35 + 0.2 * sin(_time * 4.0 + soil.lane)
+				draw_line(ground, base, Color(Palette.VIOLET, pulse), 4.0, true)
+
+
+func _draw_glow(center: Vector2, radius: Vector2, color: Color) -> void:
+	draw_set_transform(center, 0.0, Vector2(1.0, radius.y / radius.x))
+	draw_circle(Vector2.ZERO, radius.x, color)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_web(spider: LaneBattle.Defender) -> void:
+	var top: int = maxi(spider.lane - LaneBattle.WEB_LANE_REACH, 0)
+	var bottom: int = mini(spider.lane + LaneBattle.WEB_LANE_REACH, LaneBattle.LANE_COUNT - 1)
+	var silk: Color = Color(Palette.PALE, 0.3)
+	for lane: int in range(top, bottom + 1):
+		var center: Vector2 = ground_point(lane, spider.tile) + Vector2(0.0, -34.0)
+		var reach: Vector2 = Vector2(LaneBattle.WEB_RANGE * TILE_SIZE.x, 48.0)
+		for spoke: int in range(5):
+			var direction: Vector2 = Vector2.from_angle(spoke * PI / 5.0 + 0.3) * reach
+			draw_line(center - direction, center + direction, silk, 1.5, true)
+		for ring: int in range(1, 4):
+			var points: PackedVector2Array = PackedVector2Array()
+			for corner: int in range(11):
+				points.append(center + Vector2.from_angle(corner * PI / 5.0 + 0.3) * reach * (ring / 3.5) * (1.0 + 0.02 * sin(_time * 2.0 + corner)))
+			draw_polyline(points, silk, 1.5, true)
+
+
+## Trembling strokes above a defender that has lost its nerve.
+func _draw_fright(center: Vector2) -> void:
+	for side: float in [-1.0, 0.0, 1.0]:
+		var foot: Vector2 = center + Vector2(side * 12.0 + sin(_time * 30.0 + side) * 1.5, 0.0)
+		draw_line(foot, foot + Vector2(side * 6.0, -13.0), Palette.VIOLET.lightened(0.45), 4.0, true)
 
 
 func _grown_scale(thing: RefCounted) -> Vector2:
@@ -126,8 +191,10 @@ func _grown_scale(thing: RefCounted) -> Vector2:
 
 
 func _defender_action(defender: LaneBattle.Defender) -> float:
+	if defender.stun_time > 0.0:
+		return 0.0
 	match defender.kind:
-		LaneBattle.DefenderKind.THORN_WOLF:
+		LaneBattle.DefenderKind.THORN_WOLF, LaneBattle.DefenderKind.MOSS_BEAR:
 			for enemy: LaneBattle.Enemy in battle.enemies:
 				if enemy.lane == defender.lane and absf(enemy.position - defender.position) <= LaneBattle.CONTACT_RANGE:
 					return 1.0
@@ -146,9 +213,24 @@ func _defender_action(defender: LaneBattle.Defender) -> float:
 		LaneBattle.DefenderKind.SPRING_NYMPH:
 			for other: LaneBattle.Defender in battle.defenders:
 				var is_near: bool = absi(other.lane - defender.lane) <= LaneBattle.NYMPH_REACH and absi(other.tile - defender.tile) <= LaneBattle.NYMPH_REACH
-				if is_near and other != defender and other.health < float(LaneBattle.DEFENDER_HEALTH[other.kind]):
+				if is_near and other != defender and other.health < other.max_health:
 					return 1.0
+		LaneBattle.DefenderKind.WEAVER_SPIDER:
+			return 1.0 if _is_enemy_near(defender, LaneBattle.WEB_LANE_REACH, LaneBattle.WEB_RANGE) else 0.0
+		LaneBattle.DefenderKind.MOON_MOTH:
+			return 1.0 if _is_enemy_near(defender, LaneBattle.MOTH_LANE_REACH, LaneBattle.MOTH_RANGE) else 0.0
+		LaneBattle.DefenderKind.BELL_TOAD:
+			return clampf(1.0 - (LaneBattle.TOAD_INTERVAL - defender.shot_timer), 0.0, 1.0)
+		LaneBattle.DefenderKind.GHOST_STAG:
+			return 1.0 if defender.is_charging or defender.position > defender.tile else 0.0
 	return 0.0
+
+
+func _is_enemy_near(defender: LaneBattle.Defender, lane_reach: int, tile_range: float) -> bool:
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		if absi(enemy.lane - defender.lane) <= lane_reach and absf(enemy.position - defender.position) <= tile_range:
+			return true
+	return false
 
 
 func _is_biting(enemy: LaneBattle.Enemy) -> bool:
@@ -173,6 +255,16 @@ func _draw_hover() -> void:
 			_draw_reach(LaneBattle.NYMPH_REACH, LaneBattle.NYMPH_REACH)
 		LaneBattle.DefenderKind.GRIM_BADGER:
 			_draw_reach(0, LaneBattle.BADGER_SOIL_REACH)
+		LaneBattle.DefenderKind.WEAVER_SPIDER:
+			_draw_reach(LaneBattle.WEB_LANE_REACH, int(LaneBattle.WEB_RANGE))
+		LaneBattle.DefenderKind.MOON_MOTH:
+			_draw_reach(LaneBattle.MOTH_LANE_REACH, int(LaneBattle.MOTH_RANGE))
+		LaneBattle.DefenderKind.BELL_TOAD:
+			_draw_reach(0, int(LaneBattle.TOAD_RANGE))
+		LaneBattle.DefenderKind.GHOST_STAG:
+			_draw_reach(0, int(LaneBattle.STAG_RANGE))
+		LaneBattle.DefenderKind.SEED_BIRCH:
+			_draw_reach(LaneBattle.BIRCH_REACH, LaneBattle.BIRCH_REACH)
 		_:
 			_draw_reach(0, 1)
 	if allowed:
