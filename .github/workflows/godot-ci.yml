@@ -1,0 +1,24 @@
+name: Godot CI
+
+on:
+  push:
+    branches: ["main", "master", "develop"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  godot-check-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Import project resources
+        run: godot --headless --editor --quit --path .
+
+      - name: Run headless tests
+        run: godot --headless --path . --script res://tests/run_tests.gd
