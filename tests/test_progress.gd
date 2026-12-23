@@ -55,5 +55,37 @@ func test_progress_survives_saving_and_loading() -> bool:
 	return _assert_true(saved and loaded.levels_won == 2 and loaded.selected_level == 2, "Progress must be restored")
 
 
+func test_records_only_improve_and_are_saved() -> bool:
+	var progress: Progress = Progress.new()
+	var first: bool = progress.record_rings(0, 2)
+	var worse: bool = progress.record_rings(0, 1)
+	progress.record_endless(9)
+	var saved: bool = progress.save_to(TEST_PATH) == OK
+	var loaded: Progress = Progress.load_from(TEST_PATH)
+	DirAccess.remove_absolute(TEST_PATH)
+	return (
+		_assert_true(first and not worse and saved, "Only better results must be recorded")
+		and _assert_true(loaded.best_rings[0] == 2 and loaded.endless_best == 9, "Records must be restored")
+	)
+
+
+func test_save_file_of_older_versions_still_works() -> bool:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(Progress.SECTION, "levels_won", 6)
+	file.save(TEST_PATH)
+	var loaded: Progress = Progress.load_from(TEST_PATH)
+	DirAccess.remove_absolute(TEST_PATH)
+	return _assert_true(loaded.levels_won == 6 and loaded.best_rings.size() == LevelCatalog.LEVELS.size() and loaded.is_endless_unlocked(), "Old progress must be kept")
+
+
+func test_chapters_cover_all_levels() -> bool:
+	var next: int = 0
+	for chapter: Dictionary in LevelCatalog.CHAPTERS:
+		if int(chapter["first"]) != next:
+			return _assert_true(false, "Chapters must follow each other")
+		next += int(chapter["count"])
+	return _assert_true(next == LevelCatalog.LEVELS.size(), "Chapters must cover every level")
+
+
 func test_missing_file_starts_new_game() -> bool:
 	return _assert_true(Progress.load_from("user://does_not_exist.cfg").levels_won == 0, "Missing file must start a new game")

@@ -3,11 +3,12 @@ extends RefCounted
 ## Unit tests for volume settings and the generated audio files.
 
 const TEST_PATH: String = "user://test_settings.cfg"
-const MUSIC: Array[String] = ["forest", "battle"]
+const MUSIC: Array[String] = ["forest", "battle", "boss"]
 const SOUNDS: Array[String] = [
 	"select", "place", "bite", "owl", "throw", "hit", "crumble", "compost",
 	"rise", "bell", "wither", "heart_hit", "wave", "win", "lose",
 	"toad", "stag", "wail", "regrow", "king",
+	"mirror", "dry", "sprout", "pit", "dig",
 ]
 
 

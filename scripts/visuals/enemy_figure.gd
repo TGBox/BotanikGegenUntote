@@ -64,6 +64,14 @@ static var KING_MANTLE: PackedVector2Array = PaperBrush.smooth([
 ])
 
 
+## A resting enemy for menus.
+static func model(kind: LaneBattle.EnemyKind) -> LaneBattle.Enemy:
+	var enemy: LaneBattle.Enemy = LaneBattle.Enemy.new()
+	enemy.kind = kind
+	enemy.mirror = LaneBattle.MIRROR_STRENGTH
+	return enemy
+
+
 static func draw(
 	canvas: CanvasItem, enemy: LaneBattle.Enemy, base: Vector2, figure_scale: Vector2,
 	time: float, action: float, flash: float
@@ -72,7 +80,7 @@ static func draw(
 	brush.flash = flash
 	# The stride follows the position, so held enemies stop walking.
 	var stride: float = enemy.position * 13.0
-	var painter: Callable
+	var painter: Callable = DeepGraveFigure.painter_for(enemy, time, action, stride)
 	match enemy.kind:
 		LaneBattle.EnemyKind.BONE_SERVANT:
 			painter = _paint_servant.bind(time, action, stride, enemy.is_risen)

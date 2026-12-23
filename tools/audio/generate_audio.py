@@ -199,6 +199,40 @@ def compose_battle_theme() -> np.ndarray:
     return track.with_reverb(0.32, 3.4)
 
 
+def compose_boss_theme() -> np.ndarray:
+    """Heavy procession in 5/4, C minor, with a slow chant and a limping bell."""
+    step = 0.17
+    bar_length = 10 * step
+    bars = 24
+    roots = ["C2", "C2", "Ab2", "G2", "F2", "Db2", "G2", "G2"]
+    chords = {"C2": ["C3", "Eb3", "G3"], "Ab2": ["Ab2", "C3", "Eb3"], "G2": ["G2", "B2", "D3"], "F2": ["F2", "Ab2", "C3"], "Db2": ["Db3", "F3", "Ab3"]}
+    riffs = {"C2": ["C4", "G3", "Eb4", "D4"], "Ab2": ["C4", "Ab3", "Eb4", "F4"], "G2": ["B3", "G3", "D4", "F4"], "F2": ["Ab3", "F3", "C4", "Eb4"], "Db2": ["Ab3", "F3", "Db4", "Eb4"]}
+    # (bar, step, steps held, note)
+    chant = [
+        (8, 0, 6, "G4"), (8, 6, 4, "Ab4"), (9, 0, 10, "G4"), (10, 0, 4, "Eb4"), (10, 4, 6, "Ab4"), (11, 0, 10, "D4"),
+        (12, 0, 6, "F4"), (12, 6, 4, "C5"), (13, 0, 6, "Db5"), (13, 6, 4, "Ab4"), (14, 0, 10, "B4"), (15, 0, 6, "D5"), (15, 6, 4, "B4"),
+        (16, 0, 6, "C5"), (16, 6, 4, "Eb5"), (17, 0, 10, "D5"), (18, 0, 4, "C5"), (18, 4, 6, "Ab4"), (19, 0, 6, "G4"), (19, 6, 4, "F4"),
+        (20, 0, 6, "Eb4"), (20, 6, 4, "F4"), (21, 0, 6, "Ab4"), (21, 6, 4, "F4"), (22, 0, 10, "G4"), (23, 0, 10, "B3"),
+    ]
+    track = Loop(bars * bar_length)
+    for bar in range(bars):
+        start, root = bar * bar_length, roots[bar % 8]
+        for beat, weight in ((0, 0.55), (3, 0.3), (6, 0.42), (8, 0.3)):
+            track.add(start + beat * step, drum(0.6, 105, 40), weight)
+            track.add(start + beat * step, bass(root, 2 * step), 0.3)
+        track.add(start, pad(chords[root], bar_length * 1.2), 0.15)
+        if bar % 2 == 0:
+            track.add(start + 9 * step, big_bell(), 0.07, 0.3)
+        if bar >= 4:
+            for index, position in enumerate((0, 1, 3, 4, 6, 7, 8, 9)):
+                track.add(start + position * step, wood(riffs[root][index % 4]), 0.16 if index % 2 else 0.22, 0.4 if index % 2 else -0.4)
+        for index in range(10):
+            track.add(start + index * step, shaker(), 0.07 if index in (0, 3, 6, 8) else 0.035, -0.2)
+    for bar, first, held, note in chant:
+        track.add(bar * bar_length + first * step, flute(note, held * step * 1.03), 0.17, -0.1)
+    return track.with_reverb(0.36, 3.8)
+
+
 # --- Sounds -----------------------------------------------------------------
 
 
@@ -265,6 +299,11 @@ def create_sounds() -> dict[str, np.ndarray]:
         "wail": mix(1.5, (0, 0.6, fade(glide(1.4, 740, 415), 0.25, 0.7)), (0.05, 0.4, fade(glide(1.35, 784, 392), 0.3, 0.7)), (0, 0.2, fade(noise(1.4, 700, 2200), 0.3, 0.8))),
         "regrow": tune(["G4", "B4", "D5", "G5"], 0.06, lambda note: harp(note, 0.7), 1.0),
         "king": mix(1.8, (0, 1.0, drum(1.0, 85, 30)), (0.02, 0.5, fade(glide(1.6, 73, 55) + 0.5 * glide(1.6, 104, 78), 0.1, 0.9)), (0.3, 0.4, rattle(9, 0.9))),
+        "mirror": mix(0.7, (0, 0.7, fade(glide(0.5, 1860, 1790) * np.exp(-6 * seconds(0.5)), 0.002, 0.2)), (0, 0.4, fade(glide(0.5, 2790, 2700) * np.exp(-9 * seconds(0.5)), 0.002, 0.2)), (0, 0.4, crack(0.08, 2500, 9000, 60))),
+        "dry": mix(0.8, (0, 0.8, crack(0.7, 500, 3500, 6)), (0.1, 0.4, rattle(4, 0.5))),
+        "sprout": tune(["E5", "G5", "C6"], 0.05, lambda note: wood(note, 0.3), 0.6),
+        "pit": mix(0.7, (0, 0.6, fade(glide(0.35, 520, 130), 0.01, 0.1)), (0.3, 1.0, drum(0.3, 140, 50)), (0.3, 0.5, crack(0.3, 200, 2000, 14))),
+        "dig": mix(0.4, (0, 0.7, crack(0.14, 400, 3000, 26)), (0.12, 0.7, crack(0.2, 300, 2200, 18)), (0.1, 0.4, drum(0.2, 150, 80))),
     }
 
 
@@ -282,6 +321,7 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     save("music_forest", compose_forest_theme(), 0.7)
     save("music_battle", compose_battle_theme(), 0.7)
+    save("music_boss", compose_boss_theme(), 0.7)
     for name, signal in create_sounds().items():
         save(f"sfx_{name}", signal, 0.8)
 

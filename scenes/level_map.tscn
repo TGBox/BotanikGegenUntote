@@ -85,3 +85,33 @@ offset_top = 620.0
 offset_right = 1170.0
 offset_bottom = 680.0
 text = "Team wählen"
+
+[node name="BookButton" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 234.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 18
+text = "Waldbuch"
+
+[node name="EndlessButton" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 80.0
+offset_right = 234.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 16
+text = "Endlose Nacht"
+
+[node name="PreviousPageButton" type="Button" parent="."]
+offset_left = 330.0
+offset_top = 32.0
+offset_right = 380.0
+offset_bottom = 82.0
+text = "<"
+
+[node name="NextPageButton" type="Button" parent="."]
+offset_left = 900.0
+offset_top = 32.0
+offset_right = 950.0
+offset_bottom = 82.0
+text = ">"

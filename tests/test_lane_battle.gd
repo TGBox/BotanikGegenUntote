@@ -331,3 +331,159 @@ func test_king_is_protected_by_soil() -> bool:
 		_assert_true(battle.soils.size() == LaneBattle.LANE_COUNT, "King must strew soil in every lane")
 		and _assert_true(bare == 1.0 and king.damage_factor == LaneBattle.KING_DAMAGE_FACTOR, "Soil must protect the king")
 	)
+
+
+func test_mirror_reflects_three_shots() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(WILLOW, 0, 4)
+	var knight: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.MIRROR_KNIGHT, 0, 8.9)
+	var willow: LaneBattle.Defender = battle.defender_at(0, 4)
+	_run(battle, 2.0)
+	var lost: float = willow.max_health - willow.health
+	var untouched: bool = knight.health == knight.max_health and knight.mirror < LaneBattle.MIRROR_STRENGTH
+	_run(battle, 6.0)
+	return _assert_true(lost > 0.0 and untouched and knight.mirror == 0 and knight.health < knight.max_health, "Mirror must reflect and then break")
+
+
+func test_withered_tile_blocks_until_snail_revives_it() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.wither(1, 4)
+	var blocked: bool = not battle.can_place(WOLF, 1, 4)
+	battle.place(LaneBattle.DefenderKind.DEW_SNAIL, 0, 3)
+	_run(battle, LaneBattle.REVIVE_TIME + 0.1)
+	return _assert_true(blocked and battle.can_place(WOLF, 1, 4), "Snail must revive withered ground")
+
+
+func test_compost_revives_withered_ground() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.wither(0, 5)
+	battle.add_soil(1, 5).compost_progress = 1.0
+	battle.step(STEP)
+	return _assert_true(battle.withered.is_empty(), "Fresh compost must revive the ground around it")
+
+
+func test_twin_returns_unless_both_fall() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.spawn_twins(0, 9.0)
+	battle.enemies[0].health = 0.0
+	battle.step(STEP)
+	var alone: bool = battle.enemies.size() == 1 and battle.soils.is_empty()
+	_run(battle, LaneBattle.TWIN_RETURN_TIME + 0.1)
+	var returned: bool = battle.enemies.size() == 2
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		enemy.health = 0.0
+	battle.step(STEP)
+	return (
+		_assert_true(alone and returned, "The standing twin must call the other one back")
+		and _assert_true(battle.enemies.is_empty() and not battle.soils.is_empty(), "Both twins together must stay dead")
+	)
+
+
+func test_fog_hides_from_distant_shooters_until_lit() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.sap = 500
+	battle.place(WILLOW, 0, 3)
+	battle.spawn_enemy(LaneBattle.EnemyKind.FOG_BEARER, 0, 7.8)
+	_run(battle, 0.5)
+	var hidden: bool = battle.projectiles.is_empty()
+	battle.place(LaneBattle.DefenderKind.MOON_MOTH, 1, 6)
+	_run(battle, 0.1)
+	return _assert_true(hidden and not battle.projectiles.is_empty(), "Light must reveal hidden enemies")
+
+
+func test_stitcher_heals_and_piper_hurries() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.spawn_enemy(LaneBattle.EnemyKind.BONE_STITCHER, 0, 8.0)
+	battle.spawn_enemy(LaneBattle.EnemyKind.BONE_PIPER, 0, 8.0)
+	var patient: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 1, 8.0)
+	patient.health = 20.0
+	_run(battle, 1.0)
+	return (
+		_assert_true(patient.health > 30.0, "Stitcher must heal comrades")
+		and _assert_true(patient.speed_factor == LaneBattle.PIPER_SPEED_FACTOR, "Piper must hurry comrades")
+	)
+
+
+func test_pit_traps_enemy() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.PIT_MOLE, 0, 3)
+	var servant: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 0, 4.4)
+	_run(battle, 1.0)
+	return _assert_true(servant.trapped_time > 0.0 and servant.health == 40.0 and servant.position > 4.2, "Enemy must be stuck in the pit")
+
+
+func test_chestnut_bounces_to_other_enemies() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.HORSE_CHESTNUT, 1, 2)
+	for lane: int in [1, 0, 0]:
+		battle.spawn_enemy(LADY, lane, 6.0)
+	_run(battle, 1.5)
+	var hurt: int = 0
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		hurt += 1 if enemy.health < enemy.max_health else 0
+	return _assert_true(hurt == 3, "One chestnut must hit three enemies")
+
+
+func test_echo_repeats_shots_and_resin_absorbs() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.sap = 500
+	battle.place(WILLOW, 0, 3)
+	battle.place(LaneBattle.DefenderKind.ECHO_BAT, 1, 3)
+	battle.place(LaneBattle.DefenderKind.RESIN_PINE, 0, 2)
+	battle.spawn_enemy(SERVANT, 0, 7.5)
+	battle.step(STEP)
+	var willow: LaneBattle.Defender = battle.defender_at(0, 3)
+	willow.take_damage(LaneBattle.RESIN_STRENGTH + 5.0)
+	return (
+		_assert_true(battle.projectiles.size() == 2, "Bat must repeat the shot")
+		and _assert_true(willow.health == willow.max_health - 5.0, "Resin must absorb damage first")
+	)
+
+
+func test_swarm_reaches_other_lanes() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.FIREFLY_SWARM, 0, 4)
+	var servant: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 3, 7.0)
+	_run(battle, 2.0)
+	return _assert_true(servant.health < servant.max_health and servant.is_lit, "Swarm must sting and light up enemies")
+
+
+func test_digging_up_returns_half_of_the_sap() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(WOLF, 0, 3)
+	var before: int = battle.sap
+	var dug: bool = battle.dig_up(0, 3)
+	return _assert_true(dug and battle.sap == before + 25 and battle.defender_at(0, 3) == null and not battle.dig_up(0, 3), "Digging up must free the tile and refund half")
+
+
+func test_springs_heal_defenders() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.springs = [Vector2i(3, 0)]
+	battle.place(WOLF, 0, 3)
+	battle.defender_at(0, 3).health = 50.0
+	_run(battle, 1.0)
+	return _assert_true(battle.defender_at(0, 3).health > 53.0, "Springs must heal")
+
+
+func test_queen_feeds_on_withered_ground() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	var queen: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.DROUGHT_QUEEN, 0, 9.0)
+	queen.ability_timer = LaneBattle.QUEEN_INTERVAL
+	queen.health = 1000.0
+	battle.step(STEP)
+	var spread: bool = battle.withered.size() == LaneBattle.QUEEN_TILES
+	_run(battle, 1.0)
+	return _assert_true(spread and queen.health > 1002.0, "Queen must spread drought and heal")
+
+
+func test_endless_battle_grows_and_never_ends_by_itself() -> bool:
+	var battle: LaneBattle = LaneBattle.from_level(LevelCatalog.ENDLESS, 1)
+	while battle.elapsed < 200.0:
+		battle.step(1.0 / 30.0)
+		for enemy: LaneBattle.Enemy in battle.enemies:
+			enemy.health = 0.0
+		battle.soils.clear()
+	return (
+		_assert_true(battle.outcome == LaneBattle.Outcome.RUNNING and battle.current_wave() >= 5, "Endless battle must keep sending waves")
+		and _assert_true(EndlessWaves.budget_for(20) > 2 * EndlessWaves.budget_for(8), "Waves must grow")
+	)

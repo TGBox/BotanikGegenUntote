@@ -10,6 +10,7 @@ var _cards: Array[TeamCard] = []
 
 @onready var _grid: GridContainer = $Grid
 @onready var _count_label: Label = $CountLabel
+@onready var _hint_label: Label = $HintLabel
 @onready var _start_button: Button = $StartButton
 @onready var _back_button: Button = $BackButton
 
@@ -21,9 +22,10 @@ func _ready() -> void:
 	for kind: LaneBattle.DefenderKind in DefenderCatalog.NAMES:
 		var card: TeamCard = TeamCard.create(kind, unlocked.has(kind))
 		card.pressed.connect(_on_card_pressed.bind(kind))
+		card.mouse_entered.connect(_show_hint.bind(kind))
 		_grid.add_child(card)
 		_cards.append(card)
-	_start_button.pressed.connect(_change_scene.bind(BATTLE_SCENE))
+	_start_button.pressed.connect(_start_battle)
 	_back_button.pressed.connect(_change_scene.bind(MAP_SCENE))
 	_update_view()
 
@@ -46,6 +48,16 @@ func _update_view() -> void:
 		card.is_member = _team.members.has(card.kind)
 	_count_label.text = "%d von %d gewählt" % [_team.members.size(), TeamSelection.MAX_SIZE]
 	_start_button.disabled = not _team.is_ready()
+
+
+func _show_hint(kind: LaneBattle.DefenderKind) -> void:
+	_hint_label.text = "%s: %s" % [DefenderCatalog.NAMES[kind], DefenderCatalog.HINTS[kind]]
+
+
+func _start_battle() -> void:
+	if _team.save_to(TeamSelection.SAVE_PATH) != OK:
+		push_warning("Team konnte nicht gespeichert werden.")
+	_change_scene(BATTLE_SCENE)
 
 
 func _change_scene(path: String) -> void:

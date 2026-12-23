@@ -67,6 +67,32 @@ offset_right = 1050.0
 offset_bottom = 80.0
 theme_override_constants/separation = 8
 
+[node name="GuideLabel" type="Label" parent="HUD"]
+offset_left = 215.0
+offset_top = 98.0
+offset_right = 1205.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SpeedButton" type="Button" parent="HUD"]
+offset_left = 1136.0
+offset_top = 62.0
+offset_right = 1256.0
+offset_bottom = 96.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Tempo 1x"
+
 [node name="MessageLabel" type="Label" parent="HUD" unique_id=1071915048]
 offset_left = 240.0
 offset_top = 240.0
@@ -140,5 +166,5 @@ offset_right = 1140.0
 offset_bottom = 694.0
 theme_override_colors/font_color = Color(0.73, 0.71, 0.77, 1)
 theme_override_font_sizes/font_size = 16
-text = "Wählen: 1 bis 5 oder Klick auf die Karte   Setzen: Klick auf ein Feld   Pause: Esc   Vollbild: F11"
+text = "Wählen: 1 bis 5 oder Klick   Setzen: Klick   Ausgraben: Rechtsklick   Tempo: Leertaste   Pause: Esc   Vollbild: F11"
 horizontal_alignment = 1

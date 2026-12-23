@@ -15,6 +15,7 @@ var _defenders: Dictionary = {}
 var _enemies: Dictionary = {}
 var _soils: Dictionary = {}
 var _projectiles: Dictionary = {}
+var _withered: Dictionary = {}
 var _bite_timer: float = 0.0
 
 
@@ -27,6 +28,7 @@ func watch(battle: LaneBattle) -> void:
 	_enemies.clear()
 	_soils.clear()
 	_projectiles.clear()
+	_withered.clear()
 
 
 func _process(delta: float) -> void:
@@ -37,6 +39,7 @@ func _process(delta: float) -> void:
 	_check_enemies()
 	_check_soils()
 	_check_projectiles()
+	_check_ground()
 
 
 func _check_battle() -> void:
@@ -64,7 +67,7 @@ func _check_defenders(delta: float) -> void:
 		is_biting = is_biting or _is_wolf_biting(defender)
 	for defender: LaneBattle.Defender in _defenders:
 		if not present.has(defender):
-			SoundManager.play_sound("wither")
+			SoundManager.play_sound("wither" if defender.health <= 0.0 else "dig")
 	_defenders = present
 	_bite_timer = maxf(_bite_timer - delta, 0.0)
 	if is_biting and _bite_timer <= 0.0 and _battle.outcome == LaneBattle.Outcome.RUNNING:
@@ -100,7 +103,7 @@ func _check_enemies() -> void:
 				SoundManager.play_sound("rise")
 		else:
 			_check_timers(enemy, _enemies[enemy])
-		present[enemy] = Vector2(enemy.bell_timer, enemy.ability_timer)
+		present[enemy] = Vector4(enemy.bell_timer, enemy.ability_timer, enemy.trapped_time, enemy.mirror)
 	for enemy: LaneBattle.Enemy in _enemies:
 		if not present.has(enemy) and enemy.health <= 0.0:
 			SoundManager.play_sound("crumble")
@@ -108,10 +111,14 @@ func _check_enemies() -> void:
 
 
 ## A toad also resets the timers, so only full ones count as used.
-func _check_timers(enemy: LaneBattle.Enemy, before: Vector2) -> void:
+func _check_timers(enemy: LaneBattle.Enemy, before: Vector4) -> void:
+	if enemy.trapped_time > before.z:
+		SoundManager.play_sound("pit")
+	if enemy.mirror < before.w:
+		SoundManager.play_sound("mirror")
 	if enemy.bell_timer < before.x and before.x > LaneBattle.BELL_INTERVAL - 0.2:
 		SoundManager.play_sound("bell", 0.03)
-	if enemy.kind == LaneBattle.EnemyKind.HOLLOW_KING and enemy.ability_timer < before.y:
+	if LaneBattle.BOSS_KINDS.has(enemy.kind) and enemy.ability_timer < before.y:
 		SoundManager.play_sound("king", 0.02)
 
 
@@ -125,12 +132,24 @@ func _check_soils() -> void:
 	_soils = present
 
 
+func _check_ground() -> void:
+	var present: Dictionary = {}
+	for dry_tile: LaneBattle.WitheredTile in _battle.withered:
+		present[dry_tile] = true
+		if not _withered.has(dry_tile):
+			SoundManager.play_sound("dry")
+	for dry_tile: LaneBattle.WitheredTile in _withered:
+		if not present.has(dry_tile) and dry_tile.revival >= 1.0:
+			SoundManager.play_sound("sprout")
+	_withered = present
+
+
 func _check_projectiles() -> void:
 	var present: Dictionary = {}
 	for projectile: LaneBattle.Projectile in _battle.projectiles:
 		present[projectile] = true
 		if not _projectiles.has(projectile):
-			SoundManager.play_sound("throw" if projectile.is_clod else "owl")
+			SoundManager.play_sound("throw" if projectile.kind == LaneBattle.ProjectileKind.CLOD else "owl")
 	for projectile: LaneBattle.Projectile in _projectiles:
 		if not present.has(projectile):
 			SoundManager.play_sound("hit")

@@ -31,9 +31,9 @@ godot --path .
 
 ## 🌲 Prototyp „Wurzelwacht“
 
-Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 12 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 18 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
 
-Zwölf Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den ersten zehn je einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+Zwanzig Level in drei Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Nach dem ersten Kapitel öffnet sich die „Endlose Nacht“ (`endless_waves.gd`), in der nur die erreichte Welle zählt. Das Waldbuch beschreibt alle Figuren. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
 | Verteidiger | Saft | Aufgabe |
 | --- | --- | --- |
@@ -49,6 +49,12 @@ Zwölf Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Leve
 | Moosbär | 90 | Hält viel aus und wächst bis zu dreimal an Totenerde |
 | Geisterhirsch | 110 | Stürmt durch die Reihe und trifft jeden Gegner auf dem Weg |
 | Samenbirke | 70 | Lässt gefallene Nachbarn nachwachsen (bis zu 3 Samen) |
+| Grubenmaulwurf | 70 | Gräbt eine Grube, in der ein Gegner 4 Sekunden feststeckt |
+| Tauschnecke | 50 | Belebt verdorrten Boden, Nachbarn handeln ein Viertel schneller |
+| Rosskastanie | 100 | Kastanien springen auf zwei weitere Gegner über |
+| Glühschwarm | 90 | Fliegt in allen Reihen zum schwächsten Gegner und beleuchtet ihn |
+| Echofledermaus | 60 | Wiederholt Schüsse der Nachbarn mit halber Kraft |
+| Harzkiefer | 70 | Schützt sich und Nachbarn mit Harz |
 
 | Gegner | Besonderheit |
 | --- | --- |
@@ -62,10 +68,19 @@ Zwölf Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Leve
 | Fährmann | Setzt beim Sterben zwei Knechte in den Nachbarreihen ab |
 | Torfkoloss | Lässt sich nicht festhalten und zerfällt zu Totenerde in drei Reihen |
 | Der hohle König | Endgegner: streut Totenerde und nimmt nur halben Schaden, solange welche liegt |
+| Spiegelritter | Wirft die ersten drei Geschosse zurück |
+| Dürregärtner | Lässt freie Felder verdorren |
+| Zwillingsschatten | Kommt zu zweit, einer ruft den anderen zurück |
+| Nebelträgerin | Verbirgt die Toten ringsum vor entfernten Schützen |
+| Flickschneiderin | Heilt verletzte Tote |
+| Knochenpfeifer | Macht die Toten ringsum schneller |
+| Die Dürrekönigin | Endgegnerin: verdorrt den Boden und heilt sich daran |
 
 Alle Figuren und Kulissen zeichnet der Code in `scripts/visuals/` als animierte Scherenschnitte, ohne Bilddateien. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
 
 Musik und Geräusche sind selbst komponiert und komplett synthetisch. `tools/audio/generate_audio.py` erzeugt sie neu (benötigt Python mit numpy sowie ffmpeg).
+
+Auf Quellen heilen Verteidiger von selbst. Verdorrte Felder sind gesperrt, bis Kompost oder eine Tauschnecke sie belebt.
 
 Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein geschwächter Knochenknecht daraus auf.
 
@@ -75,6 +90,8 @@ Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein
 
 - **Verteidiger wählen:** `1` bis `5` oder Klick auf die Karte
 - **Setzen:** Linksklick auf ein Feld
+- **Ausgraben:** Rechtsklick, gibt bis zur Hälfte des Safts zurück
+- **Tempo 1x/2x:** Leertaste
 - **Pause:** `Esc`
 - **Vollbild ↔ Fenstermodus:** `F11` oder `Alt + Enter`
 
@@ -118,6 +135,8 @@ BotanikGegenUntote/
 ```bash
 godot --headless --path . --script res://tests/run_tests.gd
 ```
+
+Einzelne Testdateien: `-- test_progress test_audio` anhängen. Die langsame Balance-Prüfung lässt sich mit der Umgebungsvariable `LEVELS=1-5` auf Level begrenzen.
 
 ---
 

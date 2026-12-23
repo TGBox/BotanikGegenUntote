@@ -10,6 +10,7 @@ const YEW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OLD_YEW
 const WILLOW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OWL_WILLOW
 const MOTH: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOON_MOTH
 const BEAR: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOSS_BEAR
+const SWARM: LaneBattle.DefenderKind = LaneBattle.DefenderKind.FIREFLY_SWARM
 
 
 func _assert_true(condition: bool, message: String) -> bool:
@@ -24,7 +25,8 @@ func _play(level: Dictionary, plan: Array[Array], random_seed: int) -> LaneBattl
 	var battle: LaneBattle = LaneBattle.from_level(level, random_seed)
 	while battle.outcome == LaneBattle.Outcome.RUNNING and battle.elapsed < 400.0:
 		for entry: Array in plan:
-			if battle.defender_at(entry[1], entry[2]) == null:
+			var is_free: bool = battle.defender_at(entry[1], entry[2]) == null and battle.withered_at(entry[1], entry[2]) == null
+			if is_free:
 				battle.place(entry[0], entry[1], entry[2])
 				break
 		battle.step(STEP)
@@ -48,12 +50,25 @@ func _create_plan(level_index: int) -> Array[Array]:
 		[WOLF, 1, 3], [WOLF, 2, 3], [WILLOW, 0, 1], [WILLOW, 3, 1], [WILLOW, 1, 1], [WILLOW, 2, 1],
 		[WOLF, 0, 3], [WOLF, 3, 3], [WOLF, 1, 0], [WOLF, 2, 0],
 	])
+	# A swarm covers all lanes, so it takes the place of the willows later on.
+	if unlocked.has(SWARM):
+		wishes = wishes.filter(func(entry: Array) -> bool: return entry[0] != WILLOW)
+		wishes.insert(10, [SWARM, 1, 2])
+		wishes.insert(11, [SWARM, 2, 2])
 	return wishes.filter(func(entry: Array) -> bool: return unlocked.has(entry[0]))
+
+
+## LEVELS=1-5 limits the slow balance check, so that parts can run side by side.
+func _chosen_levels() -> Array:
+	var part: PackedStringArray = OS.get_environment("LEVELS").split("-", false)
+	if part.size() == 2:
+		return range(part[0].to_int() - 1, part[1].to_int())
+	return range(LevelCatalog.LEVELS.size())
 
 
 func test_every_level_can_be_won_with_unlocked_defenders() -> bool:
 	var all_won: bool = true
-	for index: int in range(LevelCatalog.LEVELS.size()):
+	for index: int in _chosen_levels():
 		var summary: String = ""
 		for random_seed: int in range(1, SEEDS + 1):
 			var battle: LaneBattle = _play(LevelCatalog.LEVELS[index], _create_plan(index), random_seed)

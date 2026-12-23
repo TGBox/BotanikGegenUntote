@@ -104,7 +104,7 @@ static func draw(
 	var brush: PaperBrush = PaperBrush.new(canvas)
 	brush.alpha = alpha
 	brush.flash = flash
-	var painter: Callable
+	var painter: Callable = DeepForestFigure.painter_for(kind, time, action)
 	match kind:
 		LaneBattle.DefenderKind.THORN_WOLF:
 			painter = _paint_wolf.bind(time, action)

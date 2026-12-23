@@ -2,7 +2,8 @@
 
 ## SemVer v0.1.0
 
-- 2026-12-23 (b163faa): feat(gameplay): add seven enemies, six defenders and six levels
+- 2026-12-23 (7779c8d): feat(gameplay): add third chapter, endless night, forest book and comfort features
+- 2026-12-23 (3029ed7): feat(gameplay): add seven enemies, six defenders and six levels
 - 2026-12-23 (6f3c295): feat(audio): add original music, sound effects and volume control
 - 2026-12-23 (9182e13): feat(visuals): add animated paper-cut figures, forest and effects
 - 2026-12-23 (472aad6): feat(gameplay): add six levels with map, unlocks and saved progress

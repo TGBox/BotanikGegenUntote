@@ -4,6 +4,7 @@ extends Node2D
 ## Draws the moving parts of a LaneBattle and reports tile clicks.
 
 signal tile_clicked(lane: int, tile: int)
+signal tile_dug(lane: int, tile: int)
 
 ## Tile coordinates are stored as Vector2i(tile, lane).
 const NO_TILE: Vector2i = Vector2i(-1, -1)
@@ -55,12 +56,29 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+	if button == null or not button.pressed:
 		return
 	var local_event: InputEventMouseButton = make_input_local(button) as InputEventMouseButton
 	var tile: Vector2i = tile_from_point(local_event.position)
-	if tile != NO_TILE:
+	if tile == NO_TILE:
+		return
+	if button.button_index == MOUSE_BUTTON_LEFT:
 		tile_clicked.emit(tile.y, tile.x)
+	elif button.button_index == MOUSE_BUTTON_RIGHT:
+		tile_dug.emit(tile.y, tile.x)
+
+
+func hovered_defender() -> LaneBattle.Defender:
+	return null if _hovered_tile == NO_TILE else battle.defender_at(_hovered_tile.y, _hovered_tile.x)
+
+
+func hovered_enemy() -> LaneBattle.Enemy:
+	if _hovered_tile == NO_TILE:
+		return null
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		if enemy.lane == _hovered_tile.y and roundi(enemy.position) == _hovered_tile.x:
+			return enemy
+	return null
 
 
 ## Returns NO_TILE for points outside the lanes.
@@ -82,6 +100,7 @@ func _draw() -> void:
 	_draw_heart_tree()
 	_draw_gate_glow()
 	_draw_hover()
+	_draw_ground()
 	for soil: LaneBattle.GraveSoil in battle.soils:
 		_draw_soil(soil)
 	_draw_auras()
@@ -89,13 +108,16 @@ func _draw() -> void:
 		_draw_lane_figures(lane)
 	for projectile: LaneBattle.Projectile in battle.projectiles:
 		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
-		if projectile.is_clod:
+		if projectile.kind == LaneBattle.ProjectileKind.CHESTNUT:
+			_draw_chestnut(center)
+		elif projectile.kind == LaneBattle.ProjectileKind.CLOD:
 			draw_set_transform(center, _time * 9.0)
 			draw_colored_polygon(CLOD, Palette.SOIL.lightened(0.2))
 			draw_circle(Vector2(-3.0, -3.0), 3.5, Palette.VIOLET)
 			draw_set_transform(Vector2.ZERO)
 		else:
 			_draw_owl(center)
+	_draw_air()
 
 
 ## Lanes are drawn from back to front so that tall figures overlap correctly.
@@ -111,12 +133,16 @@ func _draw_lane_figures(lane: int) -> void:
 		_draw_health(base, defender.health / defender.max_health, Palette.THORN)
 		for seed_index: int in range(defender.seeds):
 			draw_circle(base + Vector2(-12.0 + seed_index * 12.0, 12.0), 4.0, Palette.AMBER)
+		if defender.resin > 0.0:
+			draw_arc(base + Vector2(0.0, -36.0), 42.0, 0.0, TAU, 32, Color(Palette.AMBER, 0.25 + 0.5 * defender.resin / LaneBattle.RESIN_STRENGTH), 3.0, true)
 		if defender.stun_time > 0.0:
 			_draw_fright(base + Vector2(0.0, -88.0))
 	for enemy: LaneBattle.Enemy in battle.enemies:
 		if enemy.lane != lane:
 			continue
 		var base: Vector2 = ground_point(enemy.visible_lane, enemy.position)
+		if enemy.trapped_time > 0.0:
+			base.y += 16.0
 		if enemy.held_by != null:
 			_draw_roots(ground_point(lane, enemy.held_by.position), base)
 		EnemyFigure.draw(
@@ -153,6 +179,75 @@ func _draw_auras() -> void:
 				var ground: Vector2 = ground_point(soil.lane, soil.tile)
 				var pulse: float = 0.35 + 0.2 * sin(_time * 4.0 + soil.lane)
 				draw_line(ground, base, Color(Palette.VIOLET, pulse), 4.0, true)
+
+
+## Springs, withered tiles and pits belong to the ground.
+func _draw_ground() -> void:
+	for spring: Vector2i in battle.springs:
+		var center: Vector2 = ground_point(spring.y, spring.x) + Vector2(0.0, -2.0)
+		_draw_glow(center, Vector2(40.0, 15.0), Palette.WATER.darkened(0.35))
+		for ring: int in range(2):
+			var spread: float = fposmod(_time * 0.4 + ring * 0.5 + spring.x * 0.3, 1.0)
+			_draw_glow(center, Vector2(38.0, 14.0) * spread, Color(Palette.WATER.lightened(0.3), 0.35 * (1.0 - spread)))
+	for dry_tile: LaneBattle.WitheredTile in battle.withered:
+		_draw_withered(dry_tile)
+	for mole: LaneBattle.Defender in battle.defenders:
+		if mole.kind == LaneBattle.DefenderKind.PIT_MOLE and mole.shot_timer <= 0.0:
+			_draw_pit(ground_point(mole.lane, mole.tile + 1.0))
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		if enemy.trapped_time > 0.0:
+			_draw_pit(ground_point(enemy.lane, enemy.position))
+
+
+func _draw_pit(center: Vector2) -> void:
+	_draw_glow(center, Vector2(40.0, 15.0), Palette.ROOT.darkened(0.35))
+	_draw_glow(center, Vector2(33.0, 11.0), Palette.GROUND.darkened(0.4))
+
+
+func _draw_withered(dry_tile: LaneBattle.WitheredTile) -> void:
+	var strength: float = 1.0 - dry_tile.revival
+	var corner: Vector2 = LANE_ORIGIN + Vector2(dry_tile.tile, dry_tile.lane) * TILE_SIZE
+	draw_rect(Rect2(corner, TILE_SIZE).grow(-3.0), Color(Palette.ROOT.lerp(Palette.AMBER, 0.25).darkened(0.35), 0.75 * strength))
+	var middle: Vector2 = corner + TILE_SIZE * Vector2(0.45, 0.55)
+	var ink: Color = Color(Palette.GROUND, 0.8 * strength)
+	for crack: int in range(6):
+		var direction: Vector2 = Vector2.from_angle(crack * TAU / 6.0 + dry_tile.tile * 0.7 + dry_tile.lane)
+		var bend: Vector2 = middle + direction * 22.0
+		var end: Vector2 = middle + direction.rotated(0.35) * 42.0
+		draw_polyline([middle, bend, end], ink, 2.5, true)
+		draw_line(bend, bend + direction.rotated(-0.9) * 16.0, ink, 1.8, true)
+
+
+## Fog, swarms and the bond between twins float above all figures.
+func _draw_air() -> void:
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		var base: Vector2 = ground_point(enemy.visible_lane, enemy.position)
+		if enemy.kind == LaneBattle.EnemyKind.FOG_BEARER:
+			for puff: int in range(9):
+				var angle: float = puff * TAU / 9.0 + _time * 0.15
+				var place: Vector2 = Vector2.from_angle(angle) * Vector2(105.0, 75.0) * (0.55 + 0.4 * absf(sin(puff * 2.3)))
+				for layer: int in range(4):
+					draw_circle(base + place + Vector2(0.0, -30.0), 24.0 + layer * 12.0 + 6.0 * sin(_time + puff), Color(Palette.PALE.darkened(0.2), 0.045))
+		elif enemy.kind == LaneBattle.EnemyKind.DROUGHT_QUEEN:
+			for dry_tile: LaneBattle.WitheredTile in battle.withered:
+				var rise: float = fposmod(_time * 0.5 + dry_tile.tile * 0.37 + dry_tile.lane * 0.21, 1.0)
+				draw_circle(ground_point(dry_tile.lane, dry_tile.tile).lerp(base + Vector2(0.0, -50.0), rise), 3.5, Color(Palette.AMBER, 1.0 - rise * 0.6))
+		elif enemy.kind == LaneBattle.EnemyKind.TWIN_SHADE and enemy.twin != null and enemy.twin.health > 0.0 and enemy.lane < enemy.twin.lane:
+			var other: Vector2 = ground_point(enemy.twin.visible_lane, enemy.twin.position)
+			draw_line(base + Vector2(0.0, -34.0), other + Vector2(0.0, -34.0), Color(Palette.VIOLET.lightened(0.3), 0.35 + 0.2 * sin(_time * 4.0)), 2.5, true)
+	for lantern: LaneBattle.Defender in battle.defenders:
+		if lantern.kind != LaneBattle.DefenderKind.FIREFLY_SWARM:
+			continue
+		var center: Vector2 = ground_point(lantern.swarm_place.y, lantern.swarm_place.x) + Vector2(4.0, -34.0)
+		draw_circle(center, 24.0, Color(Palette.AMBER, 0.1))
+		for light: int in range(8):
+			var offset: Vector2 = Vector2(sin(_time * (3.0 + light * 0.4) + light), cos(_time * (2.6 + light * 0.5) + light * 2.0)) * 19.0
+			draw_circle(center + offset, 2.6, Palette.AMBER.lightened(0.35))
+
+
+func _draw_chestnut(center: Vector2) -> void:
+	draw_circle(center, 9.0, Palette.ROOT.darkened(0.1))
+	draw_circle(center + Vector2.from_angle(_time * 10.0) * 4.0, 4.0, Palette.BONE)
 
 
 func _draw_glow(center: Vector2, radius: Vector2, color: Color) -> void:
@@ -223,6 +318,20 @@ func _defender_action(defender: LaneBattle.Defender) -> float:
 			return clampf(1.0 - (LaneBattle.TOAD_INTERVAL - defender.shot_timer), 0.0, 1.0)
 		LaneBattle.DefenderKind.GHOST_STAG:
 			return 1.0 if defender.is_charging or defender.position > defender.tile else 0.0
+		LaneBattle.DefenderKind.PIT_MOLE:
+			return 1.0 if defender.shot_timer <= 0.0 else 0.0
+		LaneBattle.DefenderKind.HORSE_CHESTNUT:
+			return clampf(1.0 - (LaneBattle.CHESTNUT_INTERVAL - defender.shot_timer) * 3.0, 0.0, 1.0)
+		LaneBattle.DefenderKind.FIREFLY_SWARM:
+			return 1.0 if defender.swarm_place.distance_to(Vector2(defender.tile, defender.lane)) > 0.4 else 0.0
+		LaneBattle.DefenderKind.ECHO_BAT:
+			return defender.shot_timer
+		LaneBattle.DefenderKind.RESIN_PINE:
+			return clampf(1.0 - (LaneBattle.RESIN_INTERVAL - defender.shot_timer), 0.0, 1.0)
+		LaneBattle.DefenderKind.DEW_SNAIL:
+			for dry_tile: LaneBattle.WitheredTile in battle.withered:
+				if dry_tile.revival > 0.0 and absi(dry_tile.lane - defender.lane) <= LaneBattle.SNAIL_LANE_REACH:
+					return 1.0
 	return 0.0
 
 
@@ -265,6 +374,16 @@ func _draw_hover() -> void:
 			_draw_reach(0, int(LaneBattle.STAG_RANGE))
 		LaneBattle.DefenderKind.SEED_BIRCH:
 			_draw_reach(LaneBattle.BIRCH_REACH, LaneBattle.BIRCH_REACH)
+		LaneBattle.DefenderKind.DEW_SNAIL:
+			_draw_reach(LaneBattle.SNAIL_LANE_REACH, LaneBattle.SNAIL_TILE_REACH)
+		LaneBattle.DefenderKind.HORSE_CHESTNUT:
+			_draw_reach(0, int(LaneBattle.CHESTNUT_RANGE))
+		LaneBattle.DefenderKind.FIREFLY_SWARM:
+			_draw_reach(LaneBattle.LANE_COUNT, int(LaneBattle.SWARM_RANGE))
+		LaneBattle.DefenderKind.ECHO_BAT:
+			_draw_reach(LaneBattle.ECHO_REACH, LaneBattle.ECHO_REACH)
+		LaneBattle.DefenderKind.RESIN_PINE:
+			_draw_reach(LaneBattle.RESIN_REACH, LaneBattle.RESIN_REACH)
 		_:
 			_draw_reach(0, 1)
 	if allowed:

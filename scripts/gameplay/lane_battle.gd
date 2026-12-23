@@ -7,11 +7,15 @@ extends RefCounted
 enum DefenderKind {
 	THORN_WOLF, SPORE_CIRCLE, OLD_YEW, OWL_WILLOW, SPRING_NYMPH, GRIM_BADGER,
 	WEAVER_SPIDER, BELL_TOAD, MOON_MOTH, MOSS_BEAR, GHOST_STAG, SEED_BIRCH,
+	PIT_MOLE, DEW_SNAIL, HORSE_CHESTNUT, FIREFLY_SWARM, ECHO_BAT, RESIN_PINE,
 }
 enum EnemyKind {
 	BONE_SERVANT, BELL_RINGER, GRAVE_LADY,
 	WISP, GRAVE_BEETLE, CANDLE_MONK, WAILING_WIDOW, FERRYMAN, PEAT_COLOSSUS, HOLLOW_KING,
+	MIRROR_KNIGHT, DROUGHT_GARDENER, TWIN_SHADE, FOG_BEARER, BONE_STITCHER,
+	BONE_PIPER, DROUGHT_QUEEN,
 }
+enum ProjectileKind { OWL, CLOD, CHESTNUT }
 enum Outcome { RUNNING, WON, LOST }
 
 const LANE_COUNT: int = 4
@@ -34,6 +38,12 @@ const COSTS: Dictionary = {
 	DefenderKind.MOSS_BEAR: 90,
 	DefenderKind.GHOST_STAG: 110,
 	DefenderKind.SEED_BIRCH: 70,
+	DefenderKind.PIT_MOLE: 70,
+	DefenderKind.DEW_SNAIL: 50,
+	DefenderKind.HORSE_CHESTNUT: 100,
+	DefenderKind.FIREFLY_SWARM: 90,
+	DefenderKind.ECHO_BAT: 60,
+	DefenderKind.RESIN_PINE: 70,
 }
 const DEFENDER_HEALTH: Dictionary = {
 	DefenderKind.THORN_WOLF: 90.0,
@@ -48,6 +58,12 @@ const DEFENDER_HEALTH: Dictionary = {
 	DefenderKind.MOSS_BEAR: 200.0,
 	DefenderKind.GHOST_STAG: 80.0,
 	DefenderKind.SEED_BIRCH: 60.0,
+	DefenderKind.PIT_MOLE: 60.0,
+	DefenderKind.DEW_SNAIL: 70.0,
+	DefenderKind.HORSE_CHESTNUT: 60.0,
+	DefenderKind.FIREFLY_SWARM: 40.0,
+	DefenderKind.ECHO_BAT: 35.0,
+	DefenderKind.RESIN_PINE: 90.0,
 }
 
 const WOLF_REACH: float = 1.0
@@ -110,6 +126,42 @@ const BIRCH_MAX_SEEDS: int = 3
 const BIRCH_SEED_TIME: float = 20.0
 const REGROWN_HEALTH_SHARE: float = 0.5
 
+const PIT_INTERVAL: float = 10.0
+const PIT_RANGE: float = 0.35
+const PIT_TIME: float = 4.0
+const PIT_DAMAGE: float = 20.0
+
+const SNAIL_LANE_REACH: int = 1
+const SNAIL_TILE_REACH: int = 2
+const SNAIL_HASTE: float = 1.25
+const REVIVE_TIME: float = 4.0
+const REVIVE_SAP: int = 15
+
+const CHESTNUT_RANGE: float = 6.0
+const CHESTNUT_INTERVAL: float = 2.2
+const CHESTNUT_SPEED: float = 8.0
+const CHESTNUT_DAMAGE: float = 24.0
+const CHESTNUT_BOUNCES: int = 2
+const BOUNCE_RANGE: float = 3.0
+const BOUNCE_DAMAGE_FACTOR: float = 0.7
+
+const SWARM_RANGE: float = 5.0
+const SWARM_SPEED: float = 5.0
+const SWARM_DAMAGE: float = 10.0
+const SWARM_CONTACT: float = 0.3
+
+const ECHO_REACH: int = 1
+const ECHO_DAMAGE_FACTOR: float = 0.5
+
+const RESIN_REACH: int = 1
+const RESIN_INTERVAL: float = 9.0
+const RESIN_STRENGTH: float = 30.0
+
+## Defenders on a spring recover on their own.
+const SPRING_HEALING: float = 4.0
+## Withered ground recovers by itself after this time.
+const WITHER_TIME: float = 45.0
+
 const ENEMY_HEALTH: Dictionary = {
 	EnemyKind.BONE_SERVANT: 60.0,
 	EnemyKind.BELL_RINGER: 90.0,
@@ -121,6 +173,13 @@ const ENEMY_HEALTH: Dictionary = {
 	EnemyKind.FERRYMAN: 130.0,
 	EnemyKind.PEAT_COLOSSUS: 420.0,
 	EnemyKind.HOLLOW_KING: 1400.0,
+	EnemyKind.MIRROR_KNIGHT: 130.0,
+	EnemyKind.DROUGHT_GARDENER: 110.0,
+	EnemyKind.TWIN_SHADE: 75.0,
+	EnemyKind.FOG_BEARER: 95.0,
+	EnemyKind.BONE_STITCHER: 100.0,
+	EnemyKind.BONE_PIPER: 85.0,
+	EnemyKind.DROUGHT_QUEEN: 1500.0,
 }
 const ENEMY_SPEED: Dictionary = {
 	EnemyKind.BONE_SERVANT: 0.45,
@@ -133,6 +192,13 @@ const ENEMY_SPEED: Dictionary = {
 	EnemyKind.FERRYMAN: 0.35,
 	EnemyKind.PEAT_COLOSSUS: 0.2,
 	EnemyKind.HOLLOW_KING: 0.12,
+	EnemyKind.MIRROR_KNIGHT: 0.35,
+	EnemyKind.DROUGHT_GARDENER: 0.32,
+	EnemyKind.TWIN_SHADE: 0.5,
+	EnemyKind.FOG_BEARER: 0.35,
+	EnemyKind.BONE_STITCHER: 0.32,
+	EnemyKind.BONE_PIPER: 0.4,
+	EnemyKind.DROUGHT_QUEEN: 0.12,
 }
 const ENEMY_DAMAGE: Dictionary = {
 	EnemyKind.BONE_SERVANT: 9.0,
@@ -145,6 +211,13 @@ const ENEMY_DAMAGE: Dictionary = {
 	EnemyKind.FERRYMAN: 8.0,
 	EnemyKind.PEAT_COLOSSUS: 24.0,
 	EnemyKind.HOLLOW_KING: 40.0,
+	EnemyKind.MIRROR_KNIGHT: 12.0,
+	EnemyKind.DROUGHT_GARDENER: 7.0,
+	EnemyKind.TWIN_SHADE: 8.0,
+	EnemyKind.FOG_BEARER: 5.0,
+	EnemyKind.BONE_STITCHER: 5.0,
+	EnemyKind.BONE_PIPER: 5.0,
+	EnemyKind.DROUGHT_QUEEN: 40.0,
 }
 const RISEN_HEALTH: float = 40.0
 const BELL_INTERVAL: float = 7.0
@@ -171,10 +244,41 @@ const KING_INTERVAL: float = 10.0
 const KING_SOIL_DISTANCE: int = 2
 const KING_DAMAGE_FACTOR: float = 0.5
 
+const MIRROR_STRENGTH: int = 3
+const MIRROR_DAMAGE_FACTOR: float = 0.5
+
+const GARDENER_INTERVAL: float = 7.0
+const GARDENER_REACH: int = 3
+
+## A fallen twin returns after this time while the other one still stands.
+const TWIN_RETURN_TIME: float = 5.0
+
+const FOG_LANE_REACH: int = 1
+const FOG_RANGE: float = 1.6
+## Shooters still recognise hidden enemies this close.
+const FOG_SIGHT: float = 2.0
+
+const STITCH_LANE_REACH: int = 1
+const STITCH_RANGE: float = 2.5
+const STITCH_HEALING: float = 14.0
+
+const PIPER_LANE_REACH: int = 1
+const PIPER_RANGE: float = 2.0
+const PIPER_SPEED_FACTOR: float = 1.4
+
+const QUEEN_INTERVAL: float = 9.0
+const QUEEN_TILES: int = 3
+const QUEEN_HEALING_PER_TILE: float = 0.8
+
 ## Too heavy to be held by roots.
-const HEAVY_KINDS: Array[EnemyKind] = [EnemyKind.PEAT_COLOSSUS, EnemyKind.HOLLOW_KING]
+const HEAVY_KINDS: Array[EnemyKind] = [EnemyKind.PEAT_COLOSSUS, EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN]
+const BOSS_KINDS: Array[EnemyKind] = [EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN]
 ## Life rings lost in a breakthrough, 1 for all others.
-const RINGS_LOST: Dictionary = {EnemyKind.PEAT_COLOSSUS: 2, EnemyKind.HOLLOW_KING: MAX_LIFE_RINGS}
+const RINGS_LOST: Dictionary = {
+	EnemyKind.PEAT_COLOSSUS: 2,
+	EnemyKind.HOLLOW_KING: MAX_LIFE_RINGS,
+	EnemyKind.DROUGHT_QUEEN: MAX_LIFE_RINGS,
+}
 
 const LANE_CHANGE_SPEED: float = 3.0
 const CONTACT_RANGE: float = 0.55
@@ -201,6 +305,15 @@ class Defender extends RefCounted:
 	## A charging stag runs through everything and cannot be bitten.
 	var is_charging: bool = false
 	var trampled: Array[Enemy] = []
+	## Absorbs damage before health is lost.
+	var resin: float = 0.0
+	## Place of a firefly swarm as tile and lane.
+	var swarm_place: Vector2
+
+	func take_damage(amount: float) -> void:
+		var absorbed: float = minf(resin, amount)
+		resin -= absorbed
+		health -= amount - absorbed
 
 
 class Enemy extends RefCounted:
@@ -220,6 +333,14 @@ class Enemy extends RefCounted:
 	var speed_factor: float = 1.0
 	var is_lit: bool = false
 	var is_guarded: bool = false
+	var is_hidden: bool = false
+	## Seconds until a trapped enemy climbs out of a pit.
+	var trapped_time: float = 0.0
+	## Shots the mirror still throws back.
+	var mirror: int = 0
+	## The other twin shade, or null.
+	var twin: Enemy = null
+	var twin_timer: float = 0.0
 	## Remaining seconds in which no toad can push this enemy.
 	var push_immunity: float = 0.0
 	## The yew currently holding this enemy, or null.
@@ -242,14 +363,23 @@ class GraveSoil extends RefCounted:
 	var compost_progress: float = 0.0
 
 
+class WitheredTile extends RefCounted:
+	var lane: int
+	var tile: int
+	var age: float = 0.0
+	var revival: float = 0.0
+
+
 class Projectile extends RefCounted:
 	var lane: float
 	var position: float
+	var source: Defender
 	var target: Enemy
 	var speed: float
 	var damage: float
-	## Clods of grave soil look different from ghost owls.
-	var is_clod: bool
+	var kind: ProjectileKind
+	var bounces: int = 0
+	var struck: Array[Enemy] = []
 
 
 class PendingSpawn extends RefCounted:
@@ -266,10 +396,17 @@ var defenders: Array[Defender] = []
 var enemies: Array[Enemy] = []
 var soils: Array[GraveSoil] = []
 var projectiles: Array[Projectile] = []
+var withered: Array[WitheredTile] = []
+## Springs are stored as Vector2i(tile, lane).
+var springs: Array[Vector2i] = []
+
+## An endless battle creates its own waves and can only be lost.
+var is_endless: bool = false
 
 var _waves: Array[Dictionary] = []
 var _heart_interval: float = DEFAULT_HEART_INTERVAL
 var _heart_timer: float = 0.0
+var _last_spawn_time: float = 0.0
 var _pending: Array[PendingSpawn] = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -283,6 +420,13 @@ func _init(waves: Array[Dictionary], random_seed: int = 1) -> void:
 	_pending.sort_custom(func(a: PendingSpawn, b: PendingSpawn) -> bool: return a.time < b.time)
 
 
+## Twins point at each other and would otherwise never be freed.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for enemy: Enemy in enemies:
+			enemy.twin = null
+
+
 ## Creates a battle from an entry of LevelCatalog.LEVELS.
 static func from_level(level: Dictionary, random_seed: int) -> LaneBattle:
 	var waves: Array[Dictionary] = []
@@ -292,6 +436,10 @@ static func from_level(level: Dictionary, random_seed: int) -> LaneBattle:
 	battle._heart_interval = float(level["heart_interval"])
 	for grave: Vector2i in level["old_graves"]:
 		battle.add_soil(grave.y, grave.x)
+	battle.is_endless = level.get("endless", false)
+	battle.springs.assign(level.get("springs", []))
+	for dry_tile: Vector2i in level.get("withered", []):
+		battle.wither(dry_tile.y, dry_tile.x)
 	return battle
 
 
@@ -304,6 +452,7 @@ func can_place(kind: DefenderKind, lane: int, tile: int) -> bool:
 		and tile < TILE_COUNT
 		and sap >= int(COSTS[kind])
 		and defender_at(lane, tile) == null
+		and withered_at(lane, tile) == null
 	)
 
 
@@ -317,6 +466,7 @@ func place(kind: DefenderKind, lane: int, tile: int) -> bool:
 	defender.position = float(tile)
 	defender.health = float(DEFENDER_HEALTH[kind])
 	defender.max_health = defender.health
+	defender.swarm_place = Vector2(tile, lane)
 	defender.seeds = BIRCH_MAX_SEEDS if kind == DefenderKind.SEED_BIRCH else 0
 	defenders.append(defender)
 	sap -= int(COSTS[kind])
@@ -328,6 +478,40 @@ func defender_at(lane: int, tile: int) -> Defender:
 		if defender.lane == lane and defender.tile == tile:
 			return defender
 	return null
+
+
+func withered_at(lane: int, tile: int) -> WitheredTile:
+	for dry_tile: WitheredTile in withered:
+		if dry_tile.lane == lane and dry_tile.tile == tile:
+			return dry_tile
+	return null
+
+
+## Dries out a free tile. Returns false if something grows there.
+func wither(lane: int, tile: int) -> bool:
+	var is_free: bool = defender_at(lane, tile) == null and withered_at(lane, tile) == null
+	if tile < 0 or tile >= TILE_COUNT or not is_free:
+		return false
+	var dry_tile: WitheredTile = WitheredTile.new()
+	dry_tile.lane = lane
+	dry_tile.tile = tile
+	withered.append(dry_tile)
+	return true
+
+
+## Digs up a defender and returns half of its cost, less if it is wounded.
+func dig_up(lane: int, tile: int) -> bool:
+	var defender: Defender = defender_at(lane, tile)
+	if outcome != Outcome.RUNNING or defender == null:
+		return false
+	sap += refund(defender)
+	defenders.erase(defender)
+	return true
+
+
+static func refund(defender: Defender) -> int:
+	var share: float = clampf(defender.health / defender.max_health, 0.0, 1.0)
+	return roundi(int(COSTS[defender.kind]) * 0.5 * share)
 
 
 ## Number of the wave that started last, or 0 before the first one.
@@ -348,6 +532,8 @@ func step(delta: float) -> void:
 		return
 	elapsed += delta
 	_grow_heart_sap(delta)
+	if is_endless:
+		_continue_endless()
 	_spawn_due_enemies()
 	_update_auras()
 	_update_defenders(delta)
@@ -355,6 +541,7 @@ func step(delta: float) -> void:
 	_update_enemies(delta)
 	_remove_fallen()
 	_update_soils(delta)
+	_update_ground(delta)
 	_update_outcome()
 
 
@@ -367,6 +554,7 @@ func spawn_enemy(kind: EnemyKind, lane: int, position: float) -> Enemy:
 	enemy.leaves_soil = kind != EnemyKind.WISP and kind != EnemyKind.FERRYMAN
 	enemy.health = float(ENEMY_HEALTH[kind])
 	enemy.max_health = enemy.health
+	enemy.mirror = MIRROR_STRENGTH if kind == EnemyKind.MIRROR_KNIGHT else 0
 	enemies.append(enemy)
 	return enemy
 
@@ -398,6 +586,18 @@ func _schedule_wave(wave: Dictionary) -> void:
 		_pending.append(spawn)
 
 
+## The next wave starts early if the field is almost empty.
+func _continue_endless() -> void:
+	if not _pending.is_empty():
+		return
+	var rests: bool = elapsed < _last_spawn_time + EndlessWaves.MAX_PAUSE
+	if rests and (enemies.size() > EndlessWaves.EARLY_START_ENEMIES or elapsed < _last_spawn_time + EndlessWaves.MIN_PAUSE):
+		return
+	var wave: Dictionary = EndlessWaves.create(_waves.size() + 1, elapsed + EndlessWaves.WARNING_TIME, _random)
+	_waves.append(wave)
+	_schedule_wave(wave)
+
+
 ## Never picks the same lane twice in a row.
 func _pick_lane(previous_lane: int) -> int:
 	if previous_lane < 0:
@@ -415,7 +615,19 @@ func _grow_heart_sap(delta: float) -> void:
 func _spawn_due_enemies() -> void:
 	while not _pending.is_empty() and _pending[0].time <= elapsed:
 		var spawn: PendingSpawn = _pending.pop_front()
-		spawn_enemy(spawn.kind, spawn.lane, SPAWN_POSITION)
+		_last_spawn_time = elapsed
+		if spawn.kind == EnemyKind.TWIN_SHADE:
+			spawn_twins(spawn.lane, SPAWN_POSITION)
+		else:
+			spawn_enemy(spawn.kind, spawn.lane, SPAWN_POSITION)
+
+
+## The second twin walks in a neighbouring lane.
+func spawn_twins(lane: int, position: float) -> void:
+	var first: Enemy = spawn_enemy(EnemyKind.TWIN_SHADE, lane, position)
+	var second: Enemy = spawn_enemy(EnemyKind.TWIN_SHADE, lane + 1 if lane < LANE_COUNT - 1 else lane - 1, position)
+	first.twin = second
+	second.twin = first
 
 
 ## Light, candles and webs only work while their source is standing and awake.
@@ -424,22 +636,33 @@ func _update_auras() -> void:
 		enemy.speed_factor = 1.0
 		enemy.is_lit = false
 		enemy.is_guarded = false
+		enemy.is_hidden = false
 	for defender: Defender in defenders:
 		if defender.stun_time > 0.0:
 			continue
 		if defender.kind == DefenderKind.WEAVER_SPIDER:
-			for enemy: Enemy in _enemies_near(defender, WEB_LANE_REACH, WEB_RANGE):
+			for enemy: Enemy in enemies_near(defender, WEB_LANE_REACH, WEB_RANGE):
 				enemy.speed_factor = WEB_SPEED_FACTOR
 		elif defender.kind == DefenderKind.MOON_MOTH:
-			for enemy: Enemy in _enemies_near(defender, MOTH_LANE_REACH, MOTH_RANGE):
+			for enemy: Enemy in enemies_near(defender, MOTH_LANE_REACH, MOTH_RANGE):
 				enemy.is_lit = true
-	for monk: Enemy in enemies:
-		if monk.kind != EnemyKind.CANDLE_MONK:
-			continue
-		for enemy: Enemy in enemies:
-			var in_reach: bool = absi(enemy.lane - monk.lane) <= CANDLE_LANE_REACH and absf(enemy.position - monk.position) <= CANDLE_RANGE
-			if in_reach and enemy.kind != EnemyKind.CANDLE_MONK:
-				enemy.is_guarded = true
+		elif defender.kind == DefenderKind.FIREFLY_SWARM:
+			for enemy: Enemy in enemies:
+				if defender.swarm_place.distance_to(Vector2(enemy.position, enemy.lane)) <= SWARM_CONTACT:
+					enemy.is_lit = true
+	for bearer: Enemy in enemies:
+		match bearer.kind:
+			EnemyKind.CANDLE_MONK:
+				for enemy: Enemy in comrades_near(bearer, CANDLE_LANE_REACH, CANDLE_RANGE):
+					enemy.is_guarded = enemy.kind != EnemyKind.CANDLE_MONK
+			EnemyKind.FOG_BEARER:
+				bearer.is_hidden = true
+				for enemy: Enemy in comrades_near(bearer, FOG_LANE_REACH, FOG_RANGE):
+					enemy.is_hidden = true
+			EnemyKind.BONE_PIPER:
+				for enemy: Enemy in comrades_near(bearer, PIPER_LANE_REACH, PIPER_RANGE):
+					if enemy.kind != EnemyKind.BONE_PIPER and not BOSS_KINDS.has(enemy.kind):
+						enemy.speed_factor = maxf(enemy.speed_factor, WEB_SPEED_FACTOR) * PIPER_SPEED_FACTOR
 	for enemy: Enemy in enemies:
 		enemy.damage_factor = _damage_factor(enemy)
 
@@ -460,7 +683,7 @@ func is_king_protected(enemy: Enemy) -> bool:
 	return enemy.kind == EnemyKind.HOLLOW_KING and not soils.is_empty()
 
 
-func _enemies_near(defender: Defender, lane_reach: int, tile_range: float) -> Array[Enemy]:
+func enemies_near(defender: Defender, lane_reach: int, tile_range: float) -> Array[Enemy]:
 	var near: Array[Enemy] = []
 	for enemy: Enemy in enemies:
 		var in_reach: bool = (
@@ -472,6 +695,16 @@ func _enemies_near(defender: Defender, lane_reach: int, tile_range: float) -> Ar
 	return near
 
 
+## Other enemies around a bearer, including neighbouring lanes.
+func comrades_near(bearer: Enemy, lane_reach: int, tile_range: float) -> Array[Enemy]:
+	var near: Array[Enemy] = []
+	for enemy: Enemy in enemies:
+		var in_reach: bool = absi(enemy.lane - bearer.lane) <= lane_reach and absf(enemy.position - bearer.position) <= tile_range
+		if in_reach and enemy != bearer and enemy.health > 0.0:
+			near.append(enemy)
+	return near
+
+
 func _update_defenders(delta: float) -> void:
 	for enemy: Enemy in enemies:
 		enemy.held_by = null
@@ -479,195 +712,92 @@ func _update_defenders(delta: float) -> void:
 		if defender.stun_time > 0.0:
 			defender.stun_time = maxf(defender.stun_time - delta, 0.0)
 			continue
-		match defender.kind:
-			DefenderKind.THORN_WOLF:
-				_update_wolf(defender, delta)
-			DefenderKind.SPORE_CIRCLE:
-				_compost(defender, delta)
-			DefenderKind.OLD_YEW:
-				_hold_enemies(defender, delta)
-			DefenderKind.OWL_WILLOW:
-				_update_willow(defender, delta)
-			DefenderKind.SPRING_NYMPH:
-				_heal_neighbours(defender, delta)
-			DefenderKind.GRIM_BADGER:
-				_update_badger(defender, delta)
-			DefenderKind.BELL_TOAD:
-				_update_toad(defender, delta)
-			DefenderKind.MOSS_BEAR:
-				_update_bear(defender, delta)
-			DefenderKind.GHOST_STAG:
-				_update_stag(defender, delta)
-			DefenderKind.SEED_BIRCH:
-				_grow_seeds(defender, delta)
+		if springs.has(Vector2i(defender.tile, defender.lane)):
+			defender.health = minf(defender.health + SPRING_HEALING * delta, defender.max_health)
+		_act(defender, delta * (SNAIL_HASTE if _is_hastened(defender) else 1.0))
 
 
-func _update_wolf(wolf: Defender, delta: float) -> void:
-	var prey: Enemy = _find_prey(wolf)
-	if prey == null:
-		wolf.position = move_toward(wolf.position, float(wolf.tile), WOLF_SPEED * delta)
-	elif absf(prey.position - wolf.position) <= CONTACT_RANGE:
-		prey.take_damage(WOLF_DAMAGE * delta)
-	else:
-		wolf.position = move_toward(wolf.position, prey.position, WOLF_SPEED * delta)
+## Haste would only tire a yew, so it is left out.
+func _is_hastened(defender: Defender) -> bool:
+	if defender.kind == DefenderKind.OLD_YEW:
+		return false
+	for snail: Defender in defenders:
+		var is_near: bool = absi(snail.lane - defender.lane) <= 1 and absi(snail.tile - defender.tile) <= 1
+		if snail.kind == DefenderKind.DEW_SNAIL and snail != defender and is_near and snail.stun_time <= 0.0:
+			return true
+	return false
 
 
-## Prefers the enemy that is closest to the heart tree. Enemies in biting
-## contact count as prey even slightly outside the patrol area.
-func _find_prey(wolf: Defender) -> Enemy:
-	var prey: Enemy = null
-	for enemy: Enemy in enemies:
-		if enemy.lane != wolf.lane or enemy.health <= 0.0:
-			continue
-		var in_patrol_area: bool = absf(enemy.position - wolf.tile) <= WOLF_REACH
-		var in_contact: bool = absf(enemy.position - wolf.position) <= CONTACT_RANGE
-		if (in_patrol_area or in_contact) and (prey == null or enemy.position < prey.position):
-			prey = enemy
-	return prey
+func _act(defender: Defender, delta: float) -> void:
+	match defender.kind:
+		DefenderKind.THORN_WOLF:
+			DefenderAbilities.hunt(self, defender, delta)
+		DefenderKind.SPORE_CIRCLE:
+			DefenderAbilities.compost(self, defender, delta)
+		DefenderKind.OLD_YEW:
+			DefenderAbilities.hold_enemies(self, defender, delta)
+		DefenderKind.OWL_WILLOW:
+			DefenderAbilities.send_owls(self, defender, delta)
+		DefenderKind.SPRING_NYMPH:
+			DefenderAbilities.heal_neighbours(self, defender, delta)
+		DefenderKind.GRIM_BADGER:
+			DefenderAbilities.throw_soil(self, defender, delta)
+		DefenderKind.BELL_TOAD:
+			DefenderAbilities.call_out(self, defender, delta)
+		DefenderKind.MOSS_BEAR:
+			DefenderAbilities.feed_and_swipe(self, defender, delta)
+		DefenderKind.GHOST_STAG:
+			DefenderAbilities.charge(self, defender, delta)
+		DefenderKind.SEED_BIRCH:
+			DefenderAbilities.grow_seeds(self, defender, delta)
+		DefenderKind.PIT_MOLE:
+			DefenderAbilities.dig_pit(self, defender, delta)
+		DefenderKind.DEW_SNAIL:
+			DefenderAbilities.revive_ground(self, defender, delta)
+		DefenderKind.HORSE_CHESTNUT:
+			DefenderAbilities.throw_chestnut(self, defender, delta)
+		DefenderKind.FIREFLY_SWARM:
+			DefenderAbilities.swarm(self, defender, delta)
+		DefenderKind.ECHO_BAT:
+			defender.shot_timer = maxf(defender.shot_timer - delta, 0.0)
+		DefenderKind.RESIN_PINE:
+			DefenderAbilities.drip_resin(self, defender, delta)
 
 
-func _compost(spores: Defender, delta: float) -> void:
-	for soil: GraveSoil in soils:
-		var in_reach: bool = (
-			absi(soil.lane - spores.lane) <= SPORE_LANE_REACH
-			and absi(soil.tile - spores.tile) <= SPORE_TILE_REACH
-		)
-		if in_reach and soil.compost_progress < 1.0:
-			soil.compost_progress += delta / COMPOST_TIME
-			return
-
-
-func _hold_enemies(yew: Defender, delta: float) -> void:
-	var held: int = 0
-	for enemy: Enemy in enemies:
-		if held >= YEW_MAX_HELD:
-			return
-		if enemy.lane != yew.lane or enemy.health <= 0.0 or enemy.held_by != null:
-			continue
-		if HEAVY_KINDS.has(enemy.kind):
-			continue
-		if absf(enemy.position - yew.position) <= YEW_REACH:
-			enemy.held_by = yew
-			yew.health -= YEW_HOLD_STRAIN * delta
-			held += 1
-
-
-func _update_willow(willow: Defender, delta: float) -> void:
-	willow.shot_timer = maxf(willow.shot_timer - delta, 0.0)
-	if willow.shot_timer > 0.0:
-		return
-	var target: Enemy = _find_target(willow, WILLOW_LANE_REACH, WILLOW_RANGE)
-	if target == null:
-		return
-	_launch(willow, target, OWL_SPEED, OWL_DAMAGE, false)
-	willow.shot_timer = WILLOW_INTERVAL
-
-
-func _find_target(shooter: Defender, lane_reach: int, tile_range: float) -> Enemy:
+func find_target(shooter: Defender, lane_reach: int, tile_range: float) -> Enemy:
 	var target: Enemy = null
 	for enemy: Enemy in enemies:
 		var in_reach: bool = (
 			absi(enemy.lane - shooter.lane) <= lane_reach
 			and absf(enemy.position - shooter.position) <= tile_range
 		)
-		if in_reach and enemy.health > 0.0 and (target == null or enemy.position < target.position):
+		var is_visible: bool = not enemy.is_hidden or enemy.is_lit or absf(enemy.position - shooter.position) <= FOG_SIGHT
+		if in_reach and is_visible and enemy.health > 0.0 and (target == null or enemy.position < target.position):
 			target = enemy
 	return target
 
 
-func _launch(shooter: Defender, target: Enemy, speed: float, damage: float, is_clod: bool) -> void:
+## Echo bats next to the shooter repeat every shot with less damage.
+func launch(shooter: Defender, target: Enemy, speed: float, damage: float, kind: ProjectileKind) -> void:
+	_add_projectile(shooter, target, speed, damage, kind)
+	for bat: Defender in defenders:
+		var hears: bool = absi(bat.lane - shooter.lane) <= ECHO_REACH and absi(bat.tile - shooter.tile) <= ECHO_REACH
+		if bat.kind == DefenderKind.ECHO_BAT and hears and bat.stun_time <= 0.0:
+			_add_projectile(bat, target, speed, damage * ECHO_DAMAGE_FACTOR, kind)
+			bat.shot_timer = 1.0
+
+
+func _add_projectile(source: Defender, target: Enemy, speed: float, damage: float, kind: ProjectileKind) -> void:
 	var projectile: Projectile = Projectile.new()
-	projectile.lane = float(shooter.lane)
-	projectile.position = shooter.position
+	projectile.lane = float(source.lane)
+	projectile.position = source.position
+	projectile.source = source
 	projectile.target = target
 	projectile.speed = speed
 	projectile.damage = damage
-	projectile.is_clod = is_clod
+	projectile.kind = kind
+	projectile.bounces = CHESTNUT_BOUNCES if kind == ProjectileKind.CHESTNUT else 0
 	projectiles.append(projectile)
-
-
-func _heal_neighbours(nymph: Defender, delta: float) -> void:
-	for defender: Defender in defenders:
-		var is_neighbour: bool = (
-			defender != nymph
-			and absi(defender.lane - nymph.lane) <= NYMPH_REACH
-			and absi(defender.tile - nymph.tile) <= NYMPH_REACH
-		)
-		if is_neighbour and defender.health > 0.0:
-			defender.health = minf(defender.health + NYMPH_HEALING * delta, defender.max_health)
-
-
-## The badger throws grave soil from its lane, so it competes with the spores.
-func _update_badger(badger: Defender, delta: float) -> void:
-	badger.shot_timer = maxf(badger.shot_timer - delta, 0.0)
-	if badger.shot_timer > 0.0:
-		return
-	var target: Enemy = _find_target(badger, 0, BADGER_RANGE)
-	if target == null:
-		return
-	for soil: GraveSoil in soils:
-		if soil.lane == badger.lane and absi(soil.tile - badger.tile) <= BADGER_SOIL_REACH:
-			soils.erase(soil)
-			_launch(badger, target, CLOD_SPEED, CLOD_DAMAGE, true)
-			badger.shot_timer = BADGER_INTERVAL
-			return
-
-
-## The call pushes the dead of the lane back and breaks the rhythm of bells and wails.
-func _update_toad(toad: Defender, delta: float) -> void:
-	toad.shot_timer = maxf(toad.shot_timer - delta, 0.0)
-	if toad.shot_timer > 0.0:
-		return
-	for enemy: Enemy in _enemies_near(toad, 0, TOAD_RANGE):
-		if enemy.push_immunity > 0.0 or enemy.held_by != null or enemy.kind == EnemyKind.HOLLOW_KING:
-			continue
-		var push: float = TOAD_PUSH * (0.5 if HEAVY_KINDS.has(enemy.kind) else 1.0)
-		enemy.position = minf(enemy.position + push, SPAWN_POSITION)
-		enemy.push_immunity = PUSH_IMMUNITY
-		enemy.bell_timer = 0.0
-		enemy.ability_timer = 0.0
-		toad.shot_timer = TOAD_INTERVAL
-
-
-## Every portion of grave soil makes the bear tougher until it is full.
-func _update_bear(bear: Defender, delta: float) -> void:
-	for soil: GraveSoil in soils:
-		if bear.growths < BEAR_MAX_GROWTHS and soil.lane == bear.lane and absi(soil.tile - bear.tile) <= BEAR_SOIL_REACH:
-			soils.erase(soil)
-			bear.growths += 1
-			bear.max_health += BEAR_GROWTH
-			bear.health += BEAR_GROWTH
-			break
-	var target: Enemy = _find_target(bear, 0, CONTACT_RANGE)
-	if target != null:
-		target.take_damage(BEAR_DAMAGE * delta)
-
-
-## Tramples everything on the way out and trots back to its tile.
-func _update_stag(stag: Defender, delta: float) -> void:
-	if stag.is_charging:
-		stag.position += STAG_CHARGE_SPEED * delta
-		for enemy: Enemy in _enemies_near(stag, 0, CONTACT_RANGE):
-			if not stag.trampled.has(enemy):
-				stag.trampled.append(enemy)
-				enemy.take_damage(STAG_DAMAGE)
-		stag.is_charging = stag.position < minf(stag.tile + STAG_RANGE, SPAWN_POSITION)
-		return
-	stag.position = move_toward(stag.position, float(stag.tile), STAG_RETURN_SPEED * delta)
-	stag.shot_timer = maxf(stag.shot_timer - delta, 0.0)
-	if stag.shot_timer <= 0.0 and _find_target(stag, 0, STAG_RANGE) != null:
-		stag.trampled.clear()
-		stag.is_charging = true
-		stag.shot_timer = STAG_INTERVAL
-
-
-func _grow_seeds(birch: Defender, delta: float) -> void:
-	if birch.seeds >= BIRCH_MAX_SEEDS:
-		return
-	birch.shot_timer += delta
-	if birch.shot_timer >= BIRCH_SEED_TIME:
-		birch.shot_timer = 0.0
-		birch.seeds += 1
 
 
 ## A birch next to a fallen defender spends a seed to let it grow back.
@@ -699,10 +829,33 @@ func _update_projectiles(delta: float) -> void:
 		projectile.position = next.x
 		projectile.lane = next.y
 		if next.is_equal_approx(destination):
-			projectile.target.take_damage(projectile.damage)
+			if _strike(projectile):
+				flying.append(projectile)
 		else:
 			flying.append(projectile)
 	projectiles = flying
+
+
+## Returns true if the projectile bounces on to another enemy.
+func _strike(projectile: Projectile) -> bool:
+	var struck: Enemy = projectile.target
+	if struck.mirror > 0:
+		struck.mirror -= 1
+		projectile.source.take_damage(projectile.damage * MIRROR_DAMAGE_FACTOR)
+		return false
+	struck.take_damage(projectile.damage)
+	projectile.struck.append(struck)
+	if projectile.bounces <= 0:
+		return false
+	var next: Enemy = null
+	for enemy: Enemy in comrades_near(struck, 1, BOUNCE_RANGE):
+		var is_closer: bool = next == null or absf(enemy.position - struck.position) < absf(next.position - struck.position)
+		if is_closer and not projectile.struck.has(enemy):
+			next = enemy
+	projectile.target = next
+	projectile.bounces -= 1
+	projectile.damage *= BOUNCE_DAMAGE_FACTOR
+	return next != null
 
 
 func _update_enemies(delta: float) -> void:
@@ -712,110 +865,38 @@ func _update_enemies(delta: float) -> void:
 			continue
 		enemy.push_immunity = maxf(enemy.push_immunity - delta, 0.0)
 		enemy.visible_lane = move_toward(enemy.visible_lane, float(enemy.lane), LANE_CHANGE_SPEED * delta)
+		if enemy.trapped_time > 0.0:
+			enemy.trapped_time = maxf(enemy.trapped_time - delta, 0.0)
+			continue
 		match enemy.kind:
 			EnemyKind.BELL_RINGER:
-				_update_bell(enemy, delta)
+				EnemyAbilities.ring_bell(self, enemy, delta)
 			EnemyKind.GRAVE_LADY:
-				_absorb_soil(enemy)
+				EnemyAbilities.absorb_soil(self, enemy)
 			EnemyKind.WISP:
-				_change_lane(enemy, delta)
+				EnemyAbilities.change_lane(self, enemy, delta)
 			EnemyKind.GRAVE_BEETLE:
-				_collect_soil(enemy)
+				EnemyAbilities.collect_soil(self, enemy)
 			EnemyKind.WAILING_WIDOW:
-				_update_wail(enemy, delta)
+				EnemyAbilities.wail(self, enemy, delta)
 			EnemyKind.HOLLOW_KING:
-				_update_king(enemy, delta)
+				EnemyAbilities.strew_soil(self, enemy, delta)
+			EnemyKind.DROUGHT_GARDENER:
+				EnemyAbilities.dry_out(self, enemy, delta)
+			EnemyKind.TWIN_SHADE:
+				EnemyAbilities.call_twin(self, enemy, delta)
+			EnemyKind.BONE_STITCHER:
+				EnemyAbilities.stitch(self, enemy, delta)
+			EnemyKind.DROUGHT_QUEEN:
+				EnemyAbilities.spread_drought(self, enemy, delta)
 		var target: Defender = _find_blocking_defender(enemy)
 		if target != null:
-			target.health -= float(ENEMY_DAMAGE[enemy.kind]) * delta
+			target.take_damage(float(ENEMY_DAMAGE[enemy.kind]) * delta)
 		elif enemy.held_by == null:
 			enemy.position -= float(ENEMY_SPEED[enemy.kind]) * enemy.speed_factor * delta
 
 
-func _update_bell(ringer: Enemy, delta: float) -> void:
-	ringer.bell_timer += delta
-	if ringer.bell_timer < BELL_INTERVAL:
-		return
-	ringer.bell_timer -= BELL_INTERVAL
-	var resting: Array[GraveSoil] = []
-	for soil: GraveSoil in soils:
-		if soil.lane == ringer.lane:
-			_raise_servant(soil)
-		else:
-			resting.append(soil)
-	soils = resting
-
-
-func _absorb_soil(lady: Enemy) -> void:
-	var remaining: Array[GraveSoil] = []
-	for soil: GraveSoil in soils:
-		if soil.lane == lady.lane and absf(soil.tile - lady.position) <= LADY_SOIL_REACH:
-			lady.shield += LADY_SHIELD_PER_SOIL
-		else:
-			remaining.append(soil)
-	soils = remaining
-
-
-## Jumps to the neighbouring lane with fewer defenders in its way.
-func _change_lane(wisp: Enemy, delta: float) -> void:
-	wisp.ability_timer += delta
-	if wisp.ability_timer < WISP_INTERVAL or wisp.held_by != null:
-		return
-	wisp.ability_timer = 0.0
-	if wisp.lane == 0:
-		wisp.lane = 1
-	elif wisp.lane == LANE_COUNT - 1:
-		wisp.lane = LANE_COUNT - 2
-	else:
-		var above: int = _count_defenders_ahead(wisp.lane - 1, wisp.position)
-		var below: int = _count_defenders_ahead(wisp.lane + 1, wisp.position)
-		wisp.lane += -1 if above < below else 1
-
-
-func _count_defenders_ahead(lane: int, position: float) -> int:
-	var count: int = 0
-	for defender: Defender in defenders:
-		if defender.lane == lane and defender.position <= position:
-			count += 1
-	return count
-
-
-func _collect_soil(beetle: Enemy) -> void:
-	for soil: GraveSoil in soils:
-		if beetle.carried_soil >= BEETLE_MAX_SOIL:
-			return
-		if soil.lane == beetle.lane and absf(soil.tile - beetle.position) <= BEETLE_SOIL_REACH:
-			beetle.carried_soil += 1
-			soils.erase(soil)
-			return
-
-
-## Waits for listeners, then frightens all defenders in reach.
-func _update_wail(widow: Enemy, delta: float) -> void:
-	widow.ability_timer = minf(widow.ability_timer + delta, WAIL_INTERVAL)
-	if widow.ability_timer < WAIL_INTERVAL:
-		return
-	for defender: Defender in defenders:
-		var hears: bool = (
-			absi(defender.lane - widow.lane) <= WAIL_LANE_REACH
-			and absf(defender.position - widow.position) <= WAIL_RANGE
-		)
-		if hears and not defender.is_charging:
-			defender.stun_time = WAIL_STUN
-			widow.ability_timer = 0.0
-
-
-## The king strews grave soil across all lanes in front of him.
-func _update_king(king: Enemy, delta: float) -> void:
-	king.ability_timer += delta
-	if king.ability_timer < KING_INTERVAL:
-		return
-	king.ability_timer = 0.0
-	for lane: int in range(LANE_COUNT):
-		add_soil(lane, roundi(king.position) - KING_SOIL_DISTANCE)
-
-
-func _raise_servant(soil: GraveSoil) -> void:
+func raise_servant(soil: GraveSoil) -> void:
 	_spawn_risen_servant(soil.lane, float(soil.tile))
 
 
@@ -860,6 +941,9 @@ func _remove_fallen() -> void:
 
 func _leave_remains(enemy: Enemy) -> void:
 	var tile: int = roundi(enemy.position)
+	if enemy.twin != null and enemy.twin.health > 0.0:
+		return
+	enemy.twin = null
 	if enemy.leaves_soil:
 		add_soil(enemy.lane, tile)
 	for _index: int in range(enemy.carried_soil):
@@ -879,15 +963,36 @@ func _update_soils(delta: float) -> void:
 		soil.age += delta
 		if soil.compost_progress >= 1.0:
 			sap += COMPOST_SAP
+			_revive_next_to(soil)
 		elif soil.age >= SOIL_RISE_TIME:
-			_raise_servant(soil)
+			raise_servant(soil)
 		else:
 			remaining.append(soil)
 	soils = remaining
 
 
+## Fresh compost also revives the withered ground around it.
+func _revive_next_to(soil: GraveSoil) -> void:
+	for dry_tile: WitheredTile in withered:
+		if absi(dry_tile.lane - soil.lane) <= 1 and absi(dry_tile.tile - soil.tile) <= 1:
+			dry_tile.revival = 1.0
+
+
+func _update_ground(delta: float) -> void:
+	var remaining: Array[WitheredTile] = []
+	for dry_tile: WitheredTile in withered:
+		dry_tile.age += delta
+		if dry_tile.revival < 1.0 and dry_tile.age < WITHER_TIME:
+			remaining.append(dry_tile)
+	withered = remaining
+
+
+func random_index(count: int) -> int:
+	return _random.randi_range(0, count - 1)
+
+
 func _update_outcome() -> void:
 	if life_rings <= 0:
 		outcome = Outcome.LOST
-	elif _pending.is_empty() and enemies.is_empty() and soils.is_empty():
+	elif not is_endless and _pending.is_empty() and enemies.is_empty() and soils.is_empty():
 		outcome = Outcome.WON
