@@ -29,9 +29,20 @@ godot --path .
 
 ---
 
+## 🌲 Prototyp „Wurzelwacht“
+
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/battle.tscn`, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
+
+- **Dornenwolf (50):** kämpft auf seinem Feld und je einem Feld davor und dahinter.
+- **Sporenkreis (40):** macht aus Totenerde im Umkreis von 2 Feldern Lebenssaft.
+- **Knochenknecht:** hinterlässt Totenerde. Bleibt sie 14 Sekunden liegen, steht er geschwächt wieder auf.
+
+---
+
 ## 🖥️ Steuerung & Fenster-/Vollbildmodus
 
-- **Bewegung:** `WASD` oder **Pfeiltasten**
+- **Verteidiger wählen:** `1` / `2` oder Klick auf die Karte
+- **Setzen:** Linksklick auf ein Feld
 - **Pause:** `Esc`
 - **Vollbild ↔ Fenstermodus:** `F11` oder `Alt + Enter`
 
