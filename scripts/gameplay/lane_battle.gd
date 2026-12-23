@@ -11,9 +11,9 @@ enum Outcome { RUNNING, WON, LOST }
 const LANE_COUNT: int = 4
 const TILE_COUNT: int = 10
 const MAX_LIFE_RINGS: int = 3
-const START_SAP: int = 200
+const DEFAULT_START_SAP: int = 200
 const HEART_SAP: int = 10
-const HEART_INTERVAL: float = 2.0
+const DEFAULT_HEART_INTERVAL: float = 2.0
 
 const COSTS: Dictionary = {
 	DefenderKind.THORN_WOLF: 50,
@@ -88,14 +88,6 @@ const HEART_POSITION: float = -0.8
 ## Grave soil left alone for this long rises again as a weakened servant.
 const SOIL_RISE_TIME: float = 18.0
 
-const WAVES: Array[Dictionary] = [
-	{"start": 10.0, "interval": 5.0, "enemies": {EnemyKind.BONE_SERVANT: 4}},
-	{"start": 40.0, "interval": 3.0, "enemies": {EnemyKind.BONE_SERVANT: 7, EnemyKind.BELL_RINGER: 1}},
-	{"start": 75.0, "interval": 2.4, "enemies": {EnemyKind.BONE_SERVANT: 10, EnemyKind.BELL_RINGER: 2}},
-	{"start": 115.0, "interval": 2.4, "enemies": {EnemyKind.BONE_SERVANT: 10, EnemyKind.BELL_RINGER: 2, EnemyKind.GRAVE_LADY: 1}},
-	{"start": 155.0, "interval": 1.8, "enemies": {EnemyKind.BONE_SERVANT: 16, EnemyKind.BELL_RINGER: 3, EnemyKind.GRAVE_LADY: 3}},
-]
-
 
 class Defender extends RefCounted:
 	var kind: DefenderKind
@@ -148,7 +140,7 @@ class PendingSpawn extends RefCounted:
 	var lane: int
 
 
-var sap: int = START_SAP
+var sap: int = DEFAULT_START_SAP
 var life_rings: int = MAX_LIFE_RINGS
 var outcome: Outcome = Outcome.RUNNING
 var elapsed: float = 0.0
@@ -157,17 +149,32 @@ var enemies: Array[Enemy] = []
 var soils: Array[GraveSoil] = []
 var projectiles: Array[Projectile] = []
 
+var _waves: Array[Dictionary] = []
+var _heart_interval: float = DEFAULT_HEART_INTERVAL
 var _heart_timer: float = 0.0
 var _pending: Array[PendingSpawn] = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 ## The same seed always produces the same order of enemies and lanes.
-func _init(waves: Array[Dictionary] = WAVES, random_seed: int = 1) -> void:
+func _init(waves: Array[Dictionary], random_seed: int = 1) -> void:
+	_waves = waves
 	_random.seed = random_seed
 	for wave: Dictionary in waves:
 		_schedule_wave(wave)
 	_pending.sort_custom(func(a: PendingSpawn, b: PendingSpawn) -> bool: return a.time < b.time)
+
+
+## Creates a battle from an entry of LevelCatalog.LEVELS.
+static func from_level(level: Dictionary, random_seed: int) -> LaneBattle:
+	var waves: Array[Dictionary] = []
+	waves.assign(level["waves"])
+	var battle: LaneBattle = LaneBattle.new(waves, random_seed)
+	battle.sap = int(level["start_sap"])
+	battle._heart_interval = float(level["heart_interval"])
+	for grave: Vector2i in level["old_graves"]:
+		battle.add_soil(grave.y, grave.x)
+	return battle
 
 
 func can_place(kind: DefenderKind, lane: int, tile: int) -> bool:
@@ -206,10 +213,14 @@ func defender_at(lane: int, tile: int) -> Defender:
 ## Number of the wave that started last, or 0 before the first one.
 func current_wave() -> int:
 	var number: int = 0
-	for wave: Dictionary in WAVES:
+	for wave: Dictionary in _waves:
 		if elapsed >= float(wave["start"]):
 			number += 1
 	return number
+
+
+func wave_count() -> int:
+	return _waves.size()
 
 
 func step(delta: float) -> void:
@@ -273,8 +284,8 @@ func _pick_lane(previous_lane: int) -> int:
 
 func _grow_heart_sap(delta: float) -> void:
 	_heart_timer += delta
-	while _heart_timer >= HEART_INTERVAL:
-		_heart_timer -= HEART_INTERVAL
+	while _heart_timer >= _heart_interval:
+		_heart_timer -= _heart_interval
 		sap += HEART_SAP
 
 

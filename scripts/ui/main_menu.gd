@@ -2,7 +2,7 @@ extends Control
 
 ## Title screen with a small row of defenders as decoration.
 
-const TEAM_SCENE: String = "res://scenes/team_select.tscn"
+const MAP_SCENE: String = "res://scenes/level_map.tscn"
 
 @onready var _play_button: Button = $PlayButton
 @onready var _quit_button: Button = $QuitButton
@@ -29,7 +29,7 @@ func _draw() -> void:
 
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(TEAM_SCENE)
+	get_tree().change_scene_to_file(MAP_SCENE)
 
 
 func _on_quit_pressed() -> void:

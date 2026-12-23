@@ -1,0 +1,79 @@
+extends RefCounted
+
+## Plays every level with a simple bot to keep the difficulty in check.
+
+const STEP: float = 1.0 / 30.0
+const SEEDS: int = 3
+const WOLF: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
+const SPORES: LaneBattle.DefenderKind = LaneBattle.DefenderKind.SPORE_CIRCLE
+const YEW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OLD_YEW
+const WILLOW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OWL_WILLOW
+
+
+func _assert_true(condition: bool, message: String) -> bool:
+	if not condition:
+		push_error("Assertion fehlgeschlagen: %s" % message)
+		return false
+	return true
+
+
+## Places the plan in order and replaces fallen defenders.
+func _play(level: Dictionary, plan: Array[Array], random_seed: int) -> LaneBattle:
+	var battle: LaneBattle = LaneBattle.from_level(level, random_seed)
+	while battle.outcome == LaneBattle.Outcome.RUNNING and battle.elapsed < 400.0:
+		for entry: Array in plan:
+			if battle.defender_at(entry[1], entry[2]) == null:
+				battle.place(entry[0], entry[1], entry[2])
+				break
+		battle.step(STEP)
+	return battle
+
+
+## Uses only defenders that are unlocked when the level is reached.
+func _create_plan(level_index: int) -> Array[Array]:
+	var progress: Progress = Progress.new()
+	progress.levels_won = level_index
+	var unlocked: Array[LaneBattle.DefenderKind] = progress.unlocked_defenders()
+	var wishes: Array[Array] = []
+	for lane: int in range(LaneBattle.LANE_COUNT):
+		wishes.append([WOLF, lane, 5])
+	wishes.append_array([
+		[SPORES, 1, 4], [SPORES, 2, 4], [WILLOW, 1, 2], [WILLOW, 2, 2],
+		[YEW, 0, 6], [YEW, 1, 6], [YEW, 2, 6], [YEW, 3, 6],
+		[WOLF, 0, 4], [WOLF, 3, 4], [WILLOW, 0, 2], [WILLOW, 3, 2],
+		[WOLF, 1, 3], [WOLF, 2, 3], [WILLOW, 0, 1], [WILLOW, 3, 1], [WILLOW, 1, 1], [WILLOW, 2, 1],
+		[WOLF, 0, 3], [WOLF, 3, 3], [WOLF, 1, 0], [WOLF, 2, 0],
+	])
+	return wishes.filter(func(entry: Array) -> bool: return unlocked.has(entry[0]))
+
+
+func test_every_level_can_be_won_with_unlocked_defenders() -> bool:
+	var all_won: bool = true
+	for index: int in range(LevelCatalog.LEVELS.size()):
+		var summary: String = ""
+		for random_seed: int in range(1, SEEDS + 1):
+			var battle: LaneBattle = _play(LevelCatalog.LEVELS[index], _create_plan(index), random_seed)
+			all_won = all_won and battle.outcome == LaneBattle.Outcome.WON
+			summary += " %d Ringe/%.0f s" % [battle.life_rings, battle.elapsed]
+		print("Balance Level %d:%s" % [index + 1, summary])
+	return _assert_true(all_won, "Every level must be winnable")
+
+
+func test_every_level_is_lost_without_defenders() -> bool:
+	var all_lost: bool = true
+	var empty_plan: Array[Array] = []
+	for level: Dictionary in LevelCatalog.LEVELS:
+		all_lost = all_lost and _play(level, empty_plan, 1).outcome == LaneBattle.Outcome.LOST
+	return _assert_true(all_lost, "Idle play must lose")
+
+
+func test_wolves_alone_lose_the_last_level() -> bool:
+	var plan: Array[Array] = []
+	for tile: int in [5, 4, 6, 3, 2, 1]:
+		for lane: int in range(LaneBattle.LANE_COUNT):
+			plan.append([WOLF, lane, tile])
+	var wins: int = 0
+	for random_seed: int in range(1, SEEDS + 1):
+		var battle: LaneBattle = _play(LevelCatalog.LEVELS.back(), plan, random_seed)
+		wins += 1 if battle.outcome == LaneBattle.Outcome.WON else 0
+	return _assert_true(wins == 0, "The last level must require variety")

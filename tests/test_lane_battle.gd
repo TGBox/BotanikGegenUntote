@@ -32,23 +32,11 @@ func _run(battle: LaneBattle, seconds: float) -> void:
 		battle.step(STEP)
 
 
-## Plays the full level: fills the plan in order and replaces fallen defenders.
-func _play(plan: Array[Array], random_seed: int = 1) -> LaneBattle:
-	var battle: LaneBattle = LaneBattle.new(LaneBattle.WAVES, random_seed)
-	while battle.outcome == LaneBattle.Outcome.RUNNING and battle.elapsed < 400.0:
-		for entry: Array in plan:
-			if battle.defender_at(entry[1], entry[2]) == null:
-				battle.place(entry[0], entry[1], entry[2])
-				break
-		battle.step(STEP)
-	return battle
-
-
 func test_place_pays_and_blocks_tile() -> bool:
 	var battle: LaneBattle = _quiet_battle()
 	var placed: bool = battle.place(WOLF, 1, 3)
 	return (
-		_assert_true(placed and battle.sap == LaneBattle.START_SAP - 50, "Placing must cost sap")
+		_assert_true(placed and battle.sap == LaneBattle.DEFAULT_START_SAP - 50, "Placing must cost sap")
 		and _assert_true(not battle.can_place(SPORES, 1, 3), "Occupied tile must be refused")
 		and _assert_true(battle.can_place(SPORES, 2, 3), "Same tile in another lane must be free")
 		and _assert_true(not battle.can_place(SPORES, 0, LaneBattle.TILE_COUNT), "Tile outside must be refused")
@@ -64,8 +52,8 @@ func test_place_refused_without_sap() -> bool:
 
 func test_heart_tree_gives_sap() -> bool:
 	var battle: LaneBattle = _quiet_battle()
-	_run(battle, 2.5 * LaneBattle.HEART_INTERVAL)
-	return _assert_true(battle.sap == LaneBattle.START_SAP + 2 * LaneBattle.HEART_SAP, "Heart tree must give sap every interval")
+	_run(battle, 2.5 * LaneBattle.DEFAULT_HEART_INTERVAL)
+	return _assert_true(battle.sap == LaneBattle.DEFAULT_START_SAP + 2 * LaneBattle.HEART_SAP, "Heart tree must give sap every interval")
 
 
 func test_wolf_defeats_servant_which_leaves_soil() -> bool:
@@ -203,39 +191,3 @@ func test_battle_is_won_when_nothing_is_left() -> bool:
 	battle.soils.clear()
 	battle.step(STEP)
 	return _assert_true(still_running and battle.outcome == LaneBattle.Outcome.WON, "Battle must be won only once soil is gone")
-
-
-func test_level_is_lost_without_defenders() -> bool:
-	var plan: Array[Array] = []
-	return _assert_true(_play(plan).outcome == LaneBattle.Outcome.LOST, "Idle play must lose")
-
-
-func test_mixed_defence_beats_wolves_alone() -> bool:
-	var mixed_plan: Array[Array] = []
-	var wolf_plan: Array[Array] = []
-	for lane: int in range(LaneBattle.LANE_COUNT):
-		mixed_plan.append([WOLF, lane, 5])
-		wolf_plan.append([WOLF, lane, 5])
-	mixed_plan.append_array([
-		[SPORES, 1, 4], [SPORES, 2, 4], [WILLOW, 1, 2], [WILLOW, 2, 2],
-		[YEW, 0, 6], [YEW, 1, 6], [YEW, 2, 6], [YEW, 3, 6],
-		[WOLF, 0, 4], [WOLF, 3, 4], [WILLOW, 0, 2], [WILLOW, 3, 2],
-		[WOLF, 1, 3], [WOLF, 2, 3], [WILLOW, 0, 1], [WILLOW, 3, 1], [WILLOW, 1, 1], [WILLOW, 2, 1],
-	])
-	for tile: int in [4, 6, 3, 2, 1]:
-		for lane: int in range(LaneBattle.LANE_COUNT):
-			wolf_plan.append([WOLF, lane, tile])
-	var mixed_wins: int = 0
-	var wolf_wins: int = 0
-	var summary: String = ""
-	for random_seed: int in range(1, 6):
-		var mixed: LaneBattle = _play(mixed_plan, random_seed)
-		var wolves: LaneBattle = _play(wolf_plan, random_seed)
-		mixed_wins += 1 if mixed.outcome == LaneBattle.Outcome.WON else 0
-		wolf_wins += 1 if wolves.outcome == LaneBattle.Outcome.WON else 0
-		summary += " %d/%d@%.0fs" % [mixed.life_rings, wolves.life_rings, mixed.elapsed]
-	print("Balance: gemischt %d/5, nur Wölfe %d/5 Siege | Ringe%s" % [mixed_wins, wolf_wins, summary])
-	return (
-		_assert_true(mixed_wins >= 4, "Mixed defence must usually win")
-		and _assert_true(wolf_wins < mixed_wins, "Variety must pay off")
-	)

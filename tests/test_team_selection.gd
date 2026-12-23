@@ -36,3 +36,10 @@ func test_every_defender_has_texts_and_values() -> bool:
 		complete = complete and DefenderCatalog.NAMES.has(kind) and DefenderCatalog.HINTS.has(kind)
 		complete = complete and LaneBattle.COSTS.has(kind) and LaneBattle.DEFENDER_HEALTH.has(kind)
 	return _assert_true(complete, "Every defender needs name, hint, cost and health")
+
+
+func test_prepare_drops_locked_and_adds_unlocked() -> bool:
+	var team: TeamSelection = TeamSelection.new()
+	var unlocked: Array[LaneBattle.DefenderKind] = [LaneBattle.DefenderKind.THORN_WOLF, LaneBattle.DefenderKind.GRIM_BADGER]
+	team.prepare(unlocked)
+	return _assert_true(team.members == unlocked, "Team must hold exactly the unlocked defenders")

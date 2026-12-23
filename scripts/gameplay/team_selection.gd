@@ -28,5 +28,15 @@ func toggle(kind: LaneBattle.DefenderKind) -> bool:
 	return true
 
 
+## Drops locked defenders and fills free slots with unlocked ones.
+func prepare(unlocked: Array[LaneBattle.DefenderKind]) -> void:
+	for kind: LaneBattle.DefenderKind in members.duplicate():
+		if not unlocked.has(kind):
+			members.erase(kind)
+	for kind: LaneBattle.DefenderKind in unlocked:
+		if not members.has(kind):
+			toggle(kind)
+
+
 func is_ready() -> bool:
 	return not members.is_empty()

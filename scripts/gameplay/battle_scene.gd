@@ -2,11 +2,14 @@ extends Node2D
 
 ## Runs the level and connects the battle rules with field and HUD.
 
+const MAP_SCENE: String = "res://scenes/level_map.tscn"
 const TEAM_SCENE: String = "res://scenes/team_select.tscn"
 
 @export var card_style: StyleBox
 
 var _battle: LaneBattle = null
+var _level_index: int = Progress.current.selected_level
+var _victory_text: String = ""
 var _cards: Dictionary = {}
 var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 
@@ -17,13 +20,15 @@ var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 @onready var _hint_label: Label = $HUD/HintLabel
 @onready var _message_label: Label = $HUD/MessageLabel
 @onready var _restart_button: Button = $HUD/RestartButton
+@onready var _map_button: Button = $HUD/MapButton
 @onready var _team_button: Button = $HUD/TeamButton
 
 
 func _ready() -> void:
 	_field.tile_clicked.connect(_on_tile_clicked)
 	_restart_button.pressed.connect(_start_battle)
-	_team_button.pressed.connect(_change_team)
+	_team_button.pressed.connect(_leave_to.bind(TEAM_SCENE))
+	_map_button.pressed.connect(_leave_to.bind(MAP_SCENE))
 	GameManager.pause_toggled.connect(_on_pause_toggled)
 	for kind: LaneBattle.DefenderKind in _team:
 		_add_card(kind)
@@ -32,7 +37,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var was_running: bool = _battle.outcome == LaneBattle.Outcome.RUNNING
 	_battle.step(delta)
+	if was_running and _battle.outcome == LaneBattle.Outcome.WON:
+		_record_victory()
 	_update_hud()
 
 
@@ -61,16 +69,30 @@ func _add_card(kind: LaneBattle.DefenderKind) -> void:
 
 ## Every battle uses a new seed, so the lanes differ from round to round.
 func _start_battle() -> void:
-	_battle = LaneBattle.new(LaneBattle.WAVES, randi())
+	_battle = LaneBattle.from_level(LevelCatalog.LEVELS[_level_index], randi())
 	_field.battle = _battle
 	_update_hud()
 
 
+func _record_victory() -> void:
+	_victory_text = "Der Hain steht noch. Gewonnen!"
+	if not Progress.current.win_level(_level_index):
+		return
+	if Progress.current.save_to(Progress.SAVE_PATH) != OK:
+		push_warning("Fortschritt konnte nicht gespeichert werden.")
+	var reward: int = int(LevelCatalog.LEVELS[_level_index]["reward"])
+	if reward != LevelCatalog.NO_REWARD:
+		_victory_text = "Gewonnen! Neu im Hain: %s" % DefenderCatalog.NAMES[reward]
+	elif Progress.current.levels_won == LevelCatalog.LEVELS.size():
+		_victory_text = "Das Tor ist zu. Der Wald ist gerettet!"
+	Progress.current.selected_level = mini(_level_index + 1, LevelCatalog.LEVELS.size() - 1)
+
+
 ## Also reachable while paused, so the pause has to end first.
-func _change_team() -> void:
+func _leave_to(scene_path: String) -> void:
 	if GameManager.state.is_paused:
 		GameManager.toggle_pause()
-	get_tree().change_scene_to_file(TEAM_SCENE)
+	get_tree().change_scene_to_file(scene_path)
 
 
 func _select(kind: LaneBattle.DefenderKind) -> void:
@@ -89,7 +111,7 @@ func _on_pause_toggled(_paused: bool) -> void:
 
 func _update_hud() -> void:
 	_sap_label.text = "Lebenssaft: %d" % _battle.sap
-	_wave_label.text = "Welle %d von %d" % [_battle.current_wave(), LaneBattle.WAVES.size()]
+	_wave_label.text = "Welle %d von %d" % [_battle.current_wave(), _battle.wave_count()]
 	for kind: LaneBattle.DefenderKind in _cards:
 		var card: Button = _cards[kind]
 		var affordable: bool = _battle.sap >= int(LaneBattle.COSTS[kind])
@@ -99,11 +121,12 @@ func _update_hud() -> void:
 	var is_over: bool = _battle.outcome != LaneBattle.Outcome.RUNNING
 	_restart_button.visible = is_over
 	_team_button.visible = is_over or GameManager.state.is_paused
+	_map_button.visible = _team_button.visible
 
 
 func _message() -> String:
 	if _battle.outcome == LaneBattle.Outcome.WON:
-		return "Der Hain steht noch. Gewonnen!"
+		return _victory_text
 	if _battle.outcome == LaneBattle.Outcome.LOST:
 		return "Der Herzbaum ist gefallen."
 	if GameManager.state.is_paused:

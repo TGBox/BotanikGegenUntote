@@ -83,6 +83,20 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Team ändern"
 
+[node name="MapButton" type="Button" parent="HUD"]
+process_mode = 3
+visible = false
+offset_left = 540.0
+offset_top = 426.0
+offset_right = 740.0
+offset_bottom = 472.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Zur Karte"
+
 [node name="HintLabel" type="Label" parent="HUD" unique_id=1344753478]
 offset_left = 140.0
 offset_top = 622.0
