@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 GameManager="*res://scripts/core/game_manager.gd"
 ScreenModeController="*res://scripts/core/screen_mode_controller.gd"
+SoundManager="*res://scripts/audio/sound_manager.gd"
 
 [display]
 

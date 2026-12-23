@@ -52,6 +52,8 @@ Sechs Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level
 
 Alle Figuren und Kulissen zeichnet der Code in `scripts/visuals/` als animierte Scherenschnitte, ohne Bilddateien. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
 
+Musik und Geräusche sind selbst komponiert und komplett synthetisch. `tools/audio/generate_audio.py` erzeugt sie neu (benötigt Python mit numpy sowie ffmpeg).
+
 Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein geschwächter Knochenknecht daraus auf.
 
 ---

@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/visuals/forest_floor.gd" id="4_floor"]
 [ext_resource type="Script" path="res://scripts/visuals/fireflies.gd" id="5_fireflies"]
 [ext_resource type="Script" path="res://scripts/visuals/battle_effects.gd" id="6_effects"]
+[ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
+[ext_resource type="Script" path="res://scripts/audio/battle_sounds.gd" id="8_sounds"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.2, 0.22, 0.2, 1)
@@ -37,6 +39,9 @@ script = ExtResource("6_effects")
 
 [node name="Fireflies" type="Node2D" parent="."]
 script = ExtResource("5_fireflies")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("8_sounds")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=864811439]
 
@@ -112,6 +117,13 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Zur Karte"
+
+[node name="VolumePanel" parent="HUD" instance=ExtResource("9_volume")]
+visible = false
+offset_left = 490.0
+offset_top = 486.0
+offset_right = 790.0
+offset_bottom = 550.0
 
 [node name="HintLabel" type="Label" parent="HUD" unique_id=1344753478]
 offset_left = 140.0

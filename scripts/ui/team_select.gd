@@ -15,6 +15,7 @@ var _cards: Array[TeamCard] = []
 
 
 func _ready() -> void:
+	SoundManager.play_music("forest")
 	var unlocked: Array[LaneBattle.DefenderKind] = Progress.current.unlocked_defenders()
 	_team.prepare(unlocked)
 	for kind: LaneBattle.DefenderKind in DefenderCatalog.NAMES:

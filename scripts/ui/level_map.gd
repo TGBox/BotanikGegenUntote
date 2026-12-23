@@ -21,6 +21,7 @@ var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	SoundManager.play_music("forest")
 	for index: int in range(LevelCatalog.LEVELS.size()):
 		_add_stop(index)
 	_next_button.pressed.connect(_change_scene.bind(TEAM_SCENE))

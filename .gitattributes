@@ -27,3 +27,6 @@
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.fbx filter=lfs diff=lfs merge=lfs -text
 *.psd filter=lfs diff=lfs merge=lfs -text
+
+# The generated game sounds are small, so they stay outside Git LFS
+assets/audio/*.ogg -filter -diff -merge -text

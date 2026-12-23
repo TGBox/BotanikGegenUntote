@@ -11,6 +11,7 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
+	SoundManager.play_music("forest")
 	_play_button.pressed.connect(_on_play_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_play_button.grab_focus()

@@ -15,6 +15,8 @@ var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 
 @onready var _field: BattleField = $Field
 @onready var _backdrop: ForestBackdrop = $Backdrop
+@onready var _sounds: BattleSounds = $Sounds
+@onready var _volume_panel: Control = $HUD/VolumePanel
 @onready var _sap_label: Label = $HUD/SapLabel
 @onready var _wave_label: Label = $HUD/WaveLabel
 @onready var _card_bar: HBoxContainer = $HUD/CardBar
@@ -35,6 +37,7 @@ func _ready() -> void:
 		_add_card(kind)
 	var level: Dictionary = LevelCatalog.LEVELS[_level_index]
 	_backdrop.set_mood(level["light"], level["has_moon"])
+	SoundManager.play_music("battle")
 	_start_battle()
 	_select(_team[0])
 
@@ -74,6 +77,7 @@ func _add_card(kind: LaneBattle.DefenderKind) -> void:
 func _start_battle() -> void:
 	_battle = LaneBattle.from_level(LevelCatalog.LEVELS[_level_index], randi())
 	_field.show_battle(_battle)
+	_sounds.watch(_battle)
 	_update_hud()
 
 
@@ -125,6 +129,7 @@ func _update_hud() -> void:
 	_restart_button.visible = is_over
 	_team_button.visible = is_over or GameManager.state.is_paused
 	_map_button.visible = _team_button.visible
+	_volume_panel.visible = GameManager.state.is_paused
 
 
 func _message() -> String:

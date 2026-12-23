@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://scenes/menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/visuals/forest_backdrop.gd" id="3_backdrop"]
 [ext_resource type="Script" path="res://scripts/visuals/fireflies.gd" id="4_fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -58,3 +59,9 @@ offset_top = 406.0
 offset_right = 760.0
 offset_bottom = 466.0
 text = "Beenden"
+
+[node name="VolumePanel" parent="." instance=ExtResource("9_volume")]
+offset_left = 950.0
+offset_top = 24.0
+offset_right = 1250.0
+offset_bottom = 88.0
