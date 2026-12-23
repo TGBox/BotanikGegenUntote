@@ -1,6 +1,6 @@
 # BotanikGegenUntote
 
-Eine Godot Adaption von Plants vs. Zombies.
+Ein eigenständiges Lane-Defense-Spiel in Godot: Wilder Wald gegen Totenreich.
 
 ---
 
@@ -33,15 +33,28 @@ godot --path .
 
 Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/battle.tscn`, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
 
-- **Dornenwolf (50):** kämpft auf seinem Feld und je einem Feld davor und dahinter.
-- **Sporenkreis (40):** macht aus Totenerde im Umkreis von 2 Feldern Lebenssaft.
-- **Knochenknecht:** hinterlässt Totenerde. Bleibt sie 14 Sekunden liegen, steht er geschwächt wieder auf.
+Ein Level mit 4 Reihen und 5 Wellen. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+
+| Verteidiger | Saft | Aufgabe |
+| --- | --- | --- |
+| Dornenwolf | 50 | Beißt Gegner auf seinem Feld und den Feldern daneben |
+| Sporenkreis | 40 | Macht Totenerde (2 Felder weit, auch in Nachbarreihen) zu Lebenssaft |
+| Alte Eibe | 60 | Hält bis zu 2 Gegner fest und verliert dabei Kraft |
+| Eulenweide | 80 | Schießt 5 Felder weit in die eigene und die Nachbarreihen |
+
+| Gegner | Besonderheit |
+| --- | --- |
+| Knochenknecht | Schwach, kommt in Massen |
+| Glöckner | Weckt mit seiner Glocke alle Totenerde seiner Reihe |
+| Grabfürstin | Macht aus Totenerde einen Schild |
+
+Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein geschwächter Knochenknecht daraus auf.
 
 ---
 
 ## 🖥️ Steuerung & Fenster-/Vollbildmodus
 
-- **Verteidiger wählen:** `1` / `2` oder Klick auf die Karte
+- **Verteidiger wählen:** `1` bis `4` oder Klick auf die Karte
 - **Setzen:** Linksklick auf ein Feld
 - **Pause:** `Esc`
 - **Vollbild ↔ Fenstermodus:** `F11` oder `Alt + Enter`
