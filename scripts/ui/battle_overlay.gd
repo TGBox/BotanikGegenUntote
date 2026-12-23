@@ -27,6 +27,14 @@ func watch(battle: LaneBattle, new_kinds: Array[LaneBattle.EnemyKind]) -> void:
 	_expected = new_kinds.duplicate()
 
 
+func is_showing_banner() -> bool:
+	return _banner_age < BANNER_TIME
+
+
+func is_showing_news() -> bool:
+	return _news_age < NEWS_TIME
+
+
 func _process(delta: float) -> void:
 	if _battle == null:
 		return
@@ -56,9 +64,9 @@ func _draw() -> void:
 	var boss: LaneBattle.Enemy = _battle.current_boss()
 	if boss != null:
 		_draw_boss(boss)
-	elif _banner_age < BANNER_TIME and _battle.outcome == LaneBattle.Outcome.RUNNING:
+	elif is_showing_banner() and _battle.outcome == LaneBattle.Outcome.RUNNING:
 		_draw_banner()
-	if _news_age < NEWS_TIME and _battle.outcome == LaneBattle.Outcome.RUNNING:
+	if is_showing_news() and _battle.outcome == LaneBattle.Outcome.RUNNING:
 		_draw_news()
 
 

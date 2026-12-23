@@ -26,6 +26,7 @@ var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 @onready var _wave_label: Label = $HUD/WaveLabel
 @onready var _card_bar: HBoxContainer = $HUD/CardBar
 @onready var _hint_label: Label = $HUD/HintLabel
+@onready var _controls_label: Label = $HUD/ControlsLabel
 @onready var _message_label: Label = $HUD/MessageLabel
 @onready var _restart_button: Button = $HUD/RestartButton
 @onready var _map_button: Button = $HUD/MapButton
@@ -186,6 +187,9 @@ func _update_hud() -> void:
 		_wave_label.text += " von %d" % _battle.wave_count()
 	_hint_label.text = _hint()
 	_guide_label.text = "" if _guide == null or GameManager.state.is_paused else _guide.hint_for(_battle)
+	# The overlay announces waves and new enemies in the same places.
+	_guide_label.visible = not _overlay.is_showing_banner()
+	_controls_label.visible = not _overlay.is_showing_news()
 	for kind: LaneBattle.DefenderKind in _cards:
 		var card: Button = _cards[kind]
 		var affordable: bool = _battle.sap >= int(LaneBattle.COSTS[kind])
