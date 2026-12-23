@@ -115,7 +115,7 @@ func _burst_for(thing: RefCounted, seen: Seen) -> void:
 	if soil != null and soil.compost_progress >= 1.0:
 		burst.is_rising = true
 		burst.color = Palette.AMBER
-		burst.label = "+%d" % LaneBattle.COMPOST_SAP
+		burst.label = "+%d" % _battle.compost_sap
 	_bursts.append(burst)
 
 

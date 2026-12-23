@@ -33,7 +33,7 @@ godot --path .
 
 Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 18 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
 
-Zwanzig Level in drei Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Nach dem ersten Kapitel öffnet sich die „Endlose Nacht“ (`endless_waves.gd`), in der nur die erreichte Welle zählt. Das Waldbuch beschreibt alle Figuren. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+Zwanzig Level in drei Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Nach dem ersten Kapitel öffnet sich die „Endlose Nacht“ (`endless_waves.gd`), in der nur die erreichte Welle zählt. Das Waldbuch beschreibt alle Figuren. Gerettete Lebensringe schalten Segen frei (`blessing_catalog.gd`), einer davon darf mit in den Kampf. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
 | Verteidiger | Saft | Aufgabe |
 | --- | --- | --- |

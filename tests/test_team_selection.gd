@@ -64,6 +64,36 @@ func test_guide_explains_wolf_soil_and_spores() -> bool:
 	return _assert_true(starts_with_wolf and warns and guide.hint_for(battle).is_empty(), "Guide must react and end")
 
 
+func test_blessings_change_the_battle() -> bool:
+	var battle: LaneBattle = LaneBattle.from_level(LevelCatalog.LEVELS[0], 1)
+	var sap: int = battle.sap
+	BlessingCatalog.apply(BlessingCatalog.Kind.MORNING_DEW, battle)
+	BlessingCatalog.apply(BlessingCatalog.Kind.DEEP_ROOTS, battle)
+	BlessingCatalog.apply(BlessingCatalog.Kind.OLD_BARK, battle)
+	battle.place(LaneBattle.DefenderKind.THORN_WOLF, 0, 9)
+	battle.spawn_enemy(LaneBattle.EnemyKind.BONE_SERVANT, 1, LaneBattle.HEART_POSITION)
+	battle.step(0.01)
+	var is_spared: bool = battle.life_rings == LaneBattle.MAX_LIFE_RINGS
+	battle.spawn_enemy(LaneBattle.EnemyKind.BONE_SERVANT, 1, LaneBattle.HEART_POSITION)
+	battle.step(0.01)
+	return (
+		_assert_true(battle.sap == sap + 60 - 50 and battle.defenders[0].max_health == 108.0, "Dew and roots must work")
+		and _assert_true(is_spared and battle.life_rings == LaneBattle.MAX_LIFE_RINGS - 1, "Bark must spare only one breakthrough")
+	)
+
+
+func test_blessings_unlock_with_rings() -> bool:
+	var team: TeamSelection = TeamSelection.new()
+	var few: Array[BlessingCatalog.Kind] = BlessingCatalog.unlocked(10)
+	team.cycle_blessing(few)
+	var first: BlessingCatalog.Kind = team.blessing
+	team.cycle_blessing(few)
+	return (
+		_assert_true(few.size() == 2 and first == BlessingCatalog.Kind.MORNING_DEW and team.blessing == BlessingCatalog.Kind.NONE, "Blessings must cycle")
+		and _assert_true(BlessingCatalog.unlocked(3 * LevelCatalog.LEVELS.size()).size() == BlessingCatalog.NAMES.size(), "All blessings must be reachable")
+	)
+
+
 func test_prepare_drops_locked_and_adds_unlocked() -> bool:
 	var team: TeamSelection = TeamSelection.new()
 	var unlocked: Array[LaneBattle.DefenderKind] = [LaneBattle.DefenderKind.THORN_WOLF, LaneBattle.DefenderKind.GRIM_BADGER]

@@ -57,6 +57,10 @@ func is_level_unlocked(index: int) -> bool:
 	return index >= 0 and index <= levels_won and index < LevelCatalog.LEVELS.size()
 
 
+func total_rings() -> int:
+	return best_rings.reduce(func(sum: int, rings: int) -> int: return sum + rings, 0)
+
+
 func is_endless_unlocked() -> bool:
 	return levels_won >= LevelCatalog.ENDLESS_UNLOCK
 

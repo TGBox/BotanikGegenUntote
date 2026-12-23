@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/visuals/battle_effects.gd" id="6_effects"]
 [ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
 [ext_resource type="Script" path="res://scripts/audio/battle_sounds.gd" id="8_sounds"]
+[ext_resource type="Script" path="res://scripts/ui/battle_overlay.gd" id="10_overlay"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.2, 0.22, 0.2, 1)
@@ -44,6 +45,14 @@ script = ExtResource("5_fireflies")
 script = ExtResource("8_sounds")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=864811439]
+
+[node name="Overlay" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10_overlay")
 
 [node name="SapLabel" type="Label" parent="HUD" unique_id=802396201]
 offset_left = 24.0
@@ -115,6 +124,20 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Noch einmal"
+
+[node name="ContinueButton" type="Button" parent="HUD"]
+visible = false
+offset_left = 520.0
+offset_top = 306.0
+offset_right = 760.0
+offset_bottom = 352.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Weiter"
 
 [node name="TeamButton" type="Button" parent="HUD"]
 process_mode = 3

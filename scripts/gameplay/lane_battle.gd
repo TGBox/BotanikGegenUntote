@@ -403,9 +403,16 @@ var springs: Array[Vector2i] = []
 ## An endless battle creates its own waves and can only be lost.
 var is_endless: bool = false
 
+## Changed by blessings.
+var health_factor: float = 1.0
+var haste_factor: float = 1.0
+var compost_sap: int = COMPOST_SAP
+var spares_first_breakthrough: bool = false
+
 var _waves: Array[Dictionary] = []
 var _heart_interval: float = DEFAULT_HEART_INTERVAL
 var _heart_timer: float = 0.0
+var _spawn_total: int = 0
 var _last_spawn_time: float = 0.0
 var _pending: Array[PendingSpawn] = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -464,7 +471,7 @@ func place(kind: DefenderKind, lane: int, tile: int) -> bool:
 	defender.lane = lane
 	defender.tile = tile
 	defender.position = float(tile)
-	defender.health = float(DEFENDER_HEALTH[kind])
+	defender.health = float(DEFENDER_HEALTH[kind]) * health_factor
 	defender.max_health = defender.health
 	defender.swarm_place = Vector2(tile, lane)
 	defender.seeds = BIRCH_MAX_SEEDS if kind == DefenderKind.SEED_BIRCH else 0
@@ -521,6 +528,19 @@ func current_wave() -> int:
 		if elapsed >= float(wave["start"]):
 			number += 1
 	return number
+
+
+## Share of the enemies of all waves that have already appeared.
+func wave_progress() -> float:
+	return 1.0 if _spawn_total == 0 else 1.0 - _pending.size() / float(_spawn_total)
+
+
+## The boss on the field, or null.
+func current_boss() -> Enemy:
+	for enemy: Enemy in enemies:
+		if BOSS_KINDS.has(enemy.kind):
+			return enemy
+	return null
 
 
 func wave_count() -> int:
@@ -584,6 +604,7 @@ func _schedule_wave(wave: Dictionary) -> void:
 		spawn.lane = _pick_lane(previous_lane)
 		previous_lane = spawn.lane
 		_pending.append(spawn)
+		_spawn_total += 1
 
 
 ## The next wave starts early if the field is almost empty.
@@ -714,18 +735,18 @@ func _update_defenders(delta: float) -> void:
 			continue
 		if springs.has(Vector2i(defender.tile, defender.lane)):
 			defender.health = minf(defender.health + SPRING_HEALING * delta, defender.max_health)
-		_act(defender, delta * (SNAIL_HASTE if _is_hastened(defender) else 1.0))
+		_act(defender, delta * _haste(defender))
 
 
 ## Haste would only tire a yew, so it is left out.
-func _is_hastened(defender: Defender) -> bool:
+func _haste(defender: Defender) -> float:
 	if defender.kind == DefenderKind.OLD_YEW:
-		return false
+		return 1.0
 	for snail: Defender in defenders:
 		var is_near: bool = absi(snail.lane - defender.lane) <= 1 and absi(snail.tile - defender.tile) <= 1
 		if snail.kind == DefenderKind.DEW_SNAIL and snail != defender and is_near and snail.stun_time <= 0.0:
-			return true
-	return false
+			return SNAIL_HASTE * haste_factor
+	return haste_factor
 
 
 func _act(defender: Defender, delta: float) -> void:
@@ -931,7 +952,10 @@ func _remove_fallen() -> void:
 		if enemy.health <= 0.0:
 			fallen.append(enemy)
 		elif enemy.position <= HEART_POSITION:
-			life_rings = maxi(life_rings - int(RINGS_LOST.get(enemy.kind, 1)), 0)
+			if spares_first_breakthrough:
+				spares_first_breakthrough = false
+			else:
+				life_rings = maxi(life_rings - int(RINGS_LOST.get(enemy.kind, 1)), 0)
 		else:
 			standing_enemies.append(enemy)
 	enemies = standing_enemies
@@ -962,7 +986,7 @@ func _update_soils(delta: float) -> void:
 	for soil: GraveSoil in soils:
 		soil.age += delta
 		if soil.compost_progress >= 1.0:
-			sap += COMPOST_SAP
+			sap += compost_sap
 			_revive_next_to(soil)
 		elif soil.age >= SOIL_RISE_TIME:
 			raise_servant(soil)

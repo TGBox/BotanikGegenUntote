@@ -10,6 +10,7 @@ const SECTION: String = "team"
 ## Survives scene changes and restarts, so the last team is still selected.
 static var current: TeamSelection = TeamSelection.load_from(SAVE_PATH)
 
+var blessing: BlessingCatalog.Kind = BlessingCatalog.Kind.NONE
 var members: Array[LaneBattle.DefenderKind] = [
 	LaneBattle.DefenderKind.THORN_WOLF,
 	LaneBattle.DefenderKind.SPORE_CIRCLE,
@@ -23,6 +24,9 @@ static func load_from(path: String) -> TeamSelection:
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(path) != OK:
 		return team
+	var stored_blessing: Variant = file.get_value(SECTION, "blessing", 0)
+	if stored_blessing is int and BlessingCatalog.NAMES.has(stored_blessing):
+		team.blessing = stored_blessing
 	var stored: Variant = file.get_value(SECTION, "members", [])
 	if stored is Array and not stored.is_empty():
 		team.members.clear()
@@ -35,6 +39,7 @@ static func load_from(path: String) -> TeamSelection:
 func save_to(path: String) -> Error:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "members", members)
+	file.set_value(SECTION, "blessing", blessing)
 	return file.save(path)
 
 
@@ -58,6 +63,11 @@ func prepare(unlocked: Array[LaneBattle.DefenderKind]) -> void:
 	for kind: LaneBattle.DefenderKind in unlocked:
 		if not members.has(kind):
 			toggle(kind)
+
+
+## Steps to the next unlocked blessing and back to none after the last one.
+func cycle_blessing(unlocked: Array[BlessingCatalog.Kind]) -> void:
+	blessing = unlocked[(unlocked.find(blessing) + 1) % unlocked.size()]
 
 
 func is_ready() -> bool:

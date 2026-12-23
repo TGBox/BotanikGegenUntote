@@ -2,7 +2,8 @@
 
 ## SemVer v0.1.0
 
-- 2026-12-23 (7779c8d): feat(gameplay): add third chapter, endless night, forest book and comfort features
+- 2026-12-23 (e62d669): feat(gameplay): add blessings, wave banners, boss bar and continue button
+- 2026-12-23 (e863b25): feat(gameplay): add third chapter, endless night, forest book and comfort features
 - 2026-12-23 (3029ed7): feat(gameplay): add seven enemies, six defenders and six levels
 - 2026-12-23 (6f3c295): feat(audio): add original music, sound effects and volume control
 - 2026-12-23 (9182e13): feat(visuals): add animated paper-cut figures, forest and effects

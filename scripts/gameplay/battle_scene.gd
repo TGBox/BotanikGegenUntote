@@ -29,6 +29,8 @@ var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 @onready var _message_label: Label = $HUD/MessageLabel
 @onready var _restart_button: Button = $HUD/RestartButton
 @onready var _map_button: Button = $HUD/MapButton
+@onready var _overlay: BattleOverlay = $HUD/Overlay
+@onready var _continue_button: Button = $HUD/ContinueButton
 @onready var _speed_button: Button = $HUD/SpeedButton
 @onready var _guide_label: Label = $HUD/GuideLabel
 @onready var _team_button: Button = $HUD/TeamButton
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_field.tile_dug.connect(_on_tile_dug)
 	_speed_button.pressed.connect(_toggle_speed)
 	_restart_button.pressed.connect(_start_battle)
+	_continue_button.pressed.connect(_continue_journey)
 	_team_button.pressed.connect(_leave_to.bind(TEAM_SCENE))
 	_map_button.pressed.connect(_leave_to.bind(MAP_SCENE))
 	GameManager.pause_toggled.connect(_on_pause_toggled)
@@ -94,7 +97,9 @@ func _add_card(kind: LaneBattle.DefenderKind) -> void:
 func _start_battle() -> void:
 	_battle = LaneBattle.from_level(_level, randi())
 	_guide = TutorialGuide.new() if _level_index == 0 and not _is_endless else null
+	BlessingCatalog.apply(TeamSelection.current.blessing, _battle)
 	_field.show_battle(_battle)
+	_overlay.watch(_battle, _new_enemies())
 	_sounds.watch(_battle)
 	_update_hud()
 
@@ -132,6 +137,22 @@ func _save_progress() -> void:
 func _toggle_speed() -> void:
 	Engine.time_scale = 1.0 if Engine.time_scale > 1.0 else FAST_SPEED
 	_speed_button.text = "Tempo %dx" % int(Engine.time_scale)
+
+
+func _new_enemies() -> Array[LaneBattle.EnemyKind]:
+	if _is_endless or _level_index < Progress.current.levels_won:
+		return []
+	return LevelCatalog.new_enemies(_level_index)
+
+
+## Leads to the team for the next level, or to the map after the last one.
+func _continue_journey() -> void:
+	var next: int = _level_index + 1
+	if next >= LevelCatalog.LEVELS.size():
+		_leave_to(MAP_SCENE)
+		return
+	Progress.current.selected_level = next
+	_leave_to(TEAM_SCENE)
 
 
 ## Also reachable while paused, so the pause has to end first.
@@ -172,9 +193,12 @@ func _update_hud() -> void:
 		card.modulate.a = 1.0 if affordable else 0.45
 	_message_label.text = _message()
 	var is_over: bool = _battle.outcome != LaneBattle.Outcome.RUNNING
+	var is_won: bool = _battle.outcome == LaneBattle.Outcome.WON
 	_restart_button.visible = is_over
-	_team_button.visible = is_over or GameManager.state.is_paused
-	_map_button.visible = _team_button.visible
+	_restart_button.position.y = _team_button.position.y if is_won else _continue_button.position.y
+	_continue_button.visible = is_won
+	_map_button.visible = is_over or GameManager.state.is_paused
+	_team_button.visible = _map_button.visible and not is_won
 	_volume_panel.visible = GameManager.state.is_paused
 
 

@@ -53,6 +53,14 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 columns = 6
 
+[node name="BlessingButton" type="Button" parent="."]
+offset_left = 34.0
+offset_top = 76.0
+offset_right = 330.0
+offset_bottom = 122.0
+theme_override_font_sizes/font_size = 18
+text = "Segen"
+
 [node name="HintLabel" type="Label" parent="."]
 offset_left = 370.0
 offset_top = 604.0
