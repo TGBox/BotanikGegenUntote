@@ -952,7 +952,9 @@ func _remove_fallen() -> void:
 		if enemy.health <= 0.0:
 			fallen.append(enemy)
 		elif enemy.position <= HEART_POSITION:
-			if spares_first_breakthrough:
+			if enemy.twin != null:
+				enemy.twin.twin = null
+			if spares_first_breakthrough and not BOSS_KINDS.has(enemy.kind):
 				spares_first_breakthrough = false
 			else:
 				life_rings = maxi(life_rings - int(RINGS_LOST.get(enemy.kind, 1)), 0)

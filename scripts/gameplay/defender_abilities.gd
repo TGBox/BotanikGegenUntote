@@ -98,7 +98,7 @@ static func call_out(battle: LaneBattle, toad: LaneBattle.Defender, delta: float
 	if toad.shot_timer > 0.0:
 		return
 	for enemy: LaneBattle.Enemy in battle.enemies_near(toad, 0, LaneBattle.TOAD_RANGE):
-		if enemy.push_immunity > 0.0 or enemy.held_by != null or enemy.kind == LaneBattle.EnemyKind.HOLLOW_KING:
+		if enemy.push_immunity > 0.0 or enemy.held_by != null or LaneBattle.BOSS_KINDS.has(enemy.kind):
 			continue
 		var push: float = LaneBattle.TOAD_PUSH * (0.5 if LaneBattle.HEAVY_KINDS.has(enemy.kind) else 1.0)
 		enemy.position = minf(enemy.position + push, LaneBattle.SPAWN_POSITION)

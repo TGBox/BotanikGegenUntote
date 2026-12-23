@@ -487,3 +487,16 @@ func test_endless_battle_grows_and_never_ends_by_itself() -> bool:
 		_assert_true(battle.outcome == LaneBattle.Outcome.RUNNING and battle.current_wave() >= 5, "Endless battle must keep sending waves")
 		and _assert_true(EndlessWaves.budget_for(20) > 2 * EndlessWaves.budget_for(8), "Waves must grow")
 	)
+
+
+func test_bosses_ignore_toads_and_old_bark() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(LaneBattle.DefenderKind.BELL_TOAD, 0, 5)
+	var queen: LaneBattle.Enemy = battle.spawn_enemy(LaneBattle.EnemyKind.DROUGHT_QUEEN, 0, 8.0)
+	queen.ability_timer = 5.0
+	battle.step(STEP)
+	var is_steady: bool = queen.position < 8.0 and queen.ability_timer > 5.0
+	battle.spares_first_breakthrough = true
+	queen.position = LaneBattle.HEART_POSITION
+	battle.step(STEP)
+	return _assert_true(is_steady and battle.outcome == LaneBattle.Outcome.LOST, "Bosses must not be pushed or spared")
