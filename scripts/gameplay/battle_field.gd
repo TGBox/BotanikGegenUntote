@@ -1,7 +1,7 @@
 class_name BattleField
 extends Node2D
 
-## Draws a LaneBattle with placeholder shapes and reports tile clicks.
+## Draws the moving parts of a LaneBattle and reports tile clicks.
 
 signal tile_clicked(lane: int, tile: int)
 
@@ -11,29 +11,43 @@ const FIGURE_SCALE: float = 0.85
 const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
 const LANE_ORIGIN: Vector2 = Vector2(210.0, 190.0)
 
-const SKY: Color = Color("14201c")
-const MIST: Color = Color("2b4038")
-const GROUND: Color = Color("0c1411")
-const MOSS: Color = Color("3c5a35")
-const FLOOR: Color = Color("2a2a25")
-const FLOOR_LIGHT: Color = Color("33322b")
-const AMBER: Color = Color("f2b04a")
-const BARK: Color = Color("1f1712")
-const THORN: Color = Color("7fa556")
-const MUSHROOM: Color = Color("d9794a")
-const ASH: Color = Color("b9b5c4")
-const VIOLET: Color = Color("7d5fb2")
-const PALE: Color = Color("cfe3dc")
-const BERRY: Color = Color("c2413c")
-const SOIL_COLOR: Color = Color("3a2b45")
+## Crowns of the heart tree as x, y and scale.
+const HEART_CROWNS: Array[Vector3] = [Vector3(-44.0, -338.0, 0.95), Vector3(46.0, -342.0, 0.95), Vector3(0.0, -400.0, 1.1)]
+
+static var HEART_TRUNK: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-88.0, 6.0), Vector2(-44.0, -40.0), Vector2(-32.0, -150.0), Vector2(-40.0, -318.0),
+	Vector2(0.0, -300.0), Vector2(40.0, -318.0), Vector2(32.0, -150.0), Vector2(46.0, -40.0),
+	Vector2(90.0, 6.0), Vector2(30.0, -6.0), Vector2(0.0, 8.0), Vector2(-30.0, -6.0),
+])
+static var HEART_LEAVES: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-54.0, 6.0), Vector2(-46.0, -30.0), Vector2(-14.0, -50.0), Vector2(24.0, -48.0),
+	Vector2(54.0, -20.0), Vector2(52.0, 18.0), Vector2(20.0, 36.0), Vector2(-24.0, 36.0),
+])
+static var MOUND: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-37.0, 7.0), Vector2(-26.0, -7.0), Vector2(-8.0, -17.0), Vector2(10.0, -15.0),
+	Vector2(28.0, -6.0), Vector2(38.0, 7.0), Vector2(0.0, 11.0),
+])
+static var CLOD: PackedVector2Array = PaperBrush.smooth([
+	Vector2(-11.0, 2.0), Vector2(-6.0, -10.0), Vector2(5.0, -9.0), Vector2(11.0, 0.0),
+	Vector2(6.0, 10.0), Vector2(-5.0, 9.0),
+])
 
 var battle: LaneBattle = null
 var selected_kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 
 var _hovered_tile: Vector2i = NO_TILE
+var _time: float = 0.0
+
+@onready var _effects: BattleEffects = $Effects
 
 
-func _process(_delta: float) -> void:
+func show_battle(new_battle: LaneBattle) -> void:
+	battle = new_battle
+	_effects.watch(new_battle)
+
+
+func _process(delta: float) -> void:
+	_time += delta
 	_hovered_tile = tile_from_point(get_local_mouse_position())
 	queue_redraw()
 
@@ -64,10 +78,8 @@ static func ground_point(lane: float, lane_position: float) -> Vector2:
 func _draw() -> void:
 	if battle == null:
 		return
-	_draw_background()
 	_draw_heart_tree()
-	_draw_crypt()
-	_draw_lanes()
+	_draw_gate_glow()
 	_draw_hover()
 	for soil: LaneBattle.GraveSoil in battle.soils:
 		_draw_soil(soil)
@@ -76,8 +88,10 @@ func _draw() -> void:
 	for projectile: LaneBattle.Projectile in battle.projectiles:
 		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
 		if projectile.is_clod:
-			draw_circle(center, 11.0, SOIL_COLOR.lightened(0.25))
-			draw_circle(center + Vector2(-3.0, -3.0), 4.0, VIOLET)
+			draw_set_transform(center, _time * 9.0)
+			draw_colored_polygon(CLOD, Palette.SOIL.lightened(0.2))
+			draw_circle(Vector2(-3.0, -3.0), 3.5, Palette.VIOLET)
+			draw_set_transform(Vector2.ZERO)
 		else:
 			_draw_owl(center)
 
@@ -88,57 +102,67 @@ func _draw_lane_figures(lane: int) -> void:
 		if defender.lane != lane:
 			continue
 		var base: Vector2 = ground_point(lane, defender.position)
-		DefenderFigure.draw(self, defender.kind, base, FIGURE_SCALE)
-		_draw_health(base, defender.health / float(LaneBattle.DEFENDER_HEALTH[defender.kind]), THORN)
+		DefenderFigure.draw(
+			self, defender.kind, base, _grown_scale(defender), _time + defender.tile * 0.7 + lane * 1.3,
+			_defender_action(defender), 1.0, _effects.hit_flash(defender)
+		)
+		_draw_health(base, defender.health / float(LaneBattle.DEFENDER_HEALTH[defender.kind]), Palette.THORN)
 	for enemy: LaneBattle.Enemy in battle.enemies:
 		if enemy.lane != lane:
 			continue
 		var base: Vector2 = ground_point(lane, enemy.position)
 		if enemy.held_by != null:
 			_draw_roots(ground_point(lane, enemy.held_by.position), base)
-		_draw_enemy(enemy, base)
-		_draw_health(base, enemy.health / enemy.max_health, VIOLET)
+		EnemyFigure.draw(
+			self, enemy, base, _grown_scale(enemy), _time + enemy.position * 0.2,
+			1.0 if _is_biting(enemy) else 0.0, _effects.hit_flash(enemy)
+		)
+		_draw_health(base, enemy.health / enemy.max_health, Palette.VIOLET)
 
 
-func _draw_enemy(enemy: LaneBattle.Enemy, base: Vector2) -> void:
-	draw_set_transform(base, 0.0, Vector2.ONE * FIGURE_SCALE)
-	match enemy.kind:
-		LaneBattle.EnemyKind.BONE_SERVANT:
-			_draw_servant(enemy)
-		LaneBattle.EnemyKind.BELL_RINGER:
-			_draw_ringer(enemy)
-		LaneBattle.EnemyKind.GRAVE_LADY:
-			_draw_lady(enemy)
-	draw_set_transform(Vector2.ZERO)
+func _grown_scale(thing: RefCounted) -> Vector2:
+	var growth: float = _effects.appearance(thing)
+	return Vector2(2.0 - growth if growth > 1.0 else growth, growth) * FIGURE_SCALE
 
 
-func _draw_background() -> void:
-	draw_rect(Rect2(0.0, 0.0, 1280.0, 720.0), SKY)
-	draw_circle(Vector2(1130.0, 130.0), 34.0, Color(AMBER, 0.35))
-	for layer: int in range(3):
-		var tint: Color = MIST.lerp(GROUND, layer * 0.4)
-		for index: int in range(12):
-			var x: float = index * 118.0 + layer * 43.0
-			var height: float = 60.0 + float((index * 37 + layer * 61) % 50)
-			var base: float = 190.0 + layer * 8.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(x - 46.0, base), Vector2(x, base - height), Vector2(x + 46.0, base),
-			]), tint)
-	draw_rect(Rect2(0.0, 190.0, 1280.0, 530.0), GROUND)
+func _defender_action(defender: LaneBattle.Defender) -> float:
+	match defender.kind:
+		LaneBattle.DefenderKind.THORN_WOLF:
+			for enemy: LaneBattle.Enemy in battle.enemies:
+				if enemy.lane == defender.lane and absf(enemy.position - defender.position) <= LaneBattle.CONTACT_RANGE:
+					return 1.0
+		LaneBattle.DefenderKind.SPORE_CIRCLE:
+			for soil: LaneBattle.GraveSoil in battle.soils:
+				if soil.compost_progress > 0.0 and absi(soil.lane - defender.lane) <= LaneBattle.SPORE_LANE_REACH and absi(soil.tile - defender.tile) <= LaneBattle.SPORE_TILE_REACH:
+					return 1.0
+		LaneBattle.DefenderKind.OLD_YEW:
+			for enemy: LaneBattle.Enemy in battle.enemies:
+				if enemy.held_by == defender:
+					return 1.0
+		LaneBattle.DefenderKind.OWL_WILLOW:
+			return clampf(1.0 - (LaneBattle.WILLOW_INTERVAL - defender.shot_timer) * 3.0, 0.0, 1.0)
+		LaneBattle.DefenderKind.GRIM_BADGER:
+			return clampf(1.0 - (LaneBattle.BADGER_INTERVAL - defender.shot_timer) * 3.0, 0.0, 1.0)
+		LaneBattle.DefenderKind.SPRING_NYMPH:
+			for other: LaneBattle.Defender in battle.defenders:
+				var is_near: bool = absi(other.lane - defender.lane) <= LaneBattle.NYMPH_REACH and absi(other.tile - defender.tile) <= LaneBattle.NYMPH_REACH
+				if is_near and other != defender and other.health < float(LaneBattle.DEFENDER_HEALTH[other.kind]):
+					return 1.0
+	return 0.0
 
 
-func _draw_lanes() -> void:
-	for lane: int in range(LaneBattle.LANE_COUNT):
-		for tile: int in range(LaneBattle.TILE_COUNT):
-			var rect: Rect2 = Rect2(LANE_ORIGIN + Vector2(tile, lane) * TILE_SIZE, TILE_SIZE)
-			draw_rect(rect, FLOOR if (tile + lane) % 2 == 0 else FLOOR_LIGHT)
+func _is_biting(enemy: LaneBattle.Enemy) -> bool:
+	for defender: LaneBattle.Defender in battle.defenders:
+		if defender.lane == enemy.lane and absf(defender.position - enemy.position) <= LaneBattle.CONTACT_RANGE:
+			return true
+	return false
 
 
 func _draw_hover() -> void:
 	if _hovered_tile == NO_TILE:
 		return
 	var allowed: bool = battle.can_place(selected_kind, _hovered_tile.y, _hovered_tile.x)
-	var tint: Color = AMBER if allowed else BERRY
+	var tint: Color = Palette.AMBER if allowed else Palette.BERRY
 	draw_rect(Rect2(LANE_ORIGIN + Vector2(_hovered_tile) * TILE_SIZE, TILE_SIZE), Color(tint, 0.3))
 	match selected_kind:
 		LaneBattle.DefenderKind.SPORE_CIRCLE:
@@ -152,121 +176,92 @@ func _draw_hover() -> void:
 		_:
 			_draw_reach(0, 1)
 	if allowed:
-		DefenderFigure.draw(self, selected_kind, ground_point(_hovered_tile.y, _hovered_tile.x), FIGURE_SCALE, 0.4)
+		DefenderFigure.draw(self, selected_kind, ground_point(_hovered_tile.y, _hovered_tile.x), Vector2.ONE * FIGURE_SCALE, _time, 0.0, 0.45)
 
 
 func _draw_reach(lane_reach: int, tile_reach: int) -> void:
 	var field: Rect2i = Rect2i(0, 0, LaneBattle.TILE_COUNT, LaneBattle.LANE_COUNT)
 	var reach: Vector2i = Vector2i(tile_reach, lane_reach)
 	var area: Rect2i = Rect2i(_hovered_tile - reach, reach * 2 + Vector2i.ONE).intersection(field)
-	draw_rect(Rect2(LANE_ORIGIN + Vector2(area.position) * TILE_SIZE, Vector2(area.size) * TILE_SIZE), AMBER, false, 2.0)
+	draw_rect(Rect2(LANE_ORIGIN + Vector2(area.position) * TILE_SIZE, Vector2(area.size) * TILE_SIZE), Palette.AMBER, false, 2.0)
 
 
+## The rings glow like embers. A breakthrough shakes the whole tree.
 func _draw_heart_tree() -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(24.0, 606.0), Vector2(70.0, 480.0), Vector2(66.0, 290.0),
-		Vector2(134.0, 290.0), Vector2(128.0, 480.0), Vector2(184.0, 606.0),
-	]), BARK)
-	for crown: Vector3 in [Vector3(56.0, 260.0, 54.0), Vector3(146.0, 256.0, 58.0), Vector3(100.0, 200.0, 66.0)]:
-		draw_circle(Vector2(crown.x, crown.y), crown.z, MOSS)
+	var shake: float = sin(_time * 50.0) * 7.0 * maxf(1.0 - _effects.heart_hit_age * 2.0, 0.0)
+	var brush: PaperBrush = PaperBrush.new(self)
+	brush.draw_figure(Vector2(99.0 + shake, 606.0), Vector2.ONE, _paint_heart_tree)
 	for ring: int in range(LaneBattle.MAX_LIFE_RINGS):
-		var alive: bool = ring < battle.life_rings
-		draw_arc(Vector2(99.0, 410.0), 9.0 + ring * 9.0, 0.0, TAU, 32, AMBER if alive else Color(ASH, 0.2), 5.0)
+		var is_alive: bool = ring < battle.life_rings
+		var glow: float = 0.75 + 0.25 * sin(_time * 2.0 - ring * 0.8)
+		var tint: Color = Color(Palette.AMBER, glow) if is_alive else Color(Palette.BONE, 0.15)
+		draw_arc(Vector2(99.0 + shake, 410.0), 9.0 + ring * 9.0, 0.0, TAU, 40, tint, 5.0, true)
 
 
-## One glowing gate per lane.
-func _draw_crypt() -> void:
+func _paint_heart_tree(brush: PaperBrush) -> void:
+	brush.paper(HEART_TRUNK, Palette.BARK)
+	for groove: float in [-26.0, 24.0]:
+		brush.detail_stroke([Vector2(groove * 1.7, -20.0), Vector2(groove, -130.0), Vector2(groove * 0.9, -290.0)], 3.0, Palette.BARK.lightened(0.12))
+	for index: int in range(HEART_CROWNS.size()):
+		var crown: Vector3 = HEART_CROWNS[index]
+		var sway: float = sin(_time * 0.8 + index)
+		brush.part(Vector2(crown.x + sway * 3.0, crown.y), sway * 0.03, Vector2.ONE * crown.z)
+		brush.paper(HEART_LEAVES, Palette.MOSS.darkened(0.2).lightened(index * 0.06))
+		for leaf: int in range(6):
+			var place: Vector2 = Vector2.from_angle(leaf * 1.05 + index) * (12.0 + leaf * 4.0)
+			brush.detail_dot(place, 2.5, Palette.THORN)
+
+
+func _draw_gate_glow() -> void:
 	for lane: int in range(LaneBattle.LANE_COUNT):
-		var top: float = LANE_ORIGIN.y + lane * TILE_SIZE.y
-		draw_rect(Rect2(1210.0, top, 70.0, TILE_SIZE.y), Color("2a2433"))
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(1222.0, top + 96.0), Vector2(1222.0, top + 40.0), Vector2(1248.0, top + 12.0),
-			Vector2(1274.0, top + 40.0), Vector2(1274.0, top + 96.0),
-		]), VIOLET.darkened(0.3))
+		var center: Vector2 = LANE_ORIGIN + Vector2(1038.0, lane * TILE_SIZE.y + 66.0)
+		var pulse: float = 0.5 + 0.5 * sin(_time * 1.4 + lane * 1.1)
+		for halo: int in range(4):
+			draw_circle(center, 24.0 - halo * 5.0, Color(Palette.VIOLET, 0.12 + 0.1 * pulse))
 
 
+## The mound cracks open and glows shortly before the dead rise.
 func _draw_soil(soil: LaneBattle.GraveSoil) -> void:
 	var base: Vector2 = ground_point(soil.lane, soil.tile) + Vector2(0.0, 6.0)
 	var danger: float = clampf(soil.age / LaneBattle.SOIL_RISE_TIME, 0.0, 1.0)
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(-34.0, 6.0), base + Vector2(-16.0, -12.0), base + Vector2(4.0, -16.0),
-		base + Vector2(20.0, -9.0), base + Vector2(34.0, 6.0),
-	]), SOIL_COLOR.lerp(VIOLET, danger))
+	var tremble: float = sin(_time * 40.0) * 2.0 * maxf(danger - 0.75, 0.0) * 4.0
+	var growth: float = minf(_effects.appearance(soil), 1.0)
+	draw_set_transform(base + Vector2(tremble, 0.0), 0.0, Vector2.ONE * growth)
+	draw_circle(Vector2(0.0, -4.0), 34.0, Color(Palette.VIOLET, 0.18 * danger))
+	draw_colored_polygon(MOUND, Palette.SOIL.lerp(Palette.VIOLET, danger * 0.5))
+	for crack: Vector2 in [Vector2(-14.0, -5.0), Vector2(2.0, -10.0), Vector2(16.0, -4.0)]:
+		draw_line(crack, crack + Vector2(5.0, 8.0), Color(Palette.VIOLET.lightened(0.5), danger), 2.0, true)
+	draw_set_transform(Vector2.ZERO)
 	if soil.compost_progress > 0.0:
-		draw_arc(base, 24.0, -PI / 2.0, -PI / 2.0 + TAU * soil.compost_progress, 24, AMBER, 4.0)
-
-
-## Bone servant: a stooped skeleton under a torn hood.
-func _draw_servant(servant: LaneBattle.Enemy) -> void:
-	var base: Vector2 = Vector2.ZERO
-	var bone: Color = ASH if servant.leaves_soil else ASH.lerp(VIOLET, 0.5)
-	var sway: float = sin(servant.position * 14.0) * 5.0
-	draw_line(base + Vector2(4.0, -34.0), base + Vector2(-8.0 + sway, 4.0), bone, 5.0)
-	draw_line(base + Vector2(4.0, -34.0), base + Vector2(12.0 - sway, 4.0), bone, 5.0)
-	draw_line(base + Vector2(4.0, -34.0), base + Vector2(-4.0, -68.0), bone, 6.0)
-	for rib: int in range(3):
-		draw_line(base + Vector2(-12.0, -46.0 - rib * 7.0), base + Vector2(10.0, -44.0 - rib * 7.0), bone, 3.0)
-	draw_line(base + Vector2(-4.0, -62.0), base + Vector2(-28.0, -48.0 + sway), bone, 4.0)
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(-26.0, -70.0), base + Vector2(-10.0, -98.0), base + Vector2(18.0, -72.0), base + Vector2(8.0, -58.0),
-	]), VIOLET.darkened(0.45))
-	draw_circle(base + Vector2(-12.0, -74.0), 10.0, bone)
-	draw_circle(base + Vector2(-16.0, -75.0), 2.5, GROUND)
-
-
-## Bell ringer: a hunched monk who carries a heavy bell in front of him.
-func _draw_ringer(ringer: LaneBattle.Enemy) -> void:
-	var robe: Color = Color("4b4a63")
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-18.0, 4.0), Vector2(-12.0, -60.0), Vector2(6.0, -84.0), Vector2(24.0, -58.0), Vector2(28.0, 4.0),
-	]), robe)
-	draw_circle(Vector2(-4.0, -66.0), 8.0, ASH)
-	draw_circle(Vector2(-8.0, -67.0), 2.0, GROUND)
-	draw_line(Vector2(4.0, -46.0), Vector2(-30.0, -56.0), robe.lightened(0.2), 6.0)
-	# The bell swings harder shortly before it rings.
-	var charge: float = ringer.bell_timer / LaneBattle.BELL_INTERVAL
-	var swing: float = sin(ringer.bell_timer * 9.0) * 8.0 * charge
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-34.0, -54.0), Vector2(-26.0, -54.0), Vector2(-18.0 + swing, -30.0), Vector2(-44.0 + swing, -30.0),
-	]), AMBER.darkened(0.25))
-	draw_circle(Vector2(-31.0 + swing * 1.3, -27.0), 4.0, AMBER)
-	if ringer.bell_timer < 0.6:
-		draw_arc(Vector2(-31.0, -40.0), 20.0 + ringer.bell_timer * 60.0, 0.0, TAU, 32, Color(AMBER, 0.6 - ringer.bell_timer), 3.0)
-
-
-## Grave lady: a tall veiled figure wearing a crown of bones.
-func _draw_lady(lady: LaneBattle.Enemy) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-32.0, 4.0), Vector2(-10.0, -56.0), Vector2(-12.0, -80.0), Vector2(12.0, -80.0),
-		Vector2(12.0, -56.0), Vector2(36.0, 4.0),
-	]), Color("5a2f52"))
-	draw_circle(Vector2(-1.0, -86.0), 11.0, PALE)
-	draw_circle(Vector2(-5.0, -87.0), 2.0, BERRY)
-	for spike: float in [-10.0, -3.0, 4.0, 11.0]:
-		draw_line(Vector2(spike, -94.0), Vector2(spike * 1.4, -108.0), ASH, 3.0)
-	draw_line(Vector2(-8.0, -62.0), Vector2(-34.0, -50.0), PALE, 4.0)
-	if lady.shield > 0.0:
-		var strength: float = clampf(lady.shield / (3.0 * LaneBattle.LADY_SHIELD_PER_SOIL), 0.3, 1.0)
-		draw_arc(Vector2(0.0, -48.0), 58.0, PI * 0.6, PI * 1.4, 24, Color(VIOLET.lightened(0.3), strength), 6.0)
+		draw_arc(base, 26.0, -PI / 2.0, -PI / 2.0 + TAU * soil.compost_progress, 32, Palette.AMBER, 4.0, true)
 
 
 func _draw_owl(center: Vector2) -> void:
-	draw_circle(center, 15.0, Color(PALE, 0.15))
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(-20.0, -10.0), center + Vector2(0.0, -2.0), center + Vector2(20.0, -10.0),
-		center + Vector2(7.0, 8.0), center + Vector2(-7.0, 8.0),
-	]), PALE)
-	draw_circle(center + Vector2(4.0, 0.0), 2.0, GROUND)
+	var flap: float = sin(_time * 18.0) * 11.0
+	draw_circle(center, 17.0, Color(Palette.PALE, 0.13))
+	for side: float in [-1.0, 1.0]:
+		draw_colored_polygon([
+			center + Vector2(side * 4.0, -5.0), center + Vector2(side * 23.0, -6.0 - flap),
+			center + Vector2(side * 17.0, 2.0 - flap * 0.5), center + Vector2(side * 5.0, 6.0),
+		], Color(Palette.PALE, 0.85))
+	draw_circle(center, 8.0, Palette.PALE)
+	draw_circle(center + Vector2(2.0, -2.0), 1.8, Palette.GROUND)
+	draw_circle(center + Vector2(6.0, -2.0), 1.8, Palette.GROUND)
 
 
 func _draw_roots(from: Vector2, to: Vector2) -> void:
-	draw_line(from, to, Color("8a6244"), 5.0)
-	draw_arc(to + Vector2(0.0, -6.0), 14.0, 0.0, TAU, 16, Color("8a6244"), 4.0)
+	var points: PackedVector2Array = PackedVector2Array()
+	for step: int in range(9):
+		var progress: float = step / 8.0
+		points.append(from.lerp(to, progress) + Vector2(0.0, sin(progress * 9.0 + _time * 5.0) * 3.0))
+	draw_polyline(points, Palette.ROOT, 5.0, true)
+	for coil: int in range(3):
+		draw_arc(to + Vector2(0.0, -4.0 - coil * 9.0), 13.0 - coil * 2.0, 0.2, PI - 0.2, 12, Palette.ROOT, 4.0, true)
 
 
 func _draw_health(base: Vector2, ratio: float, tint: Color) -> void:
 	if ratio >= 1.0:
 		return
 	var origin: Vector2 = base + Vector2(-25.0, 6.0)
-	draw_rect(Rect2(origin, Vector2(50.0, 5.0)), GROUND)
+	draw_rect(Rect2(origin, Vector2(50.0, 5.0)), Palette.GROUND)
 	draw_rect(Rect2(origin, Vector2(50.0 * clampf(ratio, 0.0, 1.0), 5.0)), tint)

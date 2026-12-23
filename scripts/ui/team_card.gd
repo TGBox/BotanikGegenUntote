@@ -9,6 +9,8 @@ var is_member: bool = false:
 		is_member = value
 		queue_redraw()
 
+var _time: float = 0.0
+
 
 static func create(card_kind: LaneBattle.DefenderKind, is_unlocked: bool) -> TeamCard:
 	var card: TeamCard = TeamCard.new()
@@ -34,10 +36,16 @@ static func _create_label(content: String, area: Rect2, font_size: int) -> Label
 	return label
 
 
+func _process(delta: float) -> void:
+	if is_member or is_hovered():
+		_time += delta
+		queue_redraw()
+
+
 func _draw() -> void:
 	if is_member:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-2.0), BattleField.AMBER, false, 4.0)
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-2.0), Palette.AMBER, false, 4.0)
 	var alpha: float = 1.0 if is_member else 0.5
 	if disabled:
 		alpha = 0.15
-	DefenderFigure.draw(self, kind, Vector2(66.0, 130.0), 1.0, alpha)
+	DefenderFigure.draw(self, kind, Vector2(64.0, 130.0), Vector2.ONE * 0.9, _time, 0.0, alpha)

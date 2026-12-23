@@ -14,6 +14,7 @@ var _cards: Dictionary = {}
 var _team: Array[LaneBattle.DefenderKind] = TeamSelection.current.members
 
 @onready var _field: BattleField = $Field
+@onready var _backdrop: ForestBackdrop = $Backdrop
 @onready var _sap_label: Label = $HUD/SapLabel
 @onready var _wave_label: Label = $HUD/WaveLabel
 @onready var _card_bar: HBoxContainer = $HUD/CardBar
@@ -32,6 +33,8 @@ func _ready() -> void:
 	GameManager.pause_toggled.connect(_on_pause_toggled)
 	for kind: LaneBattle.DefenderKind in _team:
 		_add_card(kind)
+	var level: Dictionary = LevelCatalog.LEVELS[_level_index]
+	_backdrop.set_mood(level["light"], level["has_moon"])
 	_start_battle()
 	_select(_team[0])
 
@@ -70,7 +73,7 @@ func _add_card(kind: LaneBattle.DefenderKind) -> void:
 ## Every battle uses a new seed, so the lanes differ from round to round.
 func _start_battle() -> void:
 	_battle = LaneBattle.from_level(LevelCatalog.LEVELS[_level_index], randi())
-	_field.battle = _battle
+	_field.show_battle(_battle)
 	_update_hud()
 
 
@@ -115,7 +118,7 @@ func _update_hud() -> void:
 	for kind: LaneBattle.DefenderKind in _cards:
 		var card: Button = _cards[kind]
 		var affordable: bool = _battle.sap >= int(LaneBattle.COSTS[kind])
-		card.self_modulate = BattleField.AMBER if kind == _field.selected_kind else Color.WHITE
+		card.self_modulate = Palette.AMBER if kind == _field.selected_kind else Color.WHITE
 		card.modulate.a = 1.0 if affordable else 0.45
 	_message_label.text = _message()
 	var is_over: bool = _battle.outcome != LaneBattle.Outcome.RUNNING

@@ -4,6 +4,8 @@ extends Control
 
 const MAP_SCENE: String = "res://scenes/level_map.tscn"
 
+var _time: float = 0.0
+
 @onready var _play_button: Button = $PlayButton
 @onready var _quit_button: Button = $QuitButton
 
@@ -20,12 +22,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _process(delta: float) -> void:
+	_time += delta
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_circle(Vector2(640.0, 190.0), 120.0, Color(BattleField.AMBER, 0.18))
-	draw_rect(Rect2(0.0, 640.0, 1280.0, 80.0), BattleField.GROUND)
 	var kinds: Array = DefenderCatalog.NAMES.keys()
 	for index: int in range(kinds.size()):
-		DefenderFigure.draw(self, kinds[index], Vector2(190.0 + index * 180.0, 640.0), 1.2)
+		DefenderFigure.draw(self, kinds[index], Vector2(190.0 + index * 180.0, 646.0), Vector2.ONE * 1.35, _time + index * 0.9)
 
 
 func _on_play_pressed() -> void:

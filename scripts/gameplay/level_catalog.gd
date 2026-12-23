@@ -15,6 +15,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Der erste Riss",
 		"story": "Im Waldboden klafft ein Spalt. Die ersten Toten klettern heraus und wirken selbst überrascht.",
+		"light": Color("f2b04a"),
+		"has_moon": true,
 		"start_sap": 200,
 		"heart_interval": 2.0,
 		"old_graves": [],
@@ -28,6 +30,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Nebelmoor",
 		"story": "Aus dem Moor klingt eine Glocke. Wer ihr zuhört, bleibt nicht lange liegen.",
+		"light": Color("7fc4b4"),
+		"has_moon": true,
 		"start_sap": 200,
 		"heart_interval": 2.0,
 		"old_graves": [],
@@ -41,6 +45,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Der vergessene Friedhof",
 		"story": "Hier liegt schon Totenerde. Räumt auf, bevor sie aufwacht.",
+		"light": Color("b9b5c4"),
+		"has_moon": true,
 		"start_sap": 220,
 		"heart_interval": 2.0,
 		"old_graves": [Vector2i(7, 0), Vector2i(6, 1), Vector2i(7, 2), Vector2i(6, 3)],
@@ -54,6 +60,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Witwengrund",
 		"story": "Die Grabfürstin hält Hof. Sie nimmt jede Handvoll Erde als Geschenk.",
+		"light": Color("c77bb0"),
+		"has_moon": true,
 		"start_sap": 220,
 		"heart_interval": 2.0,
 		"old_graves": [],
@@ -68,6 +76,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Nacht ohne Mond",
 		"story": "Ohne Mondlicht fließt der Lebenssaft langsam. Jetzt zählt jedes Häufchen Erde.",
+		"light": Color("4a5f8a"),
+		"has_moon": false,
 		"start_sap": 260,
 		"heart_interval": 3.0,
 		"old_graves": [Vector2i(5, 1), Vector2i(5, 2)],
@@ -82,6 +92,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"name": "Das offene Tor",
 		"story": "Das Totenreich schickt alles, was noch laufen kann. Haltet den Herzbaum!",
+		"light": Color("d9604a"),
+		"has_moon": true,
 		"start_sap": 220,
 		"heart_interval": 2.0,
 		"old_graves": [Vector2i(8, 0), Vector2i(8, 3)],

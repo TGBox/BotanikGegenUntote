@@ -50,6 +50,8 @@ Sechs Level mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level
 | Glöckner | Weckt mit seiner Glocke alle Totenerde seiner Reihe |
 | Grabfürstin | Macht aus Totenerde einen Schild |
 
+Alle Figuren und Kulissen zeichnet der Code in `scripts/visuals/` als animierte Scherenschnitte, ohne Bilddateien. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
+
 Besiegte Gegner hinterlassen Totenerde. Bleibt sie 18 Sekunden liegen, steht ein geschwächter Knochenknecht daraus auf.
 
 ---

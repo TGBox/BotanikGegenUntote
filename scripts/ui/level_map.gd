@@ -9,7 +9,6 @@ const STOPS: Array[Vector2] = [
 	Vector2(750.0, 230.0), Vector2(910.0, 390.0), Vector2(1080.0, 250.0),
 ]
 const STOP_SIZE: Vector2 = Vector2(76.0, 76.0)
-const ROOT_COLOR: Color = Color("8a6244")
 
 var _progress: Progress = Progress.current
 var _buttons: Array[Button] = []
@@ -36,19 +35,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(76.0, 400.0, 28.0, 110.0), BattleField.BARK.lightened(0.15))
+	draw_rect(Rect2(76.0, 400.0, 28.0, 110.0), Palette.BARK.lightened(0.15))
 	for crown: Vector3 in [Vector3(56.0, 380.0, 40.0), Vector3(124.0, 380.0, 42.0), Vector3(90.0, 335.0, 48.0)]:
-		draw_circle(Vector2(crown.x, crown.y), crown.z, BattleField.MOSS)
+		draw_circle(Vector2(crown.x, crown.y), crown.z, Palette.MOSS)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(1170.0, 510.0), Vector2(1170.0, 380.0), Vector2(1212.0, 330.0), Vector2(1254.0, 380.0), Vector2(1254.0, 510.0),
-	]), BattleField.VIOLET.darkened(0.4))
+	]), Palette.VIOLET.darkened(0.4))
 	var previous: Vector2 = Vector2(100.0, 500.0)
 	for index: int in range(STOPS.size()):
 		var reached: bool = _progress.is_level_unlocked(index)
-		draw_line(previous, STOPS[index], ROOT_COLOR if reached else BattleField.FLOOR_LIGHT, 12.0 - index)
+		draw_line(previous, STOPS[index], Palette.ROOT if reached else Palette.FLOOR_LIGHT, 12.0 - index)
 		previous = STOPS[index]
-	draw_line(previous, Vector2(1212.0, 420.0), BattleField.FLOOR_LIGHT, 6.0)
-	draw_circle(STOPS[_progress.selected_level], 50.0, BattleField.AMBER)
+	draw_line(previous, Vector2(1212.0, 420.0), Palette.FLOOR_LIGHT, 6.0)
+	draw_circle(STOPS[_progress.selected_level], 50.0, Palette.AMBER)
 
 
 func _add_stop(index: int) -> void:
