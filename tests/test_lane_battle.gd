@@ -7,6 +7,8 @@ const WOLF: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 const SPORES: LaneBattle.DefenderKind = LaneBattle.DefenderKind.SPORE_CIRCLE
 const YEW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OLD_YEW
 const WILLOW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OWL_WILLOW
+const NYMPH: LaneBattle.DefenderKind = LaneBattle.DefenderKind.SPRING_NYMPH
+const BADGER: LaneBattle.DefenderKind = LaneBattle.DefenderKind.GRIM_BADGER
 const SERVANT: LaneBattle.EnemyKind = LaneBattle.EnemyKind.BONE_SERVANT
 const RINGER: LaneBattle.EnemyKind = LaneBattle.EnemyKind.BELL_RINGER
 const LADY: LaneBattle.EnemyKind = LaneBattle.EnemyKind.GRAVE_LADY
@@ -128,6 +130,38 @@ func test_willow_hits_neighbouring_lane_only() -> bool:
 	var far: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 2, 5.0)
 	_run(battle, 1.5)
 	return _assert_true(near.health < near.max_health and far.health == far.max_health, "Owls must reach only neighbouring lanes")
+
+
+func test_nymph_heals_neighbours_only() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.sap = 500
+	battle.place(NYMPH, 1, 4)
+	battle.place(WOLF, 2, 5)
+	battle.place(WOLF, 1, 6)
+	for defender: LaneBattle.Defender in battle.defenders:
+		defender.health = 20.0
+	_run(battle, 2.0)
+	return (
+		_assert_true(is_equal_approx(battle.defender_at(2, 5).health, 20.0 + 2.0 * LaneBattle.NYMPH_HEALING), "Neighbour must be healed")
+		and _assert_true(battle.defender_at(1, 6).health == 20.0, "Distant defender must not be healed")
+		and _assert_true(battle.defender_at(1, 4).health == 20.0, "Nymph must not heal itself")
+	)
+
+
+func test_badger_throws_soil_from_own_lane() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(BADGER, 0, 3)
+	var servant: LaneBattle.Enemy = battle.spawn_enemy(SERVANT, 0, 7.0)
+	battle.add_soil(1, 4)
+	_run(battle, 1.0)
+	var waited: bool = servant.health == servant.max_health
+	battle.add_soil(0, 5)
+	_run(battle, 1.0)
+	return (
+		_assert_true(waited, "Badger must not throw without soil in its lane")
+		and _assert_true(servant.health == servant.max_health - LaneBattle.CLOD_DAMAGE, "Thrown soil must hurt")
+		and _assert_true(battle.soils.size() == 1, "Thrown soil must be used up")
+	)
 
 
 func test_bell_raises_soil_in_own_lane() -> bool:

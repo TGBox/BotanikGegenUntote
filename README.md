@@ -31,7 +31,7 @@ godot --path .
 
 ## 🌲 Prototyp „Wurzelwacht“
 
-Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/battle.tscn`, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Teamauswahl (4 aus 6 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`.
 
 Ein Level mit 4 Reihen und 5 Wellen. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
@@ -41,6 +41,8 @@ Ein Level mit 4 Reihen und 5 Wellen. Reihenfolge und Reihen der Gegner wechseln 
 | Sporenkreis | 40 | Macht Totenerde (2 Felder weit, auch in Nachbarreihen) zu Lebenssaft |
 | Alte Eibe | 60 | Hält bis zu 2 Gegner fest und verliert dabei Kraft |
 | Eulenweide | 80 | Schießt 5 Felder weit in die eigene und die Nachbarreihen |
+| Quellnymphe | 60 | Heilt Verteidiger auf den Feldern ringsum |
+| Grimmdachs | 70 | Bewirft Gegner in seiner Reihe mit Totenerde |
 
 | Gegner | Besonderheit |
 | --- | --- |

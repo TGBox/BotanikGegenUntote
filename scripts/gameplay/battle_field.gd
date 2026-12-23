@@ -73,8 +73,13 @@ func _draw() -> void:
 		_draw_soil(soil)
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		_draw_lane_figures(lane)
-	for owl: LaneBattle.GhostOwl in battle.owls:
-		_draw_owl(ground_point(owl.lane, owl.position) + Vector2(0.0, -46.0))
+	for projectile: LaneBattle.Projectile in battle.projectiles:
+		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
+		if projectile.is_clod:
+			draw_circle(center, 11.0, SOIL_COLOR.lightened(0.25))
+			draw_circle(center + Vector2(-3.0, -3.0), 4.0, VIOLET)
+		else:
+			_draw_owl(center)
 
 
 ## Lanes are drawn from back to front so that tall figures overlap correctly.
@@ -83,7 +88,7 @@ func _draw_lane_figures(lane: int) -> void:
 		if defender.lane != lane:
 			continue
 		var base: Vector2 = ground_point(lane, defender.position)
-		_draw_defender(defender.kind, base, 1.0)
+		DefenderFigure.draw(self, defender.kind, base, FIGURE_SCALE)
 		_draw_health(base, defender.health / float(LaneBattle.DEFENDER_HEALTH[defender.kind]), THORN)
 	for enemy: LaneBattle.Enemy in battle.enemies:
 		if enemy.lane != lane:
@@ -93,20 +98,6 @@ func _draw_lane_figures(lane: int) -> void:
 			_draw_roots(ground_point(lane, enemy.held_by.position), base)
 		_draw_enemy(enemy, base)
 		_draw_health(base, enemy.health / enemy.max_health, VIOLET)
-
-
-func _draw_defender(kind: LaneBattle.DefenderKind, base: Vector2, alpha: float) -> void:
-	draw_set_transform(base, 0.0, Vector2.ONE * FIGURE_SCALE)
-	match kind:
-		LaneBattle.DefenderKind.THORN_WOLF:
-			_draw_wolf(Vector2.ZERO, alpha)
-		LaneBattle.DefenderKind.SPORE_CIRCLE:
-			_draw_spores(Vector2.ZERO, alpha)
-		LaneBattle.DefenderKind.OLD_YEW:
-			_draw_yew(alpha)
-		LaneBattle.DefenderKind.OWL_WILLOW:
-			_draw_willow(alpha)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_enemy(enemy: LaneBattle.Enemy, base: Vector2) -> void:
@@ -154,10 +145,14 @@ func _draw_hover() -> void:
 			_draw_reach(LaneBattle.SPORE_LANE_REACH, LaneBattle.SPORE_TILE_REACH)
 		LaneBattle.DefenderKind.OWL_WILLOW:
 			_draw_reach(LaneBattle.WILLOW_LANE_REACH, int(LaneBattle.WILLOW_RANGE))
+		LaneBattle.DefenderKind.SPRING_NYMPH:
+			_draw_reach(LaneBattle.NYMPH_REACH, LaneBattle.NYMPH_REACH)
+		LaneBattle.DefenderKind.GRIM_BADGER:
+			_draw_reach(0, LaneBattle.BADGER_SOIL_REACH)
 		_:
 			_draw_reach(0, 1)
 	if allowed:
-		_draw_defender(selected_kind, ground_point(_hovered_tile.y, _hovered_tile.x), 0.4)
+		DefenderFigure.draw(self, selected_kind, ground_point(_hovered_tile.y, _hovered_tile.x), FIGURE_SCALE, 0.4)
 
 
 func _draw_reach(lane_reach: int, tile_reach: int) -> void:
@@ -199,35 +194,6 @@ func _draw_soil(soil: LaneBattle.GraveSoil) -> void:
 	]), SOIL_COLOR.lerp(VIOLET, danger))
 	if soil.compost_progress > 0.0:
 		draw_arc(base, 24.0, -PI / 2.0, -PI / 2.0 + TAU * soil.compost_progress, 24, AMBER, 4.0)
-
-
-## Bramble wolf: a low, spiky silhouette with one amber eye.
-func _draw_wolf(base: Vector2, alpha: float) -> void:
-	var body: Color = Color(THORN.darkened(0.15), alpha)
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(-36.0, -26.0), base + Vector2(-24.0, -46.0), base + Vector2(-14.0, -34.0),
-		base + Vector2(-4.0, -52.0), base + Vector2(6.0, -38.0), base + Vector2(18.0, -58.0),
-		base + Vector2(24.0, -44.0), base + Vector2(44.0, -32.0), base + Vector2(24.0, -22.0),
-		base + Vector2(-28.0, -16.0),
-	]), body)
-	for leg: float in [-24.0, -12.0, 10.0, 20.0]:
-		draw_line(base + Vector2(leg, -22.0), base + Vector2(leg - 3.0, 4.0), body, 6.0)
-	draw_polyline(PackedVector2Array([
-		base + Vector2(-34.0, -28.0), base + Vector2(-50.0, -40.0), base + Vector2(-46.0, -54.0),
-	]), Color(THORN, alpha), 5.0)
-	draw_circle(base + Vector2(26.0, -38.0), 3.5, Color(AMBER, alpha))
-
-
-## Ring of small mushrooms around a glowing centre.
-func _draw_spores(base: Vector2, alpha: float) -> void:
-	draw_circle(base + Vector2(0.0, -8.0), 26.0, Color(AMBER, 0.15 * alpha))
-	for cap: Vector3 in [Vector3(-26.0, -20.0, 11.0), Vector3(0.0, -34.0, 14.0), Vector3(25.0, -18.0, 12.0), Vector3(-6.0, -8.0, 9.0)]:
-		var top: Vector2 = base + Vector2(cap.x, cap.y)
-		draw_line(top, Vector2(top.x, base.y + 4.0), Color(ASH, alpha), 5.0)
-		draw_colored_polygon(PackedVector2Array([
-			top + Vector2(-cap.z, 2.0), top + Vector2(-cap.z * 0.6, -cap.z * 0.7),
-			top + Vector2(cap.z * 0.6, -cap.z * 0.7), top + Vector2(cap.z, 2.0),
-		]), Color(MUSHROOM, alpha))
 
 
 ## Bone servant: a stooped skeleton under a torn hood.
@@ -282,34 +248,6 @@ func _draw_lady(lady: LaneBattle.Enemy) -> void:
 	if lady.shield > 0.0:
 		var strength: float = clampf(lady.shield / (3.0 * LaneBattle.LADY_SHIELD_PER_SOIL), 0.3, 1.0)
 		draw_arc(Vector2(0.0, -48.0), 58.0, PI * 0.6, PI * 1.4, 24, Color(VIOLET.lightened(0.3), strength), 6.0)
-
-
-## Old yew: a broad, twisted trunk with needles and red berries.
-func _draw_yew(alpha: float) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-32.0, 4.0), Vector2(-14.0, -22.0), Vector2(-18.0, -60.0), Vector2(16.0, -60.0),
-		Vector2(12.0, -22.0), Vector2(34.0, 4.0),
-	]), Color(Color("6b4a35"), alpha))
-	for crown: Vector3 in [Vector3(-22.0, -64.0, 17.0), Vector3(20.0, -66.0, 18.0), Vector3(-2.0, -80.0, 19.0)]:
-		draw_circle(Vector2(crown.x, crown.y), crown.z, Color(MOSS.lightened(0.05), alpha))
-	for berry: Vector2 in [Vector2(-26.0, -60.0), Vector2(-6.0, -84.0), Vector2(14.0, -70.0), Vector2(28.0, -60.0)]:
-		draw_circle(berry, 3.0, Color(BERRY, alpha))
-	draw_line(Vector2(-7.0, -40.0), Vector2(-2.0, -37.0), Color(AMBER, alpha), 3.0)
-	draw_line(Vector2(9.0, -40.0), Vector2(4.0, -37.0), Color(AMBER, alpha), 3.0)
-
-
-## Owl willow: drooping branches with pale owl eyes between them.
-func _draw_willow(alpha: float) -> void:
-	draw_line(Vector2(0.0, 4.0), Vector2(4.0, -70.0), Color(Color("57483a"), alpha), 10.0)
-	for branch: int in range(7):
-		var x: float = -33.0 + branch * 11.0
-		var length: float = 40.0 + float((branch * 17) % 20)
-		draw_polyline(PackedVector2Array([
-			Vector2(3.0, -84.0), Vector2(x, -74.0), Vector2(x * 1.15, -74.0 + length),
-		]), Color(THORN.lerp(PALE, 0.35), alpha), 5.0)
-	for eye: float in [-9.0, 9.0]:
-		draw_circle(Vector2(eye + 3.0, -56.0), 6.0, Color(PALE, alpha))
-		draw_circle(Vector2(eye + 3.0, -56.0), 2.5, Color(GROUND, alpha))
 
 
 func _draw_owl(center: Vector2) -> void:

@@ -69,6 +69,20 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Noch einmal"
 
+[node name="TeamButton" type="Button" parent="HUD"]
+process_mode = 3
+visible = false
+offset_left = 540.0
+offset_top = 366.0
+offset_right = 740.0
+offset_bottom = 412.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Team ändern"
+
 [node name="HintLabel" type="Label" parent="HUD" unique_id=1344753478]
 offset_left = 140.0
 offset_top = 622.0

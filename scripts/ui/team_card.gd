@@ -1,0 +1,36 @@
+class_name TeamCard
+extends Button
+
+## Shows one defender with figure, cost and description.
+
+var kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
+var is_member: bool = false:
+	set(value):
+		is_member = value
+		queue_redraw()
+
+
+static func create(card_kind: LaneBattle.DefenderKind) -> TeamCard:
+	var card: TeamCard = TeamCard.new()
+	card.kind = card_kind
+	card.custom_minimum_size = Vector2(340.0, 190.0)
+	card.add_child(_create_label(DefenderCatalog.NAMES[card_kind], Rect2(130.0, 18.0, 196.0, 30.0), 22))
+	card.add_child(_create_label("%d Saft" % int(LaneBattle.COSTS[card_kind]), Rect2(130.0, 48.0, 196.0, 26.0), 17))
+	card.add_child(_create_label(DefenderCatalog.HINTS[card_kind], Rect2(130.0, 80.0, 196.0, 100.0), 15))
+	return card
+
+
+static func _create_label(content: String, area: Rect2, font_size: int) -> Label:
+	var label: Label = Label.new()
+	label.text = content
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.position = area.position
+	label.size = area.size
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+
+func _draw() -> void:
+	if is_member:
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-2.0), BattleField.AMBER, false, 4.0)
+	DefenderFigure.draw(self, kind, Vector2(66.0, 130.0), 1.0, 1.0 if is_member else 0.5)

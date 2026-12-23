@@ -4,7 +4,7 @@ extends RefCounted
 ## Pure rules of a battle across several lanes, decoupled from nodes and rendering.
 ## Positions are measured in tiles: tile 0 is next to the heart tree on the left.
 
-enum DefenderKind { THORN_WOLF, SPORE_CIRCLE, OLD_YEW, OWL_WILLOW }
+enum DefenderKind { THORN_WOLF, SPORE_CIRCLE, OLD_YEW, OWL_WILLOW, SPRING_NYMPH, GRIM_BADGER }
 enum EnemyKind { BONE_SERVANT, BELL_RINGER, GRAVE_LADY }
 enum Outcome { RUNNING, WON, LOST }
 
@@ -20,12 +20,16 @@ const COSTS: Dictionary = {
 	DefenderKind.SPORE_CIRCLE: 40,
 	DefenderKind.OLD_YEW: 60,
 	DefenderKind.OWL_WILLOW: 80,
+	DefenderKind.SPRING_NYMPH: 60,
+	DefenderKind.GRIM_BADGER: 70,
 }
 const DEFENDER_HEALTH: Dictionary = {
 	DefenderKind.THORN_WOLF: 90.0,
 	DefenderKind.SPORE_CIRCLE: 40.0,
 	DefenderKind.OLD_YEW: 180.0,
 	DefenderKind.OWL_WILLOW: 50.0,
+	DefenderKind.SPRING_NYMPH: 50.0,
+	DefenderKind.GRIM_BADGER: 70.0,
 }
 
 const WOLF_REACH: float = 1.0
@@ -47,6 +51,15 @@ const WILLOW_RANGE: float = 5.0
 const WILLOW_INTERVAL: float = 1.8
 const OWL_SPEED: float = 7.0
 const OWL_DAMAGE: float = 18.0
+
+const NYMPH_REACH: int = 1
+const NYMPH_HEALING: float = 5.0
+
+const BADGER_SOIL_REACH: int = 3
+const BADGER_RANGE: float = 6.0
+const BADGER_INTERVAL: float = 1.5
+const CLOD_SPEED: float = 8.0
+const CLOD_DAMAGE: float = 45.0
 
 const ENEMY_HEALTH: Dictionary = {
 	EnemyKind.BONE_SERVANT: 60.0,
@@ -119,10 +132,14 @@ class GraveSoil extends RefCounted:
 	var compost_progress: float = 0.0
 
 
-class GhostOwl extends RefCounted:
+class Projectile extends RefCounted:
 	var lane: float
 	var position: float
 	var target: Enemy
+	var speed: float
+	var damage: float
+	## Clods of grave soil look different from ghost owls.
+	var is_clod: bool
 
 
 class PendingSpawn extends RefCounted:
@@ -138,7 +155,7 @@ var elapsed: float = 0.0
 var defenders: Array[Defender] = []
 var enemies: Array[Enemy] = []
 var soils: Array[GraveSoil] = []
-var owls: Array[GhostOwl] = []
+var projectiles: Array[Projectile] = []
 
 var _heart_timer: float = 0.0
 var _pending: Array[PendingSpawn] = []
@@ -202,7 +219,7 @@ func step(delta: float) -> void:
 	_grow_heart_sap(delta)
 	_spawn_due_enemies()
 	_update_defenders(delta)
-	_update_owls(delta)
+	_update_projectiles(delta)
 	_update_enemies(delta)
 	_remove_fallen()
 	_update_soils(delta)
@@ -280,6 +297,10 @@ func _update_defenders(delta: float) -> void:
 				_hold_enemies(defender, delta)
 			DefenderKind.OWL_WILLOW:
 				_update_willow(defender, delta)
+			DefenderKind.SPRING_NYMPH:
+				_heal_neighbours(defender, delta)
+			DefenderKind.GRIM_BADGER:
+				_update_badger(defender, delta)
 
 
 func _update_wolf(wolf: Defender, delta: float) -> void:
@@ -334,43 +355,78 @@ func _update_willow(willow: Defender, delta: float) -> void:
 	willow.shot_timer = maxf(willow.shot_timer - delta, 0.0)
 	if willow.shot_timer > 0.0:
 		return
-	var target: Enemy = _find_owl_target(willow)
+	var target: Enemy = _find_target(willow, WILLOW_LANE_REACH, WILLOW_RANGE)
 	if target == null:
 		return
-	var owl: GhostOwl = GhostOwl.new()
-	owl.lane = float(willow.lane)
-	owl.position = willow.position
-	owl.target = target
-	owls.append(owl)
+	_launch(willow, target, OWL_SPEED, OWL_DAMAGE, false)
 	willow.shot_timer = WILLOW_INTERVAL
 
 
-func _find_owl_target(willow: Defender) -> Enemy:
+func _find_target(shooter: Defender, lane_reach: int, tile_range: float) -> Enemy:
 	var target: Enemy = null
 	for enemy: Enemy in enemies:
 		var in_reach: bool = (
-			absi(enemy.lane - willow.lane) <= WILLOW_LANE_REACH
-			and absf(enemy.position - willow.position) <= WILLOW_RANGE
+			absi(enemy.lane - shooter.lane) <= lane_reach
+			and absf(enemy.position - shooter.position) <= tile_range
 		)
 		if in_reach and enemy.health > 0.0 and (target == null or enemy.position < target.position):
 			target = enemy
 	return target
 
 
-func _update_owls(delta: float) -> void:
-	var flying: Array[GhostOwl] = []
-	for owl: GhostOwl in owls:
-		if owl.target.health <= 0.0 or not enemies.has(owl.target):
+func _launch(shooter: Defender, target: Enemy, speed: float, damage: float, is_clod: bool) -> void:
+	var projectile: Projectile = Projectile.new()
+	projectile.lane = float(shooter.lane)
+	projectile.position = shooter.position
+	projectile.target = target
+	projectile.speed = speed
+	projectile.damage = damage
+	projectile.is_clod = is_clod
+	projectiles.append(projectile)
+
+
+func _heal_neighbours(nymph: Defender, delta: float) -> void:
+	for defender: Defender in defenders:
+		var is_neighbour: bool = (
+			defender != nymph
+			and absi(defender.lane - nymph.lane) <= NYMPH_REACH
+			and absi(defender.tile - nymph.tile) <= NYMPH_REACH
+		)
+		if is_neighbour and defender.health > 0.0:
+			var max_health: float = float(DEFENDER_HEALTH[defender.kind])
+			defender.health = minf(defender.health + NYMPH_HEALING * delta, max_health)
+
+
+## The badger throws grave soil from its lane, so it competes with the spores.
+func _update_badger(badger: Defender, delta: float) -> void:
+	badger.shot_timer = maxf(badger.shot_timer - delta, 0.0)
+	if badger.shot_timer > 0.0:
+		return
+	var target: Enemy = _find_target(badger, 0, BADGER_RANGE)
+	if target == null:
+		return
+	for soil: GraveSoil in soils:
+		if soil.lane == badger.lane and absi(soil.tile - badger.tile) <= BADGER_SOIL_REACH:
+			soils.erase(soil)
+			_launch(badger, target, CLOD_SPEED, CLOD_DAMAGE, true)
+			badger.shot_timer = BADGER_INTERVAL
+			return
+
+
+func _update_projectiles(delta: float) -> void:
+	var flying: Array[Projectile] = []
+	for projectile: Projectile in projectiles:
+		if projectile.target.health <= 0.0 or not enemies.has(projectile.target):
 			continue
-		var destination: Vector2 = Vector2(owl.target.position, owl.target.lane)
-		var next: Vector2 = Vector2(owl.position, owl.lane).move_toward(destination, OWL_SPEED * delta)
-		owl.position = next.x
-		owl.lane = next.y
+		var destination: Vector2 = Vector2(projectile.target.position, projectile.target.lane)
+		var next: Vector2 = Vector2(projectile.position, projectile.lane).move_toward(destination, projectile.speed * delta)
+		projectile.position = next.x
+		projectile.lane = next.y
 		if next.is_equal_approx(destination):
-			owl.target.take_damage(OWL_DAMAGE)
+			projectile.target.take_damage(projectile.damage)
 		else:
-			flying.append(owl)
-	owls = flying
+			flying.append(projectile)
+	projectiles = flying
 
 
 func _update_enemies(delta: float) -> void:
