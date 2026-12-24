@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://ckobg1sigm7fl"]
+
+[ext_resource type="Script" uid="uid://d3qpxngb8rcwd" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://dmco3bywq5s42" path="res://scripts/gameplay/player_controller.gd" id="2_player"]
+[ext_resource type="Texture2D" uid="uid://n5k6n3hi3tlj" path="res://icon.svg" id="3_icon"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(96, 96)
+
+[node name="Main" type="Node2D" unique_id=1095697284]
+script = ExtResource("1_main")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=602552235]
+position = Vector2(640, 360)
+script = ExtResource("2_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=2120580216]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=285365661]
+shape = SubResource("RectangleShape2D_player")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1640041237]
+position = Vector2(640, 360)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1032974235]
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=1844540873]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="StatusLabel" type="Label" parent="HUD/MarginContainer" unique_id=1171772980]
+layout_mode = 2
+text = "BotanikGegenUntote"

@@ -1,0 +1,56 @@
+class_name EndlessWaves
+extends RefCounted
+
+## Composes ever stronger waves for the endless night.
+
+const WARNING_TIME: float = 4.0
+const MIN_PAUSE: float = 7.0
+const MAX_PAUSE: float = 24.0
+const EARLY_START_ENEMIES: int = 2
+const BOSS_EVERY: int = 10
+## How many kinds besides servants appear in one wave.
+const GUEST_KINDS: int = 3
+
+## Price of each guest and the wave from which on it may appear.
+const GUESTS: Dictionary = {
+	LaneBattle.EnemyKind.BELL_RINGER: Vector2i(3, 2),
+	LaneBattle.EnemyKind.WISP: Vector2i(2, 3),
+	LaneBattle.EnemyKind.GRAVE_BEETLE: Vector2i(2, 4),
+	LaneBattle.EnemyKind.GRAVE_LADY: Vector2i(5, 5),
+	LaneBattle.EnemyKind.CANDLE_MONK: Vector2i(4, 6),
+	LaneBattle.EnemyKind.TWIN_SHADE: Vector2i(5, 7),
+	LaneBattle.EnemyKind.FERRYMAN: Vector2i(4, 8),
+	LaneBattle.EnemyKind.WAILING_WIDOW: Vector2i(5, 9),
+	LaneBattle.EnemyKind.MIRROR_KNIGHT: Vector2i(4, 10),
+	LaneBattle.EnemyKind.DROUGHT_GARDENER: Vector2i(4, 11),
+	LaneBattle.EnemyKind.BONE_PIPER: Vector2i(4, 12),
+	LaneBattle.EnemyKind.FOG_BEARER: Vector2i(4, 13),
+	LaneBattle.EnemyKind.BONE_STITCHER: Vector2i(5, 14),
+	LaneBattle.EnemyKind.PEAT_COLOSSUS: Vector2i(10, 15),
+}
+
+
+## Wave numbers start at 1.
+static func create(number: int, start: float, random: RandomNumberGenerator) -> Dictionary:
+	var budget: int = budget_for(number)
+	var enemies: Dictionary = {}
+	if number % BOSS_EVERY == 0:
+		var is_king: bool = (number / BOSS_EVERY) % 2 == 1
+		enemies[LaneBattle.EnemyKind.HOLLOW_KING if is_king else LaneBattle.EnemyKind.DROUGHT_QUEEN] = 1
+		budget = budget / 2
+	var guests: Array = GUESTS.keys().filter(func(kind: LaneBattle.EnemyKind) -> bool: return GUESTS[kind].y <= number)
+	for _index: int in range(mini(GUEST_KINDS, guests.size())):
+		var kind: LaneBattle.EnemyKind = guests.pop_at(random.randi_range(0, guests.size() - 1))
+		var price: int = GUESTS[kind].x
+		# At least half of the budget is kept for servants and other guests.
+		var count: int = random.randi_range(0, maxi(budget / 2 / price, 1))
+		count = mini(count, budget / price)
+		if count > 0:
+			enemies[kind] = count
+			budget -= count * price
+	enemies[LaneBattle.EnemyKind.BONE_SERVANT] = maxi(budget, 1)
+	return {"start": start, "interval": maxf(3.0 - number * 0.08, 0.9), "enemies": enemies}
+
+
+static func budget_for(number: int) -> int:
+	return 3 + number * 2 + number * number / 6

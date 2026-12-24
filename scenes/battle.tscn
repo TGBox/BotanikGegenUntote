@@ -1,0 +1,193 @@
+[gd_scene format=3 uid="uid://bss0y42x3jm5v"]
+
+[ext_resource type="Script" uid="uid://vjp240q3ed7y" path="res://scripts/gameplay/battle_scene.gd" id="1_battle"]
+[ext_resource type="Script" uid="uid://ioiat7f2d1bn" path="res://scripts/gameplay/battle_field.gd" id="2_field"]
+[ext_resource type="Script" path="res://scripts/visuals/forest_backdrop.gd" id="3_backdrop"]
+[ext_resource type="Script" path="res://scripts/visuals/forest_floor.gd" id="4_floor"]
+[ext_resource type="Script" path="res://scripts/visuals/fireflies.gd" id="5_fireflies"]
+[ext_resource type="Script" path="res://scripts/visuals/battle_effects.gd" id="6_effects"]
+[ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
+[ext_resource type="Script" path="res://scripts/audio/battle_sounds.gd" id="8_sounds"]
+[ext_resource type="Script" path="res://scripts/ui/battle_overlay.gd" id="10_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.2, 0.22, 0.2, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.48, 0.44, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Battle" type="Node2D" unique_id=1294389282]
+script = ExtResource("1_battle")
+card_style = SubResource("StyleBoxFlat_card")
+
+[node name="Backdrop" type="Node2D" parent="."]
+script = ExtResource("3_backdrop")
+
+[node name="Floor" type="Node2D" parent="."]
+script = ExtResource("4_floor")
+
+[node name="Field" type="Node2D" parent="." unique_id=1800826796]
+script = ExtResource("2_field")
+
+[node name="Effects" type="Node2D" parent="Field"]
+script = ExtResource("6_effects")
+
+[node name="Fireflies" type="Node2D" parent="."]
+script = ExtResource("5_fireflies")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("8_sounds")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=864811439]
+
+[node name="Overlay" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10_overlay")
+
+[node name="SapLabel" type="Label" parent="HUD" unique_id=802396201]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 284.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 26
+
+[node name="WaveLabel" type="Label" parent="HUD" unique_id=221349]
+offset_left = 1060.0
+offset_top = 20.0
+offset_right = 1256.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+
+[node name="CardBar" type="HBoxContainer" parent="HUD"]
+offset_left = 250.0
+offset_top = 16.0
+offset_right = 1050.0
+offset_bottom = 80.0
+theme_override_constants/separation = 8
+
+[node name="GuideLabel" type="Label" parent="HUD"]
+offset_left = 215.0
+offset_top = 98.0
+offset_right = 1205.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SpeedButton" type="Button" parent="HUD"]
+offset_left = 1136.0
+offset_top = 62.0
+offset_right = 1256.0
+offset_bottom = 96.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Tempo 1x"
+
+[node name="MessageLabel" type="Label" parent="HUD" unique_id=1071915048]
+offset_left = 240.0
+offset_top = 240.0
+offset_right = 1040.0
+offset_bottom = 300.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="HUD" unique_id=1501621513]
+visible = false
+offset_left = 540.0
+offset_top = 306.0
+offset_right = 740.0
+offset_bottom = 352.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Noch einmal"
+
+[node name="ContinueButton" type="Button" parent="HUD"]
+visible = false
+offset_left = 520.0
+offset_top = 306.0
+offset_right = 760.0
+offset_bottom = 352.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Weiter"
+
+[node name="TeamButton" type="Button" parent="HUD"]
+process_mode = 3
+visible = false
+offset_left = 540.0
+offset_top = 366.0
+offset_right = 740.0
+offset_bottom = 412.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Team ändern"
+
+[node name="MapButton" type="Button" parent="HUD"]
+process_mode = 3
+visible = false
+offset_left = 540.0
+offset_top = 426.0
+offset_right = 740.0
+offset_bottom = 472.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+text = "Zur Karte"
+
+[node name="VolumePanel" parent="HUD" instance=ExtResource("9_volume")]
+visible = false
+offset_left = 490.0
+offset_top = 486.0
+offset_right = 790.0
+offset_bottom = 550.0
+
+[node name="HintLabel" type="Label" parent="HUD" unique_id=1344753478]
+offset_left = 140.0
+offset_top = 622.0
+offset_right = 1140.0
+offset_bottom = 652.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="HUD"]
+offset_left = 140.0
+offset_top = 664.0
+offset_right = 1140.0
+offset_bottom = 694.0
+theme_override_colors/font_color = Color(0.73, 0.71, 0.77, 1)
+theme_override_font_sizes/font_size = 16
+text = "Wählen: 1 bis 5 oder Klick   Setzen: Klick   Ausgraben: Rechtsklick   Tempo: Leertaste   Pause: Esc   Vollbild: F11"
+horizontal_alignment = 1
