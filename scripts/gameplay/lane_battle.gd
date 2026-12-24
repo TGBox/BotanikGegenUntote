@@ -282,6 +282,8 @@ const RINGS_LOST: Dictionary = {
 
 const LANE_CHANGE_SPEED: float = 3.0
 const CONTACT_RANGE: float = 0.55
+## A purchase can be taken back for its full price this long.
+const REGRET_TIME: float = 8.0
 const SPAWN_POSITION: float = 10.0
 const HEART_POSITION: float = -0.8
 
@@ -309,6 +311,9 @@ class Defender extends RefCounted:
 	var resin: float = 0.0
 	## Place of a firefly swarm as tile and lane.
 	var swarm_place: Vector2
+	var planted_at: float = 0.0
+	## A defender that has already helped only returns part of its price.
+	var has_acted: bool = false
 
 	func take_damage(amount: float) -> void:
 		var absorbed: float = minf(resin, amount)
@@ -400,8 +405,17 @@ var withered: Array[WitheredTile] = []
 ## Springs are stored as Vector2i(tile, lane).
 var springs: Array[Vector2i] = []
 
-## An endless battle creates its own waves and can only be lost.
+## An endless battle creates its own waves.
 var is_endless: bool = false
+## Number of the last endless wave, or 0 if there is none.
+var final_wave: int = 0
+## Compared with the endless night, see EndlessWaves.create().
+var hardness: float = 1.0
+## Waits for call_next_wave() after every endless wave that has been beaten.
+var is_gated: bool = false
+var awaits_call: bool = false
+## Speeds up or slows down all enemies.
+var walking_pace: float = 1.0
 
 ## Changed by blessings.
 var health_factor: float = 1.0
@@ -474,6 +488,7 @@ func place(kind: DefenderKind, lane: int, tile: int) -> bool:
 	defender.health = float(DEFENDER_HEALTH[kind]) * health_factor
 	defender.max_health = defender.health
 	defender.swarm_place = Vector2(tile, lane)
+	defender.planted_at = elapsed
 	defender.seeds = BIRCH_MAX_SEEDS if kind == DefenderKind.SEED_BIRCH else 0
 	defenders.append(defender)
 	sap -= int(COSTS[kind])
@@ -506,7 +521,7 @@ func wither(lane: int, tile: int) -> bool:
 	return true
 
 
-## Digs up a defender and returns half of its cost, less if it is wounded.
+## Digs up a defender and returns its refund.
 func dig_up(lane: int, tile: int) -> bool:
 	var defender: Defender = defender_at(lane, tile)
 	if outcome != Outcome.RUNNING or defender == null:
@@ -516,9 +531,33 @@ func dig_up(lane: int, tile: int) -> bool:
 	return true
 
 
-static func refund(defender: Defender) -> int:
+## Full price for a mistake, otherwise half of it, less if it is wounded.
+func refund(defender: Defender) -> int:
+	if can_regret(defender):
+		return int(COSTS[defender.kind])
 	var share: float = clampf(defender.health / defender.max_health, 0.0, 1.0)
 	return roundi(int(COSTS[defender.kind]) * 0.5 * share)
+
+
+func can_regret(defender: Defender) -> bool:
+	return regret_time_left(defender) > 0.0 and not defender.has_acted and defender.health >= defender.max_health
+
+
+func regret_time_left(defender: Defender) -> float:
+	return maxf(defender.planted_at + REGRET_TIME - elapsed, 0.0)
+
+
+## The latest purchase that can still be taken back completely, or null.
+func last_purchase() -> Defender:
+	for index: int in range(defenders.size() - 1, -1, -1):
+		if can_regret(defenders[index]):
+			return defenders[index]
+	return null
+
+
+func undo_purchase() -> bool:
+	var defender: Defender = last_purchase()
+	return defender != null and dig_up(defender.lane, defender.tile)
 
 
 ## Number of the wave that started last, or 0 before the first one.
@@ -544,7 +583,18 @@ func current_boss() -> Enemy:
 
 
 func wave_count() -> int:
-	return _waves.size()
+	return final_wave if final_wave > 0 else _waves.size()
+
+
+## Number of enemies in the wave that started last.
+func wave_size() -> int:
+	var number: int = current_wave()
+	if number == 0:
+		return 0
+	var size: int = 0
+	for count: int in _waves[number - 1]["enemies"].values():
+		size += count
+	return size
 
 
 func step(delta: float) -> void:
@@ -609,12 +659,23 @@ func _schedule_wave(wave: Dictionary) -> void:
 
 ## The next wave starts early if the field is almost empty.
 func _continue_endless() -> void:
-	if not _pending.is_empty():
+	if not _pending.is_empty() or (final_wave > 0 and _waves.size() >= final_wave):
+		return
+	if is_gated:
+		var is_beaten: bool = enemies.is_empty() and soils.is_empty()
+		awaits_call = is_beaten and not _waves.is_empty()
+		if is_beaten and _waves.is_empty():
+			call_next_wave()
 		return
 	var rests: bool = elapsed < _last_spawn_time + EndlessWaves.MAX_PAUSE
 	if rests and (enemies.size() > EndlessWaves.EARLY_START_ENEMIES or elapsed < _last_spawn_time + EndlessWaves.MIN_PAUSE):
 		return
-	var wave: Dictionary = EndlessWaves.create(_waves.size() + 1, elapsed + EndlessWaves.WARNING_TIME, _random)
+	call_next_wave()
+
+
+func call_next_wave() -> void:
+	awaits_call = false
+	var wave: Dictionary = EndlessWaves.create(_waves.size() + 1, elapsed + EndlessWaves.WARNING_TIME, _random, hardness)
 	_waves.append(wave)
 	_schedule_wave(wave)
 
@@ -800,6 +861,7 @@ func find_target(shooter: Defender, lane_reach: int, tile_range: float) -> Enemy
 
 ## Echo bats next to the shooter repeat every shot with less damage.
 func launch(shooter: Defender, target: Enemy, speed: float, damage: float, kind: ProjectileKind) -> void:
+	shooter.has_acted = true
 	_add_projectile(shooter, target, speed, damage, kind)
 	for bat: Defender in defenders:
 		var hears: bool = absi(bat.lane - shooter.lane) <= ECHO_REACH and absi(bat.tile - shooter.tile) <= ECHO_REACH
@@ -914,7 +976,7 @@ func _update_enemies(delta: float) -> void:
 		if target != null:
 			target.take_damage(float(ENEMY_DAMAGE[enemy.kind]) * delta)
 		elif enemy.held_by == null:
-			enemy.position -= float(ENEMY_SPEED[enemy.kind]) * enemy.speed_factor * delta
+			enemy.position -= float(ENEMY_SPEED[enemy.kind]) * enemy.speed_factor * walking_pace * delta
 
 
 func raise_servant(soil: GraveSoil) -> void:
@@ -1020,5 +1082,5 @@ func random_index(count: int) -> int:
 func _update_outcome() -> void:
 	if life_rings <= 0:
 		outcome = Outcome.LOST
-	elif not is_endless and _pending.is_empty() and enemies.is_empty() and soils.is_empty():
+	elif (not is_endless or (final_wave > 0 and _waves.size() >= final_wave)) and _pending.is_empty() and enemies.is_empty() and soils.is_empty():
 		outcome = Outcome.WON

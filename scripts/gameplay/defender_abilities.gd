@@ -9,6 +9,7 @@ static func hunt(battle: LaneBattle, wolf: LaneBattle.Defender, delta: float) ->
 	if prey == null:
 		wolf.position = move_toward(wolf.position, float(wolf.tile), LaneBattle.WOLF_SPEED * delta)
 	elif absf(prey.position - wolf.position) <= LaneBattle.CONTACT_RANGE:
+		wolf.has_acted = true
 		prey.take_damage(LaneBattle.WOLF_DAMAGE * delta)
 	else:
 		wolf.position = move_toward(wolf.position, prey.position, LaneBattle.WOLF_SPEED * delta)
@@ -35,6 +36,7 @@ static func compost(battle: LaneBattle, spores: LaneBattle.Defender, delta: floa
 			and absi(soil.tile - spores.tile) <= LaneBattle.SPORE_TILE_REACH
 		)
 		if in_reach and soil.compost_progress < 1.0:
+			spores.has_acted = true
 			soil.compost_progress += delta / LaneBattle.COMPOST_TIME
 			return
 
@@ -49,6 +51,7 @@ static func hold_enemies(battle: LaneBattle, yew: LaneBattle.Defender, delta: fl
 		if LaneBattle.HEAVY_KINDS.has(enemy.kind):
 			continue
 		if absf(enemy.position - yew.position) <= LaneBattle.YEW_REACH:
+			yew.has_acted = true
 			enemy.held_by = yew
 			yew.health -= LaneBattle.YEW_HOLD_STRAIN * delta
 			held += 1
@@ -105,6 +108,7 @@ static func call_out(battle: LaneBattle, toad: LaneBattle.Defender, delta: float
 		enemy.push_immunity = LaneBattle.PUSH_IMMUNITY
 		enemy.bell_timer = 0.0
 		enemy.ability_timer = 0.0
+		toad.has_acted = true
 		toad.shot_timer = LaneBattle.TOAD_INTERVAL
 
 
@@ -113,12 +117,14 @@ static func feed_and_swipe(battle: LaneBattle, bear: LaneBattle.Defender, delta:
 	for soil: LaneBattle.GraveSoil in battle.soils:
 		if bear.growths < LaneBattle.BEAR_MAX_GROWTHS and soil.lane == bear.lane and absi(soil.tile - bear.tile) <= LaneBattle.BEAR_SOIL_REACH:
 			battle.soils.erase(soil)
+			bear.has_acted = true
 			bear.growths += 1
 			bear.max_health += LaneBattle.BEAR_GROWTH
 			bear.health += LaneBattle.BEAR_GROWTH
 			break
 	var target: LaneBattle.Enemy = battle.find_target(bear, 0, LaneBattle.CONTACT_RANGE)
 	if target != null:
+		bear.has_acted = true
 		target.take_damage(LaneBattle.BEAR_DAMAGE * delta)
 
 
@@ -136,6 +142,7 @@ static func charge(battle: LaneBattle, stag: LaneBattle.Defender, delta: float) 
 	stag.shot_timer = maxf(stag.shot_timer - delta, 0.0)
 	if stag.shot_timer <= 0.0 and battle.find_target(stag, 0, LaneBattle.STAG_RANGE) != null:
 		stag.trampled.clear()
+		stag.has_acted = true
 		stag.is_charging = true
 		stag.shot_timer = LaneBattle.STAG_INTERVAL
 
@@ -159,6 +166,7 @@ static func dig_pit(battle: LaneBattle, mole: LaneBattle.Defender, delta: float)
 		if falls and enemy.kind != LaneBattle.EnemyKind.WISP and enemy.health > 0.0:
 			enemy.trapped_time = LaneBattle.PIT_TIME * (0.5 if LaneBattle.HEAVY_KINDS.has(enemy.kind) else 1.0)
 			enemy.take_damage(LaneBattle.PIT_DAMAGE)
+			mole.has_acted = true
 			mole.shot_timer = LaneBattle.PIT_INTERVAL
 			return
 
@@ -171,6 +179,7 @@ static func revive_ground(battle: LaneBattle, snail: LaneBattle.Defender, delta:
 			and absi(dry_tile.tile - snail.tile) <= LaneBattle.SNAIL_TILE_REACH
 		)
 		if in_reach and dry_tile.revival < 1.0:
+			snail.has_acted = true
 			dry_tile.revival += delta / LaneBattle.REVIVE_TIME
 			if dry_tile.revival >= 1.0:
 				battle.sap += LaneBattle.REVIVE_SAP
@@ -198,6 +207,7 @@ static func swarm(battle: LaneBattle, lantern: LaneBattle.Defender, delta: float
 		goal = Vector2(prey.position, prey.lane)
 	lantern.swarm_place = lantern.swarm_place.move_toward(goal, LaneBattle.SWARM_SPEED * delta)
 	if prey != null and lantern.swarm_place.distance_to(goal) <= LaneBattle.SWARM_CONTACT:
+		lantern.has_acted = true
 		prey.take_damage(LaneBattle.SWARM_DAMAGE * delta)
 
 

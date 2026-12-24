@@ -22,7 +22,7 @@ func hint_for(battle: LaneBattle) -> String:
 	if not battle.soils.is_empty():
 		return "Totenerde! Drücke 2 und setze einen Sporenkreis daneben, sonst steht daraus ein Toter auf."
 	if wolves < WOLVES_WANTED:
-		return "Gut. Die Toten kommen von rechts, in allen vier Reihen. Setze weitere Wölfe, sobald Saft da ist."
+		return "Gut. Die Toten kommen von rechts, in allen vier Reihen. Setze weitere Wölfe, sobald Saft da ist. Verklickt? Z macht den Kauf rückgängig."
 	return "Der Herzbaum gibt dir laufend Lebenssaft. Lass keinen Gegner bis zu ihm durch."
 
 

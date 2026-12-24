@@ -4,7 +4,7 @@ extends Control
 
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const ENTRY_SIZE: Vector2 = Vector2(100.0, 100.0)
-const PORTRAIT_PLACE: Vector2 = Vector2(975.0, 370.0)
+const PORTRAIT_PLACE: Vector2 = Vector2(975.0, 372.0)
 const PORTRAIT_SCALE: float = 2.0
 const BOSS_SCALE: float = 1.6
 
@@ -43,8 +43,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(710.0, 120.0, 530.0, 550.0), Color(Palette.GROUND, 0.75))
-	draw_rect(Rect2(710.0, 120.0, 530.0, 550.0), Palette.ROOT, false, 3.0)
+	# The figure stands in front of a moonlit window in the page.
+	draw_colored_polygon(PaperStyle.cut(Rect2(745.0, 124.0, 460.0, 266.0), 12.0, 4.0), Palette.MIST.darkened(0.5))
+	draw_circle(Vector2(975.0, 262.0), 104.0, Color(Palette.PALE, 0.1), true, -1.0, true)
+	draw_circle(Vector2(975.0, 262.0), 80.0, Color(Palette.PALE, 0.12), true, -1.0, true)
 	if not _shows_enemies:
 		DefenderFigure.draw(self, _kind, PORTRAIT_PLACE, Vector2.ONE * PORTRAIT_SCALE, _time)
 	elif _known.has(_kind):
@@ -54,8 +56,8 @@ func _draw() -> void:
 
 func _show_side(shows_enemies: bool) -> void:
 	_shows_enemies = shows_enemies
-	_forest_button.disabled = not shows_enemies
-	_grave_button.disabled = shows_enemies
+	_forest_button.theme_type_variation = &"" if shows_enemies else &"PrimaryButton"
+	_grave_button.theme_type_variation = &"PrimaryButton" if shows_enemies else &""
 	for entry: Node in _grid.get_children():
 		entry.queue_free()
 	_known = Progress.current.known_enemies() if shows_enemies else DefenderCatalog.NAMES.keys()

@@ -16,22 +16,6 @@ const CHAPTERS: Array[Dictionary] = [
 	{"name": "Das verdorrte Land", "first": 12, "count": 8},
 ]
 
-## The endless night opens after the first chapter.
-const ENDLESS_UNLOCK: int = 6
-const ENDLESS: Dictionary = {
-	"name": "Endlose Nacht",
-	"story": "Diese Nacht hat kein Ende. Wie lange steht der Hain?",
-	"light": Color("8a7fd0"),
-	"has_moon": true,
-	"start_sap": 260,
-	"heart_interval": 2.0,
-	"old_graves": [],
-	"springs": [Vector2i(2, 1), Vector2i(2, 2)],
-	"reward": NO_REWARD,
-	"endless": true,
-	"waves": [],
-}
-
 ## Old graves are given as Vector2i(tile, lane) and already hold grave soil.
 const LEVELS: Array[Dictionary] = [
 	{

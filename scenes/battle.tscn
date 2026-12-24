@@ -6,37 +6,36 @@
 [ext_resource type="Script" path="res://scripts/visuals/forest_floor.gd" id="4_floor"]
 [ext_resource type="Script" path="res://scripts/visuals/fireflies.gd" id="5_fireflies"]
 [ext_resource type="Script" path="res://scripts/visuals/battle_effects.gd" id="6_effects"]
-[ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
+[ext_resource type="Script" path="res://scripts/gameplay/alley_layer.gd" id="7_alley"]
 [ext_resource type="Script" path="res://scripts/audio/battle_sounds.gd" id="8_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/volume_panel.tscn" id="9_volume"]
 [ext_resource type="Script" path="res://scripts/ui/battle_overlay.gd" id="10_overlay"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.2, 0.22, 0.2, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.48, 0.44, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="Theme" path="res://scenes/menu_theme.tres" id="11_theme"]
+[ext_resource type="Script" path="res://scripts/ui/hud_frame.gd" id="12_frame"]
+[ext_resource type="Script" path="res://scripts/ui/wave_tracker.gd" id="13_waves"]
+[ext_resource type="Script" path="res://scripts/ui/glyph_button.gd" id="14_glyph"]
+[ext_resource type="Script" path="res://scripts/ui/sap_sign.gd" id="15_sap"]
 
 [node name="Battle" type="Node2D" unique_id=1294389282]
 script = ExtResource("1_battle")
-card_style = SubResource("StyleBoxFlat_card")
 
 [node name="Backdrop" type="Node2D" parent="."]
 script = ExtResource("3_backdrop")
+tree_height = 62.0
+moon_position = Vector2(1096.0, 141.0)
+moon_radius = 25.0
 
 [node name="Floor" type="Node2D" parent="."]
 script = ExtResource("4_floor")
 
-[node name="Field" type="Node2D" parent="." unique_id=1800826796]
+[node name="Field" type="Node2D" parent="."]
 script = ExtResource("2_field")
 
 [node name="Effects" type="Node2D" parent="Field"]
 script = ExtResource("6_effects")
+
+[node name="AlleyLayer" type="Node2D" parent="."]
+script = ExtResource("7_alley")
 
 [node name="Fireflies" type="Node2D" parent="."]
 script = ExtResource("5_fireflies")
@@ -46,148 +45,250 @@ script = ExtResource("8_sounds")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=864811439]
 
-[node name="Overlay" type="Control" parent="HUD"]
+[node name="Root" type="Control" parent="HUD"]
 layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("11_theme")
+
+[node name="Frame" type="Control" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12_frame")
+
+[node name="Overlay" type="Control" parent="HUD/Root"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("10_overlay")
 
-[node name="SapLabel" type="Label" parent="HUD" unique_id=802396201]
-offset_left = 24.0
+[node name="SapSign" type="Control" parent="HUD/Root"]
+offset_left = 20.0
 offset_top = 20.0
-offset_right = 284.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 26
-
-[node name="WaveLabel" type="Label" parent="HUD" unique_id=221349]
-offset_left = 1060.0
-offset_top = 20.0
-offset_right = 1256.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 2
-
-[node name="CardBar" type="HBoxContainer" parent="HUD"]
-offset_left = 250.0
-offset_top = 16.0
-offset_right = 1050.0
+offset_right = 64.0
 offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("15_sap")
+
+[node name="SapLabel" type="Label" parent="HUD/Root"]
+offset_left = 66.0
+offset_top = 8.0
+offset_right = 196.0
+offset_bottom = 64.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 46
+text = "0"
+
+[node name="SapCaption" type="Label" parent="HUD/Root"]
+offset_left = 68.0
+offset_top = 62.0
+offset_right = 198.0
+offset_bottom = 88.0
+theme_type_variation = &"Label"
+theme_override_font_sizes/font_size = 17
+text = "Lebenssaft"
+
+[node name="CardBar" type="HBoxContainer" parent="HUD/Root"]
+offset_left = 206.0
+offset_top = 7.0
+offset_right = 1018.0
+offset_bottom = 97.0
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="GuideLabel" type="Label" parent="HUD"]
+[node name="WaveTracker" type="Control" parent="HUD/Root"]
+offset_left = 1034.0
+offset_top = 8.0
+offset_right = 1260.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("13_waves")
+
+[node name="GuideLabel" type="Label" parent="HUD/Root"]
 offset_left = 215.0
-offset_top = 98.0
+offset_top = 106.0
 offset_right = 1205.0
-offset_bottom = 176.0
-theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.07, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 22
+offset_bottom = 186.0
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 23
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 10
 autowrap_mode = 2
 
-[node name="SpeedButton" type="Button" parent="HUD"]
-offset_left = 1136.0
-offset_top = 62.0
-offset_right = 1256.0
-offset_bottom = 96.0
-focus_mode = 0
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("StyleBoxFlat_card")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
-text = "Tempo 1x"
+[node name="HintTitle" type="Label" parent="HUD/Root"]
+offset_left = 28.0
+offset_top = 620.0
+offset_right = 828.0
+offset_bottom = 654.0
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 23
+text = ""
 
-[node name="MessageLabel" type="Label" parent="HUD" unique_id=1071915048]
-offset_left = 240.0
-offset_top = 240.0
-offset_right = 1040.0
-offset_bottom = 300.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 40
+[node name="HintLabel" type="Label" parent="HUD/Root"]
+offset_left = 28.0
+offset_top = 652.0
+offset_right = 828.0
+offset_bottom = 712.0
+theme_type_variation = &"Label"
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 2
+
+[node name="Tools" type="HBoxContainer" parent="HUD/Root"]
+offset_left = 848.0
+offset_top = 622.0
+offset_right = 1252.0
+offset_bottom = 712.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="UndoButton" type="Button" parent="HUD/Root/Tools"]
+custom_minimum_size = Vector2(94, 90)
+layout_mode = 2
+script = ExtResource("14_glyph")
+glyph = 1
+caption = "Rückgängig"
+key_name = "Z"
+
+[node name="DigButton" type="Button" parent="HUD/Root/Tools"]
+custom_minimum_size = Vector2(94, 90)
+layout_mode = 2
+script = ExtResource("14_glyph")
+glyph = 2
+caption = "Ausgraben"
+key_name = "X"
+
+[node name="SpeedButton" type="Button" parent="HUD/Root/Tools"]
+custom_minimum_size = Vector2(94, 90)
+layout_mode = 2
+script = ExtResource("14_glyph")
+glyph = 3
+caption = "Tempo"
+key_name = "Leertaste"
+
+[node name="PauseButton" type="Button" parent="HUD/Root/Tools"]
+custom_minimum_size = Vector2(94, 90)
+layout_mode = 2
+script = ExtResource("14_glyph")
+glyph = 4
+caption = "Pause"
+key_name = "Esc"
+
+[node name="Shade" type="ColorRect" parent="HUD/Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.05, 0.04, 0.62)
+
+[node name="Gifts" type="Control" parent="HUD/Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="HUD/Root/Gifts"]
+offset_left = 90.0
+offset_top = 96.0
+offset_right = 1190.0
+offset_bottom = 172.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 46
+text = ""
 horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="HUD" unique_id=1501621513]
+[node name="Cards" type="HBoxContainer" parent="HUD/Root/Gifts"]
+offset_left = 210.0
+offset_top = 196.0
+offset_right = 1070.0
+offset_bottom = 512.0
+theme_override_constants/separation = 34
+
+[node name="Result" type="PanelContainer" parent="HUD/Root"]
+process_mode = 3
 visible = false
-offset_left = 540.0
-offset_top = 306.0
-offset_right = 740.0
-offset_bottom = 352.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -120.0
+offset_right = 250.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NightPanel"
+
+[node name="Box" type="VBoxContainer" parent="HUD/Root/Result"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MessageLabel" type="Label" parent="HUD/Root/Result/Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ResumeButton" type="Button" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_card")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
+theme_type_variation = &"PrimaryButton"
+text = "Weiterspielen"
+
+[node name="ContinueButton" type="Button" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "Zum nächsten Level"
+
+[node name="RestartButton" type="Button" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
 text = "Noch einmal"
 
-[node name="ContinueButton" type="Button" parent="HUD"]
-visible = false
-offset_left = 520.0
-offset_top = 306.0
-offset_right = 760.0
-offset_bottom = 352.0
+[node name="TeamButton" type="Button" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
-theme_override_colors/font_color = Color(0.95, 0.69, 0.29, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_card")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
-text = "Weiter"
-
-[node name="TeamButton" type="Button" parent="HUD"]
-process_mode = 3
-visible = false
-offset_left = 540.0
-offset_top = 366.0
-offset_right = 740.0
-offset_bottom = 412.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_card")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Team ändern"
 
-[node name="MapButton" type="Button" parent="HUD"]
-process_mode = 3
-visible = false
-offset_left = 540.0
-offset_top = 426.0
-offset_right = 740.0
-offset_bottom = 472.0
+[node name="MapButton" type="Button" parent="HUD/Root/Result/Box"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_card")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover = SubResource("StyleBoxFlat_card")
-theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_card")
 text = "Zur Karte"
 
-[node name="VolumePanel" parent="HUD" instance=ExtResource("9_volume")]
-visible = false
-offset_left = 490.0
-offset_top = 486.0
-offset_right = 790.0
-offset_bottom = 550.0
-
-[node name="HintLabel" type="Label" parent="HUD" unique_id=1344753478]
-offset_left = 140.0
-offset_top = 622.0
-offset_right = 1140.0
-offset_bottom = 652.0
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="ControlsLabel" type="Label" parent="HUD"]
-offset_left = 140.0
-offset_top = 664.0
-offset_right = 1140.0
-offset_bottom = 694.0
-theme_override_colors/font_color = Color(0.73, 0.71, 0.77, 1)
-theme_override_font_sizes/font_size = 16
-text = "Wählen: 1 bis 5 oder Klick   Setzen: Klick   Ausgraben: Rechtsklick   Tempo: Leertaste   Pause: Esc   Vollbild: F11"
-horizontal_alignment = 1
+[node name="VolumePanel" parent="HUD/Root/Result/Box" instance=ExtResource("9_volume")]
+layout_mode = 2
+size_flags_horizontal = 4
