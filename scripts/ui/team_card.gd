@@ -3,7 +3,7 @@ extends Button
 
 ## Shows one defender with figure, name and cost.
 
-const CARD_SIZE: Vector2 = Vector2(192.0, 146.0)
+const CARD_SIZE: Vector2 = Vector2(192.0, 134.0)
 
 var kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 var is_member: bool = false:
@@ -19,22 +19,7 @@ static func create(card_kind: LaneBattle.DefenderKind, is_unlocked: bool) -> Tea
 	card.kind = card_kind
 	card.disabled = not is_unlocked
 	card.custom_minimum_size = CARD_SIZE
-	var status: String = "%d Saft" % int(LaneBattle.COSTS[card_kind])
-	if not is_unlocked:
-		status = "Belohnung für Level %d" % Progress.unlocking_level(card_kind)
-	card.add_child(_create_label(DefenderCatalog.NAMES[card_kind], 98.0, 18))
-	card.add_child(_create_label(status, 119.0, 14))
 	return card
-
-
-static func _create_label(content: String, top: float, font_size: int) -> Label:
-	var label: Label = Label.new()
-	label.text = content
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(4.0, top)
-	label.size = Vector2(CARD_SIZE.x - 8.0, 22.0)
-	label.add_theme_font_size_override("font_size", font_size)
-	return label
 
 
 func _process(delta: float) -> void:
@@ -45,8 +30,17 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if is_member:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-2.0), Palette.AMBER, false, 4.0)
-	var alpha: float = 1.0 if is_member else 0.55
+		var outline: PackedVector2Array = PaperStyle.cut(Rect2(Vector2.ZERO, size).grow(-3.0), 9.0, 2.0)
+		draw_colored_polygon(outline, Color(Palette.AMBER, 0.14))
+		outline.append(outline[0])
+		draw_polyline(outline, Palette.AMBER, 3.0, true)
+	draw_circle(Vector2(CARD_SIZE.x / 2.0, 62.0), 44.0, Color(Palette.GROUND, 0.3), true, -1.0, true)
+	DefenderFigure.draw(self, kind, Vector2(CARD_SIZE.x / 2.0, 98.0), Vector2.ONE * 0.84, _time, 0.0, 0.12 if disabled else 1.0)
+	var middle: float = CARD_SIZE.x / 2.0
 	if disabled:
-		alpha = 0.15
-	DefenderFigure.draw(self, kind, Vector2(CARD_SIZE.x / 2.0, 94.0), Vector2.ONE * 0.84, _time, 0.0, alpha)
+		Glyph.draw(self, Glyph.Kind.LOCK, Vector2(middle, 56.0), 14.0, Color(Palette.PARCHMENT, 0.5))
+		Lettering.centered(self, Lettering.TEXT, "ab Level %d" % (Progress.unlocking_level(kind) + 1), Vector2(middle, 122.0), 16, Color(Palette.PARCHMENT, 0.55))
+		return
+	Lettering.centered(self, Lettering.BOLD, DefenderCatalog.NAMES[kind], Vector2(middle, 122.0), 19, Palette.AMBER if is_member else Palette.PARCHMENT)
+	Glyph.draw(self, Glyph.Kind.DROP, Vector2(18.0, 20.0), 8.0, Palette.WATER.lightened(0.2))
+	draw_string(Lettering.BOLD, Vector2(29.0, 26.0), str(LaneBattle.COSTS[kind]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.PARCHMENT)

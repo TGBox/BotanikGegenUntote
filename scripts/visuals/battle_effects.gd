@@ -130,4 +130,4 @@ func _draw() -> void:
 			draw_circle(burst.origin + offset, 5.0 * (1.0 - progress) + 0.5, Color(burst.color, 1.0 - progress))
 		if not burst.label.is_empty():
 			var place: Vector2 = burst.origin + Vector2(-16.0, -34.0 - 40.0 * progress)
-			draw_string(ThemeDB.fallback_font, place, burst.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Palette.AMBER, 1.0 - progress))
+			draw_string(Lettering.BOLD, place, burst.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Palette.AMBER, 1.0 - progress))

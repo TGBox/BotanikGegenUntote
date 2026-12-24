@@ -59,13 +59,14 @@ func test_records_only_improve_and_are_saved() -> bool:
 	var progress: Progress = Progress.new()
 	var first: bool = progress.record_rings(0, 2)
 	var worse: bool = progress.record_rings(0, 1)
-	progress.record_endless(9)
+	progress.record_result(GameMode.Kind.ENDLESS, 9)
+	progress.record_result(GameMode.Kind.ALLEY, 340)
 	var saved: bool = progress.save_to(TEST_PATH) == OK
 	var loaded: Progress = Progress.load_from(TEST_PATH)
 	DirAccess.remove_absolute(TEST_PATH)
 	return (
 		_assert_true(first and not worse and saved, "Only better results must be recorded")
-		and _assert_true(loaded.best_rings[0] == 2 and loaded.endless_best == 9, "Records must be restored")
+		and _assert_true(loaded.best_rings[0] == 2 and loaded.records[GameMode.Kind.ENDLESS] == 9 and loaded.records[GameMode.Kind.ALLEY] == 340, "Records must be restored")
 	)
 
 
@@ -75,7 +76,7 @@ func test_save_file_of_older_versions_still_works() -> bool:
 	file.save(TEST_PATH)
 	var loaded: Progress = Progress.load_from(TEST_PATH)
 	DirAccess.remove_absolute(TEST_PATH)
-	return _assert_true(loaded.levels_won == 6 and loaded.best_rings.size() == LevelCatalog.LEVELS.size() and loaded.is_endless_unlocked(), "Old progress must be kept")
+	return _assert_true(loaded.levels_won == 6 and loaded.best_rings.size() == LevelCatalog.LEVELS.size(), "Old progress must be kept")
 
 
 func test_chapters_cover_all_levels() -> bool:

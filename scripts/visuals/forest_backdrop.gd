@@ -12,6 +12,7 @@ const LAYERS: int = 4
 @export var horizon: float = 190.0
 @export var tree_height: float = 95.0
 @export var moon_position: Vector2 = Vector2(1130.0, 128.0)
+@export var moon_radius: float = 33.0
 
 
 func set_mood(new_light: Color, new_has_moon: bool) -> void:
@@ -26,11 +27,12 @@ func _draw() -> void:
 	var haze: Color = Palette.MIST.lerp(light, 0.22 if has_moon else 0.05)
 	_draw_gradient(Rect2(0.0, 0.0, SIZE.x, horizon), Palette.SKY.darkened(0.25), haze.darkened(0.45))
 	if has_moon:
+		var size: float = moon_radius / 33.0
 		for halo: int in range(4):
-			draw_circle(moon_position, 92.0 - halo * 16.0, Color(light, 0.05))
-		draw_circle(moon_position, 33.0, light.lightened(0.25))
-		draw_circle(moon_position + Vector2(-9.0, -6.0), 6.0, Color(light, 0.6))
-		draw_circle(moon_position + Vector2(8.0, 9.0), 4.0, Color(light, 0.6))
+			draw_circle(moon_position, (92.0 - halo * 16.0) * size, Color(light, 0.05))
+		draw_circle(moon_position, moon_radius, light.lightened(0.25), true, -1.0, true)
+		for crater: Vector3 in [Vector3(-9.0, -6.0, 6.0), Vector3(8.0, 9.0, 4.0), Vector3(12.0, -12.0, 3.0), Vector3(-13.0, 11.0, 3.5)]:
+			draw_circle(moon_position + Vector2(crater.x, crater.y) * size, crater.z * size, Color(light, 0.5))
 	for layer: int in range(LAYERS):
 		var depth: float = float(layer) / (LAYERS - 1)
 		var tint: Color = haze.darkened(0.3).lerp(Palette.GROUND, 0.15 + depth * 0.75)

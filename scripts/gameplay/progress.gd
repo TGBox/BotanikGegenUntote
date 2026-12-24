@@ -5,6 +5,11 @@ extends RefCounted
 
 const SAVE_PATH: String = "user://progress.cfg"
 const SECTION: String = "progress"
+const RECORD_KEYS: Dictionary = {
+	GameMode.Kind.ENDLESS: "endless_best",
+	GameMode.Kind.WANDER: "wander_best",
+	GameMode.Kind.ALLEY: "alley_best",
+}
 
 ## Shared by all scenes and loaded once at the first access.
 static var current: Progress = Progress.load_from(SAVE_PATH)
@@ -12,11 +17,11 @@ static var current: Progress = Progress.load_from(SAVE_PATH)
 var levels_won: int = 0
 ## Index of the level that is played next.
 var selected_level: int = 0
-var is_endless_selected: bool = false
+var selected_mode: GameMode.Kind = GameMode.Kind.JOURNEY
 ## Most life rings that were left after each level.
 var best_rings: Array[int] = []
-## Highest wave reached in the endless night.
-var endless_best: int = 0
+## Best result of every mode outside the journey.
+var records: Dictionary = {GameMode.Kind.ENDLESS: 0, GameMode.Kind.WANDER: 0, GameMode.Kind.ALLEY: 0}
 
 
 func _init() -> void:
@@ -30,7 +35,8 @@ static func load_from(path: String) -> Progress:
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(path) == OK:
 		progress.levels_won = clampi(_read_number(file, "levels_won"), 0, LevelCatalog.LEVELS.size())
-		progress.endless_best = maxi(_read_number(file, "endless_best"), 0)
+		for mode: GameMode.Kind in RECORD_KEYS:
+			progress.records[mode] = maxi(_read_number(file, RECORD_KEYS[mode]), 0)
 		var rings: Variant = file.get_value(SECTION, "best_rings", [])
 		if rings is Array:
 			for index: int in range(mini(rings.size(), progress.best_rings.size())):
@@ -49,7 +55,8 @@ func save_to(path: String) -> Error:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "levels_won", levels_won)
 	file.set_value(SECTION, "best_rings", best_rings)
-	file.set_value(SECTION, "endless_best", endless_best)
+	for mode: GameMode.Kind in RECORD_KEYS:
+		file.set_value(SECTION, RECORD_KEYS[mode], records[mode])
 	return file.save(path)
 
 
@@ -59,10 +66,6 @@ func is_level_unlocked(index: int) -> bool:
 
 func total_rings() -> int:
 	return best_rings.reduce(func(sum: int, rings: int) -> int: return sum + rings, 0)
-
-
-func is_endless_unlocked() -> bool:
-	return levels_won >= LevelCatalog.ENDLESS_UNLOCK
 
 
 ## Returns true if this was the first victory in the level.
@@ -81,10 +84,11 @@ func record_rings(index: int, rings: int) -> bool:
 	return true
 
 
-func record_endless(wave: int) -> bool:
-	if wave <= endless_best:
+## Returns true if this is a new record.
+func record_result(mode: GameMode.Kind, result: int) -> bool:
+	if result <= int(records[mode]):
 		return false
-	endless_best = wave
+	records[mode] = result
 	return true
 
 

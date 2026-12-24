@@ -37,6 +37,10 @@ static var CLOD: PackedVector2Array = PaperBrush.smooth([
 var battle: LaneBattle = null
 var selected_kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 
+## Off while another layer takes the clicks.
+var is_interactive: bool = true
+var is_digging: bool = false
+
 var _hovered_tile: Vector2i = NO_TILE
 var _time: float = 0.0
 
@@ -56,7 +60,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button == null or not button.pressed:
+	if button == null or not button.pressed or not is_interactive:
 		return
 	var local_event: InputEventMouseButton = make_input_local(button) as InputEventMouseButton
 	var tile: Vector2i = tile_from_point(local_event.position)
@@ -131,6 +135,8 @@ func _draw_lane_figures(lane: int) -> void:
 			_defender_action(defender), 1.0, _effects.hit_flash(defender)
 		)
 		_draw_health(base, defender.health / defender.max_health, Palette.THORN)
+		if battle.can_regret(defender):
+			_draw_regret(base + Vector2(34.0, -78.0), battle.regret_time_left(defender) / LaneBattle.REGRET_TIME)
 		for seed_index: int in range(defender.seeds):
 			draw_circle(base + Vector2(-12.0 + seed_index * 12.0, 12.0), 4.0, Palette.AMBER)
 		if defender.resin > 0.0:
@@ -150,6 +156,13 @@ func _draw_lane_figures(lane: int) -> void:
 			1.0 if _is_biting(enemy) else 0.0, _effects.hit_flash(enemy)
 		)
 		_draw_health(base, enemy.health / enemy.max_health, Palette.VIOLET)
+
+
+## Marks a purchase that can still be taken back for its full price.
+func _draw_regret(center: Vector2, share: float) -> void:
+	draw_circle(center, 12.0, Color(Palette.GROUND, 0.8), true, -1.0, true)
+	Glyph.draw(self, Glyph.Kind.UNDO, center, 6.5, Palette.PARCHMENT)
+	draw_arc(center, 12.0, -PI / 2.0, -PI / 2.0 + TAU * share, 28, Palette.AMBER, 2.5, true)
 
 
 ## Webs, light and candle glow lie on the ground below all figures.
@@ -350,7 +363,11 @@ func _is_biting(enemy: LaneBattle.Enemy) -> bool:
 
 
 func _draw_hover() -> void:
-	if _hovered_tile == NO_TILE:
+	if _hovered_tile == NO_TILE or not is_interactive:
+		return
+	if is_digging:
+		var is_occupied: bool = hovered_defender() != null
+		draw_rect(Rect2(LANE_ORIGIN + Vector2(_hovered_tile) * TILE_SIZE, TILE_SIZE), Color(Palette.AMBER if is_occupied else Palette.BERRY, 0.3))
 		return
 	var allowed: bool = battle.can_place(selected_kind, _hovered_tile.y, _hovered_tile.x)
 	var tint: Color = Palette.AMBER if allowed else Palette.BERRY

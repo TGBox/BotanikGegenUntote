@@ -8,6 +8,8 @@ const MIN_PAUSE: float = 7.0
 const MAX_PAUSE: float = 24.0
 const EARLY_START_ENEMIES: int = 2
 const BOSS_EVERY: int = 10
+## Halfway between two bosses comes a wave that is half as big again.
+const SURGE_FACTOR: float = 1.5
 ## How many kinds besides servants appear in one wave.
 const GUEST_KINDS: int = 3
 
@@ -30,15 +32,18 @@ const GUESTS: Dictionary = {
 }
 
 
-## Wave numbers start at 1.
-static func create(number: int, start: float, random: RandomNumberGenerator) -> Dictionary:
-	var budget: int = budget_for(number)
+## Wave numbers start at 1. A higher hardness skips the slow beginning.
+static func create(number: int, start: float, random: RandomNumberGenerator, hardness: float = 1.0) -> Dictionary:
+	var level: int = roundi(number * hardness)
+	var budget: int = budget_for(level)
 	var enemies: Dictionary = {}
 	if number % BOSS_EVERY == 0:
 		var is_king: bool = (number / BOSS_EVERY) % 2 == 1
 		enemies[LaneBattle.EnemyKind.HOLLOW_KING if is_king else LaneBattle.EnemyKind.DROUGHT_QUEEN] = 1
 		budget = budget / 2
-	var guests: Array = GUESTS.keys().filter(func(kind: LaneBattle.EnemyKind) -> bool: return GUESTS[kind].y <= number)
+	elif is_surge(number):
+		budget = int(budget * SURGE_FACTOR)
+	var guests: Array = GUESTS.keys().filter(func(kind: LaneBattle.EnemyKind) -> bool: return GUESTS[kind].y <= level)
 	for _index: int in range(mini(GUEST_KINDS, guests.size())):
 		var kind: LaneBattle.EnemyKind = guests.pop_at(random.randi_range(0, guests.size() - 1))
 		var price: int = GUESTS[kind].x
@@ -49,7 +54,11 @@ static func create(number: int, start: float, random: RandomNumberGenerator) -> 
 			enemies[kind] = count
 			budget -= count * price
 	enemies[LaneBattle.EnemyKind.BONE_SERVANT] = maxi(budget, 1)
-	return {"start": start, "interval": maxf(3.0 - number * 0.08, 0.9), "enemies": enemies}
+	return {"start": start, "interval": maxf(3.0 - level * 0.08, 0.9), "enemies": enemies}
+
+
+static func is_surge(number: int) -> bool:
+	return number % BOSS_EVERY == BOSS_EVERY / 2
 
 
 static func budget_for(number: int) -> int:

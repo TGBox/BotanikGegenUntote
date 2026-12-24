@@ -451,9 +451,34 @@ func test_swarm_reaches_other_lanes() -> bool:
 func test_digging_up_returns_half_of_the_sap() -> bool:
 	var battle: LaneBattle = _quiet_battle()
 	battle.place(WOLF, 0, 3)
+	battle.defender_at(0, 3).has_acted = true
 	var before: int = battle.sap
 	var dug: bool = battle.dig_up(0, 3)
 	return _assert_true(dug and battle.sap == before + 25 and battle.defender_at(0, 3) == null and not battle.dig_up(0, 3), "Digging up must free the tile and refund half")
+
+
+func test_mistaken_purchase_returns_the_full_price() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	var before: int = battle.sap
+	battle.place(WOLF, 0, 3)
+	battle.place(LaneBattle.DefenderKind.OLD_YEW, 1, 3)
+	_run(battle, 1.0)
+	var undone: bool = battle.undo_purchase() and battle.defender_at(1, 3) == null and battle.undo_purchase()
+	var is_free: bool = battle.defenders.is_empty() and not battle.undo_purchase()
+	return _assert_true(undone and is_free and battle.sap >= before, "Undoing must return the full price")
+
+
+func test_undo_ends_after_a_while_and_after_acting() -> bool:
+	var battle: LaneBattle = _quiet_battle()
+	battle.place(WOLF, 0, 3)
+	battle.spawn_enemy(SERVANT, 0, 3.0)
+	battle.step(STEP)
+	var fighter: LaneBattle.Defender = battle.defender_at(0, 3)
+	var has_fought: bool = battle.last_purchase() == null and battle.refund(fighter) < 50
+	battle.place(WOLF, 2, 3)
+	var is_fresh: bool = battle.last_purchase() == battle.defender_at(2, 3)
+	battle.elapsed += LaneBattle.REGRET_TIME
+	return _assert_true(has_fought and is_fresh and battle.last_purchase() == null, "Only fresh and idle defenders can be undone")
 
 
 func test_springs_heal_defenders() -> bool:
@@ -477,7 +502,7 @@ func test_queen_feeds_on_withered_ground() -> bool:
 
 
 func test_endless_battle_grows_and_never_ends_by_itself() -> bool:
-	var battle: LaneBattle = LaneBattle.from_level(LevelCatalog.ENDLESS, 1)
+	var battle: LaneBattle = LaneBattle.from_level(GameMode.BATTLES[GameMode.Kind.ENDLESS], 1)
 	while battle.elapsed < 200.0:
 		battle.step(1.0 / 30.0)
 		for enemy: LaneBattle.Enemy in battle.enemies:
@@ -500,3 +525,19 @@ func test_bosses_ignore_toads_and_old_bark() -> bool:
 	queen.position = LaneBattle.HEART_POSITION
 	battle.step(STEP)
 	return _assert_true(is_steady and battle.outcome == LaneBattle.Outcome.LOST, "Bosses must not be pushed or spared")
+
+
+func test_gated_nights_wait_for_the_player_and_end() -> bool:
+	var battle: LaneBattle = LaneBattle.from_level(GameMode.BATTLES[GameMode.Kind.WANDER], 1)
+	battle.is_gated = true
+	battle.final_wave = 2
+	var calls: int = 0
+	while battle.elapsed < 200.0 and battle.outcome == LaneBattle.Outcome.RUNNING:
+		battle.step(1.0 / 30.0)
+		for enemy: LaneBattle.Enemy in battle.enemies:
+			enemy.health = 0.0
+		battle.soils.clear()
+		if battle.awaits_call:
+			calls += 1
+			battle.call_next_wave()
+	return _assert_true(calls == 1 and battle.outcome == LaneBattle.Outcome.WON, "Two nights need one break and then end")
