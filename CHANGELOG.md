@@ -1,8 +1,14 @@
 # Changelog
 
+## SemVer v0.2.1
+
+- 2026-12-26 (ad9deaa): fix: fix icon usage
+
 ## SemVer v0.2.0
 
-- 2026-12-24 (7e7f4ec): feat(gameplay): add full undo, night walk, hedgehog alley and a new paper look
+- 2026-12-24 (e6d57c1): Merge pull request #3 from TGBox/feature/wurzelwacht-prototyp
+- 2026-12-24 (d4b6b67): feat(gameplay): add full undo, night walk, hedgehog alley and a new paper look
+- 2026-12-24 (662ed40): Merge pull request #2 from TGBox/feature/wurzelwacht-prototyp
 - 2026-12-24 (8f96d19): feat: crazy auto run
 
 ## SemVer v0.1.0

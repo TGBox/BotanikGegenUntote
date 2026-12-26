@@ -12,10 +12,11 @@ config_version=5
 
 config/name="BotanikGegenUntote"
 config/description="Ein eigenständiges Lane-Defense-Spiel: Wilder Wald gegen Totenreich."
-config/version="0.2.0"
+config/version="0.2.1"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
+config/windows_native_icon="res://assets/WurzelWacht.ico"
 
 [autoload]
 
