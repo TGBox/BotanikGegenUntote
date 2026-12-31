@@ -21,6 +21,13 @@ const NAMES: Dictionary = {
 	LaneBattle.EnemyKind.BONE_STITCHER: "Flickschneiderin",
 	LaneBattle.EnemyKind.BONE_PIPER: "Knochenpfeifer",
 	LaneBattle.EnemyKind.DROUGHT_QUEEN: "Die Dürrekönigin",
+	LaneBattle.EnemyKind.SHELL_SERVANT: "Muschelknecht",
+	LaneBattle.EnemyKind.NET_FISHER: "Netzfischer",
+	LaneBattle.EnemyKind.BEACHCOMBER: "Strandräuberin",
+	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: "Leuchtturmwärter",
+	LaneBattle.EnemyKind.JELLY_BRIDE: "Quallenbraut",
+	LaneBattle.EnemyKind.ANCHOR_HAULER: "Ankerschlepper",
+	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Der Admiral der Tiefe",
 }
 const HINTS: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: "Schwach, kommt aber in Massen.",
@@ -40,6 +47,13 @@ const HINTS: Dictionary = {
 	LaneBattle.EnemyKind.BONE_STITCHER: "Näht den am schwersten verletzten Toten in ihrer Nähe wieder zusammen.",
 	LaneBattle.EnemyKind.BONE_PIPER: "Nach seiner Pfeife laufen alle Toten ringsum schneller.",
 	LaneBattle.EnemyKind.DROUGHT_QUEEN: "Lässt das Land verdorren und heilt sich daran. Belebe den Boden, um sie zu schwächen.",
+	LaneBattle.EnemyKind.SHELL_SERVANT: "Seine Muscheln fangen Treffer ab. Lässt man ihn 4 Sekunden in Ruhe, schließen sie sich wieder.",
+	LaneBattle.EnemyKind.NET_FISHER: "Wirft sein Netz über den nächsten Verteidiger seiner Reihe. Der zappelt dann dreieinhalb Sekunden lang.",
+	LaneBattle.EnemyKind.BEACHCOMBER: "Stiehlt alle 5 Sekunden 10 Lebenssaft. Fällt sie, bekommst du alles zurück.",
+	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: "Sein Licht wandert von Reihe zu Reihe. Geblendete Verteidiger handeln nur halb so schnell.",
+	LaneBattle.EnemyKind.JELLY_BRIDE: "Ihr Schleier brennt. Wer sie beißt, nimmt selbst Schaden. Schüsse sind sicherer.",
+	LaneBattle.EnemyKind.ANCHOR_HAULER: "Schlägt einmal mit dem Anker zu und lässt ihn dann liegen. Ohne Anker wird er schnell.",
+	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Ruft Sturmfluten und schickt Wogen durch die vollste Reihe. Ein Damm bricht sie.",
 }
 const LORE: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: "Hat vergessen, wem er dient. Geht zur Sicherheit weiter.",
@@ -59,4 +73,11 @@ const LORE: Dictionary = {
 	LaneBattle.EnemyKind.BONE_STITCHER: "Näht jeden Knochen an. Selten an die richtige Stelle.",
 	LaneBattle.EnemyKind.BONE_PIPER: "Spielt immer dasselbe Lied. Es ist leider ein guter Ohrwurm.",
 	LaneBattle.EnemyKind.DROUGHT_QUEEN: "Wurde einmal mit einem Blumenstrauß empfangen. Er lebte vier Sekunden.",
+	LaneBattle.EnemyKind.SHELL_SERVANT: "Zog als Einzelgänger ins Meer. Kam mit vierzig Untermietern zurück.",
+	LaneBattle.EnemyKind.NET_FISHER: "Der größte Fang seines Lebens war er selbst.",
+	LaneBattle.EnemyKind.BEACHCOMBER: "Nennt es Finderlohn. Gefunden hat sie es in deiner Tasche.",
+	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: "Hat noch nie ein Schiff verloren. Er sieht seit hundert Jahren nicht mehr hin.",
+	LaneBattle.EnemyKind.JELLY_BRIDE: "Sagte Ja, ohne nach dem Beruf des Bräutigams zu fragen. Kapitän.",
+	LaneBattle.EnemyKind.ANCHOR_HAULER: "Man sagte ihm, er solle den Anker nicht loslassen. Das war vor zweihundert Jahren.",
+	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Ging mit seinem Schiff unter. Das Schiff hat ihm das nie verziehen.",
 }

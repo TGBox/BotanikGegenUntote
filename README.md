@@ -31,9 +31,9 @@ godot --path .
 
 ## 🌲 Prototyp „Wurzelwacht“
 
-Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 18 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 24 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
 
-Zwanzig Level in drei Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Das Waldbuch beschreibt alle Figuren. Gerettete Lebensringe schalten Segen frei (`blessing_catalog.gd`), einer davon darf mit in den Kampf. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+Achtundzwanzig Level in vier Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Das Waldbuch beschreibt alle Figuren. Gerettete Lebensringe schalten Segen frei (`blessing_catalog.gd`), einer davon darf mit in den Kampf. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
 Ein Kauf lässt sich 8 Sekunden lang zum vollen Preis zurücknehmen (Knopf „Rückgängig“ oder Z), solange der Verteidiger noch nichts getan hat. Danach gibt das Ausgraben (X oder Rechtsklick) höchstens die Hälfte zurück.
 
@@ -67,6 +67,12 @@ Alle Modi sind von Anfang an offen (`scripts/gameplay/game_mode.gd`).
 | Glühschwarm | 90 | Fliegt in allen Reihen zum schwächsten Gegner und beleuchtet ihn |
 | Echofledermaus | 60 | Wiederholt Schüsse der Nachbarn mit halber Kraft |
 | Harzkiefer | 70 | Schützt sich und Nachbarn mit Harz |
+| Dammbiber | 80 | Sein Damm fängt Schaden ab, bricht Wellen und hält das Wasser zurück |
+| Alraune | 50 | Schreit, wenn sie fällt: verletzt und betäubt alle Toten ringsum |
+| Graureiher | 100 | Fliegt zum stärksten Gegner seiner Reihe und sticht durch jeden Schild |
+| Feuersalamander | 80 | Spuckt Gift, das weiterbrennt und Flickarbeit verhindert |
+| Sonnentau | 80 | Klebt einen Gegner fest und verdaut ihn, ohne Totenerde zu hinterlassen |
+| Hirschkäfer | 90 | Schleudert den ersten Gegner 4 Felder zurück |
 
 | Gegner | Besonderheit |
 | --- | --- |
@@ -87,12 +93,21 @@ Alle Modi sind von Anfang an offen (`scripts/gameplay/game_mode.gd`).
 | Flickschneiderin | Heilt verletzte Tote |
 | Knochenpfeifer | Macht die Toten ringsum schneller |
 | Die Dürrekönigin | Endgegnerin: verdorrt den Boden und heilt sich daran |
+| Muschelknecht | Seine Muschel wächst nach, wenn er 4 Sekunden Ruhe hat |
+| Netzfischer | Fängt einen Verteidiger im Netz |
+| Strandräuberin | Stiehlt Saft und lässt ihn beim Sterben fallen |
+| Leuchtturmwärter | Sein Licht wandert durch die Reihen und macht Verteidiger halb so schnell |
+| Quallenbraut | Verbrennt jeden, der sie beißt |
+| Ankerschlepper | Ein gewaltiger Schlag mit dem Anker, danach ist er schnell und leicht |
+| Der Admiral der Tiefe | Endgegner: schickt Wellen und Sturmfluten und ruft seine Mannschaft |
 
 Schriften: Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`assets/fonts/`). Knöpfe und Tafeln zeichnet `paper_style.gd`.
 
 Jede Landschaft hat eigene Farben, Pflanzen, Silhouetten und eigenes Wetter (`scripts/visuals/landscape.gd`). Ein Level folgt seinem Kapitel oder nennt im `level_catalog.gd` unter `landscape` eine andere. Die Teile dafür liegen als SVG in `assets/sprites/scenery/`, ihre Tabellen stehen in `scenery_art.gd`. Boden und Nebel malen zwei Shader in `assets/shaders/`, Treffer, Staub und Laub steuert `battle_effects.gd`. Alle Figuren sind Puppen aus einzelnen Vektorteilen: Die Teile liegen als SVG in `assets/sprites/figures/`, Posen und Bewegungen stehen je Figur in `scripts/visuals/puppets/`. Welche Puppe zu welchem Wesen gehört, steht in `puppet_catalog.gd`. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
 
 Musik und Geräusche sind selbst komponiert und komplett synthetisch. `tools/audio/generate_audio.py` erzeugt sie neu (benötigt Python mit numpy sowie ffmpeg).
+
+Im vierten Kapitel steigt das Wasser (`tide.gd`): Bei Flut laufen die Toten schneller und Verteidiger handeln langsamer, dafür ruht die Totenerde und verdorrter Boden erholt sich. Wasser, Wellen und Netze zeichnet `scripts/visuals/tide_layer.gd`.
 
 Auf Quellen heilen Verteidiger von selbst. Verdorrte Felder sind gesperrt, bis Kompost oder eine Tauschnecke sie belebt.
 

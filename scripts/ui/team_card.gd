@@ -3,7 +3,7 @@ extends Button
 
 ## Shows one defender with figure, name and cost.
 
-const CARD_SIZE: Vector2 = Vector2(192.0, 134.0)
+const CARD_SIZE: Vector2 = Vector2(144.0, 134.0)
 
 var kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
 var is_member: bool = false:
@@ -41,6 +41,6 @@ func _draw() -> void:
 		Glyph.draw(self, Glyph.Kind.LOCK, Vector2(middle, 56.0), 14.0, Color(Palette.PARCHMENT, 0.5))
 		Lettering.centered(self, Lettering.TEXT, "ab Level %d" % (Progress.unlocking_level(kind) + 1), Vector2(middle, 122.0), 16, Color(Palette.PARCHMENT, 0.55))
 		return
-	Lettering.centered(self, Lettering.BOLD, DefenderCatalog.NAMES[kind], Vector2(middle, 122.0), 19, Palette.AMBER if is_member else Palette.PARCHMENT)
-	Glyph.draw(self, Glyph.Kind.DROP, Vector2(18.0, 20.0), 8.0, Palette.WATER.lightened(0.2))
-	draw_string(Lettering.BOLD, Vector2(29.0, 26.0), str(LaneBattle.COSTS[kind]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.PARCHMENT)
+	Lettering.centered(self, Lettering.BOLD, DefenderCatalog.NAMES[kind], Vector2(middle, 122.0), 17, Palette.AMBER if is_member else Palette.PARCHMENT)
+	Glyph.draw(self, Glyph.Kind.DROP, Vector2(16.0, 20.0), 7.0, Palette.WATER.lightened(0.2))
+	draw_string(Lettering.BOLD, Vector2(26.0, 26.0), str(LaneBattle.COSTS[kind]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.PARCHMENT)

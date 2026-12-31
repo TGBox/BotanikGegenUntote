@@ -12,7 +12,7 @@ const NAMES: Dictionary = {
 	Kind.ALLEY: "Igelkegeln",
 }
 const HINTS: Dictionary = {
-	Kind.JOURNEY: "Zwanzig Level vom ersten Riss bis zur Dürrekönigin.",
+	Kind.JOURNEY: "Achtundzwanzig Level vom ersten Riss bis zum Admiral der Tiefe.",
 	Kind.ENDLESS: "Jede Welle ist größer als die davor. Wie lange steht der Hain?",
 	Kind.WANDER: "Zehn Nächte. Nach jeder wählst du eine von drei Gaben und baust so dein Team.",
 	Kind.ALLEY: "Ziele, lass Igel über die Bahn rollen und räume möglichst viele Tote auf einmal ab.",

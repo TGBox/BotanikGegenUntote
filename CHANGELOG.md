@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.5.0
+
+- 2026-12-31 (7943eee): feat(gameplay): add the fourth chapter with tides, new figures and the admiral
+
 ## SemVer v0.4.0
 
-- 2026-12-31 (e313f32): feat(visuals): give every landscape its own scenery, ground and battle effects
+- 2026-12-31 (de6d5fc): feat(visuals): give every landscape its own scenery, ground and battle effects
 
 ## SemVer v0.3.0
 

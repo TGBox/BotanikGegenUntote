@@ -22,6 +22,12 @@ const NAMES: Dictionary = {
 	LaneBattle.DefenderKind.FIREFLY_SWARM: "Glühschwarm",
 	LaneBattle.DefenderKind.ECHO_BAT: "Echofledermaus",
 	LaneBattle.DefenderKind.RESIN_PINE: "Harzkiefer",
+	LaneBattle.DefenderKind.DAM_BEAVER: "Dammbiber",
+	LaneBattle.DefenderKind.MANDRAKE: "Alraune",
+	LaneBattle.DefenderKind.GREY_HERON: "Graureiher",
+	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Feuersalamander",
+	LaneBattle.DefenderKind.SUNDEW: "Sonnentau",
+	LaneBattle.DefenderKind.STAG_BEETLE: "Hirschkäfer",
 }
 const HINTS: Dictionary = {
 	LaneBattle.DefenderKind.THORN_WOLF: "Beißt Gegner auf seinem Feld und den Feldern daneben.",
@@ -42,6 +48,12 @@ const HINTS: Dictionary = {
 	LaneBattle.DefenderKind.FIREFLY_SWARM: "Fliegt in allen Reihen zum schwächsten Gegner, sticht und beleuchtet ihn.",
 	LaneBattle.DefenderKind.ECHO_BAT: "Wiederholt jeden Schuss ihrer Nachbarn mit halber Kraft.",
 	LaneBattle.DefenderKind.RESIN_PINE: "Überzieht sich und alle Nachbarn immer wieder mit schützendem Harz.",
+	LaneBattle.DefenderKind.DAM_BEAVER: "Flickt seinen Damm immer wieder. Dahinter bleibt die Reihe trocken, und Wogen brechen daran.",
+	LaneBattle.DefenderKind.MANDRAKE: "Wer sie ausreißt, bereut es: Ihr Schrei verletzt und betäubt alle Toten ringsum.",
+	LaneBattle.DefenderKind.GREY_HERON: "Stößt auf den stärksten Gegner seiner Reihe herab, mitten durch Schilde, Muscheln und Nebel.",
+	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Spuckt Gift. Es brennt 5 Sekunden weiter, und vergiftete Wunden lassen sich nicht nähen.",
+	LaneBattle.DefenderKind.SUNDEW: "Klebt einen Gegner fest und verdaut ihn. Von ihm bleibt nicht einmal Totenerde übrig.",
+	LaneBattle.DefenderKind.STAG_BEETLE: "Packt den ersten Gegner und wirft ihn vier Felder zurück. Schwere Brocken zwickt er kräftig.",
 }
 const LORE: Dictionary = {
 	LaneBattle.DefenderKind.THORN_WOLF: "Knurrt im Wind. Meint es meistens nicht so.",
@@ -62,4 +74,10 @@ const LORE: Dictionary = {
 	LaneBattle.DefenderKind.FIREFLY_SWARM: "Einhundertvier Lichter, stimmen vor jedem Flug kurz ab.",
 	LaneBattle.DefenderKind.ECHO_BAT: "Hat immer das letzte Wort. Es ist nie ihr eigenes.",
 	LaneBattle.DefenderKind.RESIN_PINE: "Umarmt gern. Danach klebt man eine Woche.",
+	LaneBattle.DefenderKind.DAM_BEAVER: "Baut seit drei Wochen. Fertig ist er, wenn es aufhört zu regnen.",
+	LaneBattle.DefenderKind.MANDRAKE: "Hat bisher jedes Gespräch gewonnen. Es war immer sehr kurz.",
+	LaneBattle.DefenderKind.GREY_HERON: "Steht stundenlang auf einem Bein. Das andere hat er sich für später aufgehoben.",
+	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Wird bei Regen erst richtig munter. Endlich fragt jemand nach ihm.",
+	LaneBattle.DefenderKind.SUNDEW: "Freut sich über jeden Besuch. Besonders über den, der bleibt.",
+	LaneBattle.DefenderKind.STAG_BEETLE: "Hat noch nie einen Streit angefangen. Nur geworfen.",
 }

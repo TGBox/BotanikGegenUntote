@@ -8,14 +8,17 @@ enum DefenderKind {
 	THORN_WOLF, SPORE_CIRCLE, OLD_YEW, OWL_WILLOW, SPRING_NYMPH, GRIM_BADGER,
 	WEAVER_SPIDER, BELL_TOAD, MOON_MOTH, MOSS_BEAR, GHOST_STAG, SEED_BIRCH,
 	PIT_MOLE, DEW_SNAIL, HORSE_CHESTNUT, FIREFLY_SWARM, ECHO_BAT, RESIN_PINE,
+	DAM_BEAVER, MANDRAKE, GREY_HERON, FIRE_SALAMANDER, SUNDEW, STAG_BEETLE,
 }
 enum EnemyKind {
 	BONE_SERVANT, BELL_RINGER, GRAVE_LADY,
 	WISP, GRAVE_BEETLE, CANDLE_MONK, WAILING_WIDOW, FERRYMAN, PEAT_COLOSSUS, HOLLOW_KING,
 	MIRROR_KNIGHT, DROUGHT_GARDENER, TWIN_SHADE, FOG_BEARER, BONE_STITCHER,
 	BONE_PIPER, DROUGHT_QUEEN,
+	SHELL_SERVANT, NET_FISHER, BEACHCOMBER, LIGHTHOUSE_KEEPER, JELLY_BRIDE,
+	ANCHOR_HAULER, DEEP_ADMIRAL,
 }
-enum ProjectileKind { OWL, CLOD, CHESTNUT }
+enum ProjectileKind { OWL, CLOD, CHESTNUT, VENOM }
 enum Outcome { RUNNING, WON, LOST }
 
 const LANE_COUNT: int = 4
@@ -44,6 +47,12 @@ const COSTS: Dictionary = {
 	DefenderKind.FIREFLY_SWARM: 90,
 	DefenderKind.ECHO_BAT: 60,
 	DefenderKind.RESIN_PINE: 70,
+	DefenderKind.DAM_BEAVER: 80,
+	DefenderKind.MANDRAKE: 50,
+	DefenderKind.GREY_HERON: 100,
+	DefenderKind.FIRE_SALAMANDER: 80,
+	DefenderKind.SUNDEW: 80,
+	DefenderKind.STAG_BEETLE: 90,
 }
 const DEFENDER_HEALTH: Dictionary = {
 	DefenderKind.THORN_WOLF: 90.0,
@@ -64,6 +73,12 @@ const DEFENDER_HEALTH: Dictionary = {
 	DefenderKind.FIREFLY_SWARM: 40.0,
 	DefenderKind.ECHO_BAT: 35.0,
 	DefenderKind.RESIN_PINE: 90.0,
+	DefenderKind.DAM_BEAVER: 110.0,
+	DefenderKind.MANDRAKE: 30.0,
+	DefenderKind.GREY_HERON: 70.0,
+	DefenderKind.FIRE_SALAMANDER: 60.0,
+	DefenderKind.SUNDEW: 80.0,
+	DefenderKind.STAG_BEETLE: 120.0,
 }
 
 const WOLF_REACH: float = 1.0
@@ -157,6 +172,49 @@ const RESIN_REACH: int = 1
 const RESIN_INTERVAL: float = 9.0
 const RESIN_STRENGTH: float = 30.0
 
+## The beaver mends its dam, which also keeps water out of everything behind it.
+const DAM_INTERVAL: float = 10.0
+const DAM_STRENGTH: float = 50.0
+
+## The mandrake screams once, when it is pulled out of the ground.
+const SCREAM_LANE_REACH: int = 1
+const SCREAM_RANGE: float = 1.6
+const SCREAM_DAMAGE: float = 70.0
+const SCREAM_DAZE: float = 4.0
+
+const HERON_RANGE: float = 4.0
+const HERON_INTERVAL: float = 4.0
+const HERON_DAMAGE: float = 75.0
+const HERON_SPEED: float = 9.0
+const HERON_RETURN_SPEED: float = 5.0
+## The heron stops this far in front of its prey.
+const HERON_DISTANCE: float = 0.7
+
+const SALAMANDER_RANGE: float = 5.0
+const SALAMANDER_INTERVAL: float = 3.0
+const VENOM_SPEED: float = 7.0
+const VENOM_HIT_DAMAGE: float = 10.0
+const VENOM_SPLASH: float = 1.0
+const VENOM_DAMAGE: float = 8.0
+const VENOM_TIME: float = 5.0
+
+const SUNDEW_REACH: float = 1.4
+const SUNDEW_DAMAGE: float = 16.0
+## Digesting a meal takes a while.
+const SUNDEW_REST: float = 3.5
+
+const BEETLE_REACH: float = 0.9
+const BEETLE_INTERVAL: float = 8.0
+const BEETLE_THROW: float = 4.0
+const BEETLE_DAMAGE: float = 40.0
+## Whoever is too heavy to be thrown is pinched instead.
+const BEETLE_PINCH: float = 80.0
+const FLIGHT_SPEED: float = 7.0
+
+## High tide carries the dead and slows down defenders that stand in it.
+const TIDE_SPEED_FACTOR: float = 1.3
+const TIDE_HASTE_FACTOR: float = 0.6
+
 ## Defenders on a spring recover on their own.
 const SPRING_HEALING: float = 4.0
 ## Withered ground recovers by itself after this time.
@@ -180,6 +238,13 @@ const ENEMY_HEALTH: Dictionary = {
 	EnemyKind.BONE_STITCHER: 100.0,
 	EnemyKind.BONE_PIPER: 85.0,
 	EnemyKind.DROUGHT_QUEEN: 1500.0,
+	EnemyKind.SHELL_SERVANT: 85.0,
+	EnemyKind.NET_FISHER: 100.0,
+	EnemyKind.BEACHCOMBER: 85.0,
+	EnemyKind.LIGHTHOUSE_KEEPER: 120.0,
+	EnemyKind.JELLY_BRIDE: 120.0,
+	EnemyKind.ANCHOR_HAULER: 260.0,
+	EnemyKind.DEEP_ADMIRAL: 1080.0,
 }
 const ENEMY_SPEED: Dictionary = {
 	EnemyKind.BONE_SERVANT: 0.45,
@@ -199,6 +264,13 @@ const ENEMY_SPEED: Dictionary = {
 	EnemyKind.BONE_STITCHER: 0.32,
 	EnemyKind.BONE_PIPER: 0.4,
 	EnemyKind.DROUGHT_QUEEN: 0.12,
+	EnemyKind.SHELL_SERVANT: 0.42,
+	EnemyKind.NET_FISHER: 0.34,
+	EnemyKind.BEACHCOMBER: 0.5,
+	EnemyKind.LIGHTHOUSE_KEEPER: 0.3,
+	EnemyKind.JELLY_BRIDE: 0.35,
+	EnemyKind.ANCHOR_HAULER: 0.28,
+	EnemyKind.DEEP_ADMIRAL: 0.12,
 }
 const ENEMY_DAMAGE: Dictionary = {
 	EnemyKind.BONE_SERVANT: 9.0,
@@ -218,6 +290,13 @@ const ENEMY_DAMAGE: Dictionary = {
 	EnemyKind.BONE_STITCHER: 5.0,
 	EnemyKind.BONE_PIPER: 5.0,
 	EnemyKind.DROUGHT_QUEEN: 40.0,
+	EnemyKind.SHELL_SERVANT: 10.0,
+	EnemyKind.NET_FISHER: 6.0,
+	EnemyKind.BEACHCOMBER: 7.0,
+	EnemyKind.LIGHTHOUSE_KEEPER: 6.0,
+	EnemyKind.JELLY_BRIDE: 9.0,
+	EnemyKind.ANCHOR_HAULER: 14.0,
+	EnemyKind.DEEP_ADMIRAL: 40.0,
 }
 const RISEN_HEALTH: float = 40.0
 const BELL_INTERVAL: float = 7.0
@@ -270,14 +349,47 @@ const QUEEN_INTERVAL: float = 9.0
 const QUEEN_TILES: int = 3
 const QUEEN_HEALING_PER_TILE: float = 0.8
 
+const SHELL_STRENGTH: float = 40.0
+## The shells close again after this time without a hit.
+const SHELL_REST: float = 4.0
+
+const NET_INTERVAL: float = 9.0
+const NET_RANGE: float = 3.5
+const NET_TIME: float = 3.5
+
+const LOOT_INTERVAL: float = 5.0
+const LOOT: int = 10
+const MAX_LOOT: int = 60
+
+const BEAM_INTERVAL: float = 4.0
+const BEAM_RANGE: float = 6.0
+const BEAM_HASTE_FACTOR: float = 0.5
+
+## Damage per second for everyone who fights the bride at close range.
+const JELLY_STING: float = 12.0
+
+const ANCHOR_WINDUP: float = 1.2
+const ANCHOR_DAMAGE: float = 110.0
+const UNBURDENED_SPEED_FACTOR: float = 1.6
+
+const ADMIRAL_INTERVAL: float = 11.0
+const STORM_REACH: int = 6
+const STORM_TIME: float = 8.0
+## Shares of his health at which the admiral calls for a boarding party.
+const BOARDING_SHARES: Array[float] = [0.66, 0.33]
+const SURGE_WARNING: float = 1.6
+const SURGE_SPEED: float = 5.0
+const SURGE_DAMAGE: float = 30.0
+
 ## Too heavy to be held by roots.
-const HEAVY_KINDS: Array[EnemyKind] = [EnemyKind.PEAT_COLOSSUS, EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN]
-const BOSS_KINDS: Array[EnemyKind] = [EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN]
+const HEAVY_KINDS: Array[EnemyKind] = [EnemyKind.PEAT_COLOSSUS, EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN, EnemyKind.DEEP_ADMIRAL]
+const BOSS_KINDS: Array[EnemyKind] = [EnemyKind.HOLLOW_KING, EnemyKind.DROUGHT_QUEEN, EnemyKind.DEEP_ADMIRAL]
 ## Life rings lost in a breakthrough, 1 for all others.
 const RINGS_LOST: Dictionary = {
 	EnemyKind.PEAT_COLOSSUS: 2,
 	EnemyKind.HOLLOW_KING: MAX_LIFE_RINGS,
 	EnemyKind.DROUGHT_QUEEN: MAX_LIFE_RINGS,
+	EnemyKind.DEEP_ADMIRAL: MAX_LIFE_RINGS,
 }
 
 const LANE_CHANGE_SPEED: float = 3.0
@@ -301,10 +413,14 @@ class Defender extends RefCounted:
 	var shot_timer: float = 0.0
 	## Seconds until a frightened defender acts again.
 	var stun_time: float = 0.0
+	## A net and not fear keeps this defender from acting.
+	var is_netted: bool = false
 	## Soil eaten by a moss bear.
 	var growths: int = 0
 	var seeds: int = 0
-	## A charging stag runs through everything and cannot be bitten.
+	## What a heron or a sundew is after, or null.
+	var prey: Enemy = null
+	## A charging stag or heron cannot be bitten.
 	var is_charging: bool = false
 	var trampled: Array[Enemy] = []
 	## Absorbs damage before health is lost.
@@ -339,6 +455,23 @@ class Enemy extends RefCounted:
 	var is_lit: bool = false
 	var is_guarded: bool = false
 	var is_hidden: bool = false
+	## Seconds until an enemy recovers from a scream.
+	var daze_time: float = 0.0
+	## Venom keeps burning and keeps wounds open.
+	var venom_time: float = 0.0
+	## Tiles that a thrown enemy still flies.
+	var flight_left: float = 0.0
+	## Seconds since the last hit.
+	var unhurt_time: float = 0.0
+	## Sap taken by a beachcomber. It comes back when she falls.
+	var loot: int = 0
+	## Lane in the light of a lighthouse keeper.
+	var beam_lane: int = 0
+	var has_anchor: bool = false
+	## Commands that an admiral has given to the sea.
+	var sea_calls: int = 0
+	## How often an admiral has called for a boarding party.
+	var boardings: int = 0
 	## Seconds until a trapped enemy climbs out of a pit.
 	var trapped_time: float = 0.0
 	## Shots the mirror still throws back.
@@ -359,6 +492,12 @@ class Enemy extends RefCounted:
 		var absorbed: float = minf(shield, amount)
 		shield -= absorbed
 		health -= amount - absorbed
+		unhurt_time = 0.0
+
+	## Goes past shells and shields.
+	func pierce(base_amount: float) -> void:
+		health -= base_amount * damage_factor
+		unhurt_time = 0.0
 
 
 class GraveSoil extends RefCounted:
@@ -387,6 +526,15 @@ class Projectile extends RefCounted:
 	var struck: Array[Enemy] = []
 
 
+## A single wave that rolls through one lane.
+class Surge extends RefCounted:
+	var lane: int
+	var position: float = SPAWN_POSITION
+	## Seconds until the wave starts to roll.
+	var delay: float = SURGE_WARNING
+	var struck: Array[Defender] = []
+
+
 class PendingSpawn extends RefCounted:
 	var time: float
 	var kind: EnemyKind
@@ -402,6 +550,8 @@ var enemies: Array[Enemy] = []
 var soils: Array[GraveSoil] = []
 var projectiles: Array[Projectile] = []
 var withered: Array[WitheredTile] = []
+var surges: Array[Surge] = []
+var tide: Tide = Tide.new()
 ## Springs are stored as Vector2i(tile, lane).
 var springs: Array[Vector2i] = []
 
@@ -446,6 +596,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for enemy: Enemy in enemies:
 			enemy.twin = null
+		for defender: Defender in defenders:
+			defender.prey = null
 
 
 ## Creates a battle from an entry of LevelCatalog.LEVELS.
@@ -459,6 +611,7 @@ static func from_level(level: Dictionary, random_seed: int) -> LaneBattle:
 		battle.add_soil(grave.y, grave.x)
 	battle.is_endless = level.get("endless", false)
 	battle.springs.assign(level.get("springs", []))
+	battle.tide = Tide.from_data(level.get("tide", {}))
 	for dry_tile: Vector2i in level.get("withered", []):
 		battle.wither(dry_tile.y, dry_tile.x)
 	return battle
@@ -605,10 +758,12 @@ func step(delta: float) -> void:
 	if is_endless:
 		_continue_endless()
 	_spawn_due_enemies()
+	tide.step(delta)
 	_update_auras()
 	_update_defenders(delta)
 	_update_projectiles(delta)
 	_update_enemies(delta)
+	_update_surges(delta)
 	_remove_fallen()
 	_update_soils(delta)
 	_update_ground(delta)
@@ -625,6 +780,9 @@ func spawn_enemy(kind: EnemyKind, lane: int, position: float) -> Enemy:
 	enemy.health = float(ENEMY_HEALTH[kind])
 	enemy.max_health = enemy.health
 	enemy.mirror = MIRROR_STRENGTH if kind == EnemyKind.MIRROR_KNIGHT else 0
+	enemy.shield = SHELL_STRENGTH if kind == EnemyKind.SHELL_SERVANT else 0.0
+	enemy.has_anchor = kind == EnemyKind.ANCHOR_HAULER
+	enemy.beam_lane = lane
 	enemies.append(enemy)
 	return enemy
 
@@ -715,7 +873,8 @@ func spawn_twins(lane: int, position: float) -> void:
 ## Light, candles and webs only work while their source is standing and awake.
 func _update_auras() -> void:
 	for enemy: Enemy in enemies:
-		enemy.speed_factor = 1.0
+		var swims: bool = is_flooded(enemy.lane, enemy.position) and not BOSS_KINDS.has(enemy.kind)
+		enemy.speed_factor = TIDE_SPEED_FACTOR if swims else 1.0
 		enemy.is_lit = false
 		enemy.is_guarded = false
 		enemy.is_hidden = false
@@ -793,6 +952,7 @@ func _update_defenders(delta: float) -> void:
 	for defender: Defender in defenders:
 		if defender.stun_time > 0.0:
 			defender.stun_time = maxf(defender.stun_time - delta, 0.0)
+			defender.is_netted = defender.is_netted and defender.stun_time > 0.0
 			continue
 		if springs.has(Vector2i(defender.tile, defender.lane)):
 			defender.health = minf(defender.health + SPRING_HEALING * delta, defender.max_health)
@@ -803,11 +963,42 @@ func _update_defenders(delta: float) -> void:
 func _haste(defender: Defender) -> float:
 	if defender.kind == DefenderKind.OLD_YEW:
 		return 1.0
+	var pace: float = haste_factor
+	if is_flooded(defender.lane, float(defender.tile)):
+		pace *= TIDE_HASTE_FACTOR
+	if is_glared(defender):
+		pace *= BEAM_HASTE_FACTOR
 	for snail: Defender in defenders:
 		var is_near: bool = absi(snail.lane - defender.lane) <= 1 and absi(snail.tile - defender.tile) <= 1
 		if snail.kind == DefenderKind.DEW_SNAIL and snail != defender and is_near and snail.stun_time <= 0.0:
-			return SNAIL_HASTE * haste_factor
-	return haste_factor
+			return SNAIL_HASTE * pace
+	return pace
+
+
+## A dam keeps the water away from its own tile and everything behind it.
+func is_flooded(lane: int, position: float) -> bool:
+	if not tide.covers(position):
+		return false
+	for beaver: Defender in defenders:
+		if beaver.kind == DefenderKind.DAM_BEAVER and beaver.lane == lane and beaver.position >= position:
+			return false
+	return true
+
+
+## The light of a lighthouse keeper falls on one lane after the other.
+func is_glared(defender: Defender) -> bool:
+	for keeper: Enemy in enemies:
+		if keeper.kind != EnemyKind.LIGHTHOUSE_KEEPER or keeper.beam_lane != defender.lane or keeper.daze_time > 0.0:
+			continue
+		var distance: float = keeper.position - defender.position
+		if distance >= 0.0 and distance <= BEAM_RANGE:
+			return true
+	return false
+
+
+## Heavy enemies cannot be held, thrown or pushed very far.
+static func is_heavy(enemy: Enemy) -> bool:
+	return enemy.has_anchor or HEAVY_KINDS.has(enemy.kind)
 
 
 func _act(defender: Defender, delta: float) -> void:
@@ -844,6 +1035,16 @@ func _act(defender: Defender, delta: float) -> void:
 			defender.shot_timer = maxf(defender.shot_timer - delta, 0.0)
 		DefenderKind.RESIN_PINE:
 			DefenderAbilities.drip_resin(self, defender, delta)
+		DefenderKind.DAM_BEAVER:
+			DefenderAbilities.mend_dam(defender, delta)
+		DefenderKind.GREY_HERON:
+			DefenderAbilities.spear(self, defender, delta)
+		DefenderKind.FIRE_SALAMANDER:
+			DefenderAbilities.spit_venom(self, defender, delta)
+		DefenderKind.SUNDEW:
+			DefenderAbilities.digest(self, defender, delta)
+		DefenderKind.STAG_BEETLE:
+			DefenderAbilities.throw_back(self, defender, delta)
 
 
 func find_target(shooter: Defender, lane_reach: int, tile_range: float) -> Enemy:
@@ -927,6 +1128,10 @@ func _strike(projectile: Projectile) -> bool:
 		projectile.source.take_damage(projectile.damage * MIRROR_DAMAGE_FACTOR)
 		return false
 	struck.take_damage(projectile.damage)
+	if projectile.kind == ProjectileKind.VENOM:
+		struck.venom_time = VENOM_TIME
+		for enemy: Enemy in comrades_near(struck, 0, VENOM_SPLASH):
+			enemy.venom_time = VENOM_TIME
 	projectile.struck.append(struck)
 	if projectile.bounces <= 0:
 		return false
@@ -948,8 +1153,18 @@ func _update_enemies(delta: float) -> void:
 			continue
 		enemy.push_immunity = maxf(enemy.push_immunity - delta, 0.0)
 		enemy.visible_lane = move_toward(enemy.visible_lane, float(enemy.lane), LANE_CHANGE_SPEED * delta)
-		if enemy.trapped_time > 0.0:
+		enemy.unhurt_time += delta
+		if enemy.venom_time > 0.0:
+			enemy.venom_time = maxf(enemy.venom_time - delta, 0.0)
+			enemy.take_damage(VENOM_DAMAGE * delta)
+		if enemy.flight_left > 0.0:
+			var way: float = minf(FLIGHT_SPEED * delta, enemy.flight_left)
+			enemy.flight_left -= way
+			enemy.position = minf(enemy.position + way, SPAWN_POSITION)
+			continue
+		if enemy.trapped_time > 0.0 or enemy.daze_time > 0.0:
 			enemy.trapped_time = maxf(enemy.trapped_time - delta, 0.0)
+			enemy.daze_time = maxf(enemy.daze_time - delta, 0.0)
 			continue
 		match enemy.kind:
 			EnemyKind.BELL_RINGER:
@@ -972,11 +1187,60 @@ func _update_enemies(delta: float) -> void:
 				EnemyAbilities.stitch(self, enemy, delta)
 			EnemyKind.DROUGHT_QUEEN:
 				EnemyAbilities.spread_drought(self, enemy, delta)
+			EnemyKind.SHELL_SERVANT:
+				EnemyAbilities.close_shells(enemy)
+			EnemyKind.NET_FISHER:
+				EnemyAbilities.throw_net(self, enemy, delta)
+			EnemyKind.BEACHCOMBER:
+				EnemyAbilities.steal_sap(self, enemy, delta)
+			EnemyKind.LIGHTHOUSE_KEEPER:
+				EnemyAbilities.turn_light(enemy, delta)
+			EnemyKind.DEEP_ADMIRAL:
+				EnemyAbilities.command_sea(self, enemy, delta)
 		var target: Defender = _find_blocking_defender(enemy)
-		if target != null:
+		if target != null and enemy.has_anchor:
+			EnemyAbilities.swing_anchor(enemy, target, delta)
+		elif target != null:
 			target.take_damage(float(ENEMY_DAMAGE[enemy.kind]) * delta)
 		elif enemy.held_by == null:
-			enemy.position -= float(ENEMY_SPEED[enemy.kind]) * enemy.speed_factor * walking_pace * delta
+			enemy.position -= _speed_of(enemy) * enemy.speed_factor * walking_pace * delta
+
+
+## Without its anchor a hauler suddenly gets on much faster.
+static func _speed_of(enemy: Enemy) -> float:
+	var is_unburdened: bool = enemy.kind == EnemyKind.ANCHOR_HAULER and not enemy.has_anchor
+	return float(ENEMY_SPEED[enemy.kind]) * (UNBURDENED_SPEED_FACTOR if is_unburdened else 1.0)
+
+
+## Waves strike every defender on their way until a dam breaks them.
+func _update_surges(delta: float) -> void:
+	var rolling: Array[Surge] = []
+	for surge: Surge in surges:
+		surge.delay = maxf(surge.delay - delta, 0.0)
+		if surge.delay > 0.0:
+			rolling.append(surge)
+			continue
+		surge.position -= SURGE_SPEED * delta
+		if not _is_broken(surge) and surge.position > HEART_POSITION:
+			rolling.append(surge)
+	surges = rolling
+
+
+func _is_broken(surge: Surge) -> bool:
+	for defender: Defender in defenders:
+		if defender.lane != surge.lane or defender.position < surge.position or defender.is_charging or surge.struck.has(defender):
+			continue
+		surge.struck.append(defender)
+		defender.take_damage(SURGE_DAMAGE)
+		if defender.kind == DefenderKind.DAM_BEAVER:
+			return true
+	return false
+
+
+func send_surge(lane: int) -> void:
+	var surge: Surge = Surge.new()
+	surge.lane = lane
+	surges.append(surge)
 
 
 func raise_servant(soil: GraveSoil) -> void:
@@ -1005,6 +1269,8 @@ func _remove_fallen() -> void:
 	for defender: Defender in defenders:
 		if defender.health > 0.0 or _regrow(defender):
 			standing_defenders.append(defender)
+		elif defender.kind == DefenderKind.MANDRAKE:
+			DefenderAbilities.scream(self, defender)
 	defenders = standing_defenders
 
 	# Fallen ferrymen add their passengers, so the list is rebuilt first.
@@ -1032,6 +1298,10 @@ func _leave_remains(enemy: Enemy) -> void:
 	if enemy.twin != null and enemy.twin.health > 0.0:
 		return
 	enemy.twin = null
+	sap += enemy.loot
+	# A sundew leaves nothing over.
+	if enemy.held_by != null and enemy.held_by.kind == DefenderKind.SUNDEW:
+		return
 	if enemy.leaves_soil:
 		add_soil(enemy.lane, tile)
 	for _index: int in range(enemy.carried_soil):
@@ -1048,7 +1318,8 @@ func _leave_remains(enemy: Enemy) -> void:
 func _update_soils(delta: float) -> void:
 	var remaining: Array[GraveSoil] = []
 	for soil: GraveSoil in soils:
-		soil.age += delta
+		if not is_flooded(soil.lane, float(soil.tile)):
+			soil.age += delta
 		if soil.compost_progress >= 1.0:
 			sap += compost_sap
 			_revive_next_to(soil)
@@ -1070,6 +1341,8 @@ func _update_ground(delta: float) -> void:
 	var remaining: Array[WitheredTile] = []
 	for dry_tile: WitheredTile in withered:
 		dry_tile.age += delta
+		if is_flooded(dry_tile.lane, float(dry_tile.tile)):
+			dry_tile.revival = 1.0
 		if dry_tile.revival < 1.0 and dry_tile.age < WITHER_TIME:
 			remaining.append(dry_tile)
 	withered = remaining
