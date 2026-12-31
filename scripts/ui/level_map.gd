@@ -9,12 +9,15 @@ const FIRST_STOP_X: float = 250.0
 const LAST_STOP_X: float = 1070.0
 const STOP_HEIGHTS: Array[float] = [400.0, 285.0, 195.0, 295.0]
 const HEART_PLACE: Vector2 = Vector2(84.0, 510.0)
+const GATE_PLACE: Vector2 = Vector2(1208.0, 508.0)
 const ENEMY_PLACE: Vector2 = Vector2(438.0, 672.0)
 
 var _progress: Progress = Progress.current
 var _chapter: int = 0
 var _stops: Array[LevelStop] = []
 
+@onready var _backdrop: ForestBackdrop = $Backdrop
+@onready var _fireflies: Fireflies = $Fireflies
 @onready var _title_label: Label = $TitleLabel
 @onready var _name_label: Label = $NameLabel
 @onready var _story_label: Label = $StoryLabel
@@ -71,18 +74,11 @@ func _draw_root(from: Vector2, to: Vector2, tint: Color) -> void:
 	draw_polyline(Transform2D(0.0, Vector2(0.0, -2.0)) * points, tint, 6.0, true)
 
 
-## The gate to the next chapter glows between two stone pillars.
+## The gate to the next chapter glows from within.
 func _draw_gate() -> void:
-	var stone: Color = Palette.HOOD.darkened(0.45)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(1158.0, 510.0), Vector2(1158.0, 372.0), Vector2(1212.0, 306.0), Vector2(1266.0, 372.0), Vector2(1266.0, 510.0),
-	]), stone)
-	for halo: int in range(3):
-		var inset: float = halo * 8.0
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(1174.0 + inset, 510.0), Vector2(1174.0 + inset, 384.0 + inset), Vector2(1212.0, 338.0 + inset * 1.6),
-			Vector2(1250.0 - inset, 384.0 + inset), Vector2(1250.0 - inset, 510.0),
-		]), Palette.GROUND.lerp(Palette.VIOLET, 0.18 + halo * 0.2))
+	SceneryArt.glow(self, GATE_PLACE + Vector2(0.0, -80.0), Vector2(150.0, 170.0), Color(Palette.VIOLET, 0.4))
+	SceneryArt.gate(self, GATE_PLACE, 1.75, Color.WHITE)
+	SceneryArt.glow(self, GATE_PLACE + Vector2(0.0, -56.0), Vector2(40.0, 72.0), Color(Palette.VIOLET.lightened(0.15), 0.9))
 
 
 func _draw_new_enemy() -> void:
@@ -105,6 +101,8 @@ func _turn_page(step: int) -> void:
 func _show_chapter(chapter: int) -> void:
 	_chapter = clampi(chapter, 0, LevelCatalog.CHAPTERS.size() - 1)
 	_title_label.text = LevelCatalog.CHAPTERS[_chapter]["name"]
+	_backdrop.set_mood(Landscape.chapter_light(_chapter), true, Landscape.of_chapter(_chapter))
+	_fireflies.set_mood(Landscape.chapter_light(_chapter), Landscape.of_chapter(_chapter))
 	_previous_page_button.visible = _chapter > 0
 	_next_page_button.visible = _chapter < LevelCatalog.CHAPTERS.size() - 1
 	for stop: LevelStop in _stops:

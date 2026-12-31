@@ -1,52 +1,81 @@
 class_name ForestFloor
 extends Node2D
 
-## The lanes with leaves, roots and stones, and the crypt. Painted only once.
+## The lanes with plants, roots and relics, and the grave gates. Painted once.
+
+const GROUND_SHADER: Shader = preload("res://assets/shaders/ground.gdshader")
+const AREA: Rect2 = Rect2(0.0, 190.0, 1280.0, 426.0)
+## The ground is painted into a picture at this scale to stay sharp.
+const PICTURE_SCALE: float = 2.0
+const GATE_X: float = 1244.0
+
+var landscape: Landscape.Kind = Landscape.Kind.FOREST
+
+var _ground: Polygon2D = Polygon2D.new()
+var _picture: SubViewport = SubViewport.new()
+
+
+func _ready() -> void:
+	var material_of_ground: ShaderMaterial = ShaderMaterial.new()
+	material_of_ground.shader = GROUND_SHADER
+	material_of_ground.set_shader_parameter("origin", BattleField.LANE_ORIGIN)
+	material_of_ground.set_shader_parameter("tile_size", BattleField.TILE_SIZE)
+	_ground.material = material_of_ground
+	_ground.polygon = [AREA.position, Vector2(AREA.end.x, AREA.position.y), AREA.end, Vector2(AREA.position.x, AREA.end.y)]
+	# Painting once spares weak graphics chips the shader in every frame.
+	_picture.size = Vector2i(AREA.size * PICTURE_SCALE)
+	_picture.disable_3d = true
+	_picture.canvas_transform = Transform2D(0.0, Vector2.ONE * PICTURE_SCALE, 0.0, -AREA.position * PICTURE_SCALE)
+	_picture.add_child(_ground)
+	add_child(_picture)
+	set_mood(Palette.AMBER, landscape)
+
+
+func set_mood(light: Color, new_landscape: Landscape.Kind) -> void:
+	landscape = new_landscape
+	var look: Dictionary = Landscape.LOOKS[landscape]
+	var shader: ShaderMaterial = _ground.material
+	for tone: String in ["light_tile", "dark_tile", "earth", "dead", "wetness"]:
+		shader.set_shader_parameter(tone, look[tone])
+	shader.set_shader_parameter("glow", light)
+	_picture.render_target_update_mode = SubViewport.UPDATE_ONCE
+	queue_redraw()
 
 
 func _draw() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = 23
+	random.seed = 23 + landscape
+	draw_texture_rect(_picture.get_texture(), AREA, false)
+	_draw_yard()
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		for tile: int in range(LaneBattle.TILE_COUNT):
-			_draw_tile(Rect2(BattleField.LANE_ORIGIN + Vector2(tile, lane) * BattleField.TILE_SIZE, BattleField.TILE_SIZE), (tile + lane) % 2 == 0, random)
-		_draw_gate(BattleField.LANE_ORIGIN.y + lane * BattleField.TILE_SIZE.y)
+			_draw_plants(lane, tile, random)
+	for lane: int in range(LaneBattle.LANE_COUNT):
+		var foot: float = BattleField.LANE_ORIGIN.y + (lane + 1.0) * BattleField.TILE_SIZE.y
+		SceneryArt.glow(self, Vector2(GATE_X - 40.0, foot - 12.0), Vector2(70.0, 26.0), Color(0.0, 0.0, 0.0, 0.5))
+		SceneryArt.gate(self, Vector2(GATE_X, foot - 3.0), 0.97, Color(0.8, 0.8, 0.84))
 
 
-func _draw_tile(area: Rect2, is_dark: bool, random: RandomNumberGenerator) -> void:
-	draw_rect(area, Palette.FLOOR if is_dark else Palette.FLOOR_LIGHT)
-	for _patch: int in range(2):
-		var center: Vector2 = _random_point(area, 24.0, random)
-		var outline: PackedVector2Array = PackedVector2Array()
-		for corner: int in range(6):
-			outline.append(center + Vector2.from_angle(corner * TAU / 6.0) * random.randf_range(9.0, 21.0) * Vector2(1.0, 0.55))
-		draw_colored_polygon(PaperBrush.smooth(outline), Color(Palette.MOSS, random.randf_range(0.12, 0.3)))
-	for _leaf: int in range(4):
-		var center: Vector2 = _random_point(area, 9.0, random)
-		var direction: Vector2 = Vector2.from_angle(random.randf_range(0.0, TAU)) * random.randf_range(3.0, 6.0)
-		var side: Vector2 = direction.orthogonal() * 0.45
-		var tint: Color = Palette.ROOT.lerp(Palette.MOSS, random.randf())
-		draw_colored_polygon([center - direction, center + side, center + direction, center - side], Color(tint, 0.45))
-	if random.randf() < 0.35:
-		var stone: Vector2 = _random_point(area, 14.0, random)
-		draw_circle(stone + Vector2(1.5, 2.0), 5.0, Color(0.0, 0.0, 0.0, 0.3))
-		draw_circle(stone, 4.5, Palette.FUR.darkened(0.35))
+## The heart tree warms the ground and reaches for the lanes.
+func _draw_yard() -> void:
+	SceneryArt.glow(self, BattleField.HEART_PLACE + Vector2(0.0, -20.0), Vector2(230.0, 130.0), Color(Palette.AMBER, 0.2))
+	var tint: Color = Color(0.72, 0.7, 0.72)
+	SceneryArt.ground(self, &"root_a", Vector2(140.0, 582.0), Vector2(0.95, 0.9), tint)
+	SceneryArt.ground(self, &"root_b", Vector2(132.0, 540.0), Vector2(0.95, -0.8), tint)
+	for plant: Array in [[&"fern", 28.0, 470.0, 1.3], [&"tuft_c", 168.0, 470.0, 1.0], [&"stone_moss", 182.0, 330.0, 1.0], [&"fern", 186.0, 390.0, 1.0], [&"tuft_a", 24.0, 380.0, 1.1], [&"shrooms", 176.0, 520.0, 1.0]]:
+		SceneryArt.ground(self, plant[0], Vector2(plant[1], plant[2]), Vector2.ONE * float(plant[3]), Color(0.75, 0.75, 0.75))
 
 
-func _draw_gate(top: float) -> void:
-	var stone: Color = Color("2f2939")
-	draw_rect(Rect2(1210.0, top, 70.0, BattleField.TILE_SIZE.y), Palette.GROUND)
-	for row: int in range(5):
-		for column: int in range(2):
-			var shift: float = -10.0 if row % 2 == 1 else 0.0
-			var block: Rect2 = Rect2(1211.0 + column * 36.0 + shift, top + row * 21.0, 34.0, 19.0)
-			draw_rect(block.intersection(Rect2(1210.0, top, 70.0, 104.0)), stone.lightened(0.05 * ((row + column) % 3)))
-	draw_colored_polygon(PaperBrush.smooth([
-		Vector2(1224.0, top + 98.0), Vector2(1223.0, top + 48.0), Vector2(1248.0, top + 14.0),
-		Vector2(1273.0, top + 48.0), Vector2(1272.0, top + 98.0),
-	]), Palette.GROUND.darkened(0.3))
-
-
-func _random_point(area: Rect2, margin: float, random: RandomNumberGenerator) -> Vector2:
-	var inner: Rect2 = area.grow(-margin)
-	return inner.position + Vector2(random.randf(), random.randf()) * inner.size
+## Plants keep to the borders of a tile, where no figure covers them.
+func _draw_plants(lane: int, tile: int, random: RandomNumberGenerator) -> void:
+	var look: Dictionary = Landscape.LOOKS[landscape]
+	var corner: Vector2 = BattleField.LANE_ORIGIN + Vector2(tile, lane) * BattleField.TILE_SIZE
+	for spot: Vector2 in [Vector2(0.14, 0.2), Vector2(0.84, 0.3), Vector2(0.5, 0.12), Vector2(0.1, 0.74), Vector2(0.9, 0.9)]:
+		if random.randf() < 0.52:
+			continue
+		var is_dead: bool = random.randf() < smoothstep(5.0, 9.0, tile + spot.x)
+		var parts: Array = look["relics"] if is_dead else look["plants"]
+		var place: Vector2 = corner + (spot + Vector2(random.randf_range(-0.09, 0.09), random.randf_range(-0.06, 0.06))) * BattleField.TILE_SIZE
+		var size: float = random.randf_range(0.75, 1.05)
+		var side: float = -1.0 if random.randf() < 0.5 else 1.0
+		SceneryArt.ground(self, parts[random.randi_range(0, parts.size() - 1)], place, Vector2(side * size, size), Color(0.74, 0.74, 0.76, 0.92))

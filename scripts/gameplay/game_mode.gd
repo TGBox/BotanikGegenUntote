@@ -27,6 +27,7 @@ const RECORD_TEXTS: Dictionary = {
 const BATTLES: Dictionary = {
 	Kind.ENDLESS: {
 		"light": Color("8a7fd0"),
+		"landscape": Landscape.Kind.GRAVEYARD,
 		"has_moon": true,
 		"start_sap": 260,
 		"heart_interval": 2.0,
