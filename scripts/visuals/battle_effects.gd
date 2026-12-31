@@ -6,6 +6,9 @@ extends Node2D
 const LIFETIME: float = 0.9
 const HIT_TIME: float = 0.16
 const APPEAR_TIME: float = 0.35
+## Steady bites make a figure flinch lightly at this rhythm.
+const FLINCH_TIME: float = 0.95
+const FLINCH_STRENGTH: float = 0.4
 
 
 class Burst extends RefCounted:
@@ -21,10 +24,21 @@ class Seen extends RefCounted:
 	var age: float = 0.0
 	var health: float = 0.0
 	var hit_age: float = 99.0
+	var flinch_timer: float = FLINCH_TIME * 0.5
 	var place: Vector2
 	var color: Color
+	var motion: FigureMotion = FigureMotion.new()
 
 
+## A figure that is still falling over after it left the battle.
+class Fallen extends RefCounted:
+	var unit: RefCounted
+	var lane: int
+	var place: Vector2
+	var motion: FigureMotion
+
+
+var fallen: Array[Fallen] = []
 ## How long ago the heart tree was struck.
 var heart_hit_age: float = 99.0
 
@@ -38,6 +52,7 @@ func watch(battle: LaneBattle) -> void:
 	_battle = battle
 	_seen.clear()
 	_bursts.clear()
+	fallen.clear()
 	_life_rings = battle.life_rings
 	heart_hit_age = 99.0
 
@@ -59,7 +74,12 @@ func _process(delta: float) -> void:
 	for thing: RefCounted in _seen:
 		if not present.has(thing):
 			_burst_for(thing, _seen[thing])
+			_let_fall(thing, _seen[thing])
 	_seen = present
+	for figure: Fallen in fallen:
+		figure.motion.time += delta
+		figure.motion.fall += delta
+	fallen = fallen.filter(func(figure: Fallen) -> bool: return figure.motion.fall < FigureMotion.FALL_TIME)
 	for burst: Burst in _bursts:
 		burst.age += delta
 	_bursts = _bursts.filter(func(burst: Burst) -> bool: return burst.age < LIFETIME)
@@ -80,14 +100,29 @@ func hit_flash(thing: RefCounted) -> float:
 	return 0.0 if seen == null else maxf(1.0 - seen.hit_age / HIT_TIME, 0.0)
 
 
+## Returns null for something that has only just appeared.
+func motion_of(thing: RefCounted) -> FigureMotion:
+	var seen: Seen = _seen.get(thing)
+	return null if seen == null else seen.motion
+
+
 func _track(present: Dictionary, thing: RefCounted, health: float, place: Vector2, color: Color, delta: float) -> void:
 	var seen: Seen = _seen.get(thing)
 	if seen == null:
 		seen = Seen.new()
 		seen.health = health
+		# Neighbours of the same kind do not move in step.
+		seen.motion.time = fposmod(place.x * 0.031 + place.y * 0.047, 20.0)
 	# Only sudden damage flashes, steady bites show in the health bar.
 	if seen.health - health > 8.0:
 		seen.hit_age = 0.0
+		seen.motion.hurt(1.0)
+		seen.flinch_timer = FLINCH_TIME
+	elif health < seen.health:
+		seen.flinch_timer -= delta
+		if seen.flinch_timer <= 0.0:
+			seen.flinch_timer = FLINCH_TIME
+			seen.motion.hurt(FLINCH_STRENGTH)
 	elif health - seen.health > 8.0:
 		_burst_upwards(place, color)
 	seen.age += delta
@@ -96,6 +131,22 @@ func _track(present: Dictionary, thing: RefCounted, health: float, place: Vector
 	seen.place = place
 	seen.color = color
 	present[thing] = seen
+
+
+## Only the defeated fall. Whoever was dug up or broke through just leaves.
+func _let_fall(thing: RefCounted, seen: Seen) -> void:
+	var defender: LaneBattle.Defender = thing as LaneBattle.Defender
+	var enemy: LaneBattle.Enemy = thing as LaneBattle.Enemy
+	var is_defeated: bool = (defender != null and defender.health <= 0.0) or (enemy != null and enemy.health <= 0.0)
+	if not is_defeated:
+		return
+	var figure: Fallen = Fallen.new()
+	figure.unit = thing
+	figure.lane = defender.lane if defender != null else enemy.lane
+	figure.place = seen.place
+	figure.motion = seen.motion
+	figure.motion.fall = 0.0
+	fallen.append(figure)
 
 
 ## Shows sudden growth, such as a fed bear or a regrown neighbour.

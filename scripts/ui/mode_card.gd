@@ -67,7 +67,7 @@ func _draw_horde() -> void:
 	for index: int in range(6):
 		var enemy: LaneBattle.Enemy = EnemyFigure.model(LaneBattle.EnemyKind.BONE_SERVANT if index % 3 != 1 else LaneBattle.EnemyKind.BELL_RINGER)
 		enemy.position = -_time * 0.25 + index * 0.3
-		EnemyFigure.draw(self, enemy, Vector2(318.0 - index * 44.0, 176.0 + index * 1.5), Vector2.ONE * (0.55 + index * 0.1), _time + index * 0.7, 0.0, 0.0)
+		EnemyFigure.draw(self, enemy, Vector2(318.0 - index * 44.0, 176.0 + index * 1.5), Vector2.ONE * (0.55 + index * 0.1), _time + index * 0.7)
 
 
 func _draw_gifts() -> void:
@@ -91,7 +91,7 @@ func _draw_alley() -> void:
 			place += Vector2(hit_time * 90.0, -170.0 * hit_time + 260.0 * hit_time * hit_time)
 			brush_scale *= maxf(1.0 - hit_time * 1.4, 0.0)
 		if brush_scale.x > 0.05 and place.x < 326.0:
-			EnemyFigure.draw(self, EnemyFigure.model(LaneBattle.EnemyKind.BONE_SERVANT), place, brush_scale, _time, 0.0, 0.0)
+			EnemyFigure.draw(self, EnemyFigure.model(LaneBattle.EnemyKind.BONE_SERVANT), place, brush_scale, _time)
 	var x: float = 48.0 + travel * 330.0
 	if x < 326.0:
 		RollerFigure.draw(self, HedgehogAlley.RollerKind.HEDGEHOG, Vector2(x, 158.0), 0.85, x * 0.045, _time)

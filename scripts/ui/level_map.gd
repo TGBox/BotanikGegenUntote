@@ -8,6 +8,7 @@ const MODES_SCENE: String = "res://scenes/mode_select.tscn"
 const FIRST_STOP_X: float = 250.0
 const LAST_STOP_X: float = 1070.0
 const STOP_HEIGHTS: Array[float] = [400.0, 285.0, 195.0, 295.0]
+const HEART_PLACE: Vector2 = Vector2(84.0, 510.0)
 const ENEMY_PLACE: Vector2 = Vector2(438.0, 672.0)
 
 var _progress: Progress = Progress.current
@@ -45,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if _chapter == 0:
-		_draw_heart_tree()
+		HeartTreeFigure.draw(self, HEART_PLACE, 1.0, LaneBattle.MAX_LIFE_RINGS, 99.0, 0.55)
 	if _chapter < LevelCatalog.CHAPTERS.size() - 1:
 		_draw_gate()
 	var first: int = LevelCatalog.CHAPTERS[_chapter]["first"]
@@ -70,12 +71,6 @@ func _draw_root(from: Vector2, to: Vector2, tint: Color) -> void:
 	draw_polyline(Transform2D(0.0, Vector2(0.0, -2.0)) * points, tint, 6.0, true)
 
 
-func _draw_heart_tree() -> void:
-	draw_rect(Rect2(76.0, 400.0, 28.0, 110.0), Palette.BARK.lightened(0.15))
-	for crown: Vector3 in [Vector3(56.0, 380.0, 40.0), Vector3(124.0, 380.0, 42.0), Vector3(90.0, 335.0, 48.0)]:
-		draw_circle(Vector2(crown.x, crown.y), crown.z, Palette.MOSS)
-
-
 ## The gate to the next chapter glows between two stone pillars.
 func _draw_gate() -> void:
 	var stone: Color = Palette.HOOD.darkened(0.45)
@@ -93,7 +88,7 @@ func _draw_gate() -> void:
 func _draw_new_enemy() -> void:
 	var fresh: Array[LaneBattle.EnemyKind] = LevelCatalog.new_enemies(_progress.selected_level)
 	if not fresh.is_empty():
-		EnemyFigure.draw(self, EnemyFigure.model(fresh[0]), ENEMY_PLACE, Vector2.ONE * 0.75, 1.0, 0.0, 0.0)
+		EnemyFigure.draw(self, EnemyFigure.model(fresh[0]), ENEMY_PLACE, Vector2.ONE * 0.75, 1.0)
 
 
 func _stop_place(index: int) -> Vector2:

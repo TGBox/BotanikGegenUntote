@@ -12,27 +12,23 @@ const FIGURE_SCALE: float = 0.85
 const HEAVY_SCALE: float = 1.2
 const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
 const LANE_ORIGIN: Vector2 = Vector2(210.0, 190.0)
+const HEART_PLACE: Vector2 = Vector2(99.0, 606.0)
 
-## Crowns of the heart tree as x, y and scale.
-const HEART_CROWNS: Array[Vector3] = [Vector3(-44.0, -338.0, 0.95), Vector3(46.0, -342.0, 0.95), Vector3(0.0, -400.0, 1.1)]
-
-static var HEART_TRUNK: PackedVector2Array = PaperBrush.smooth([
-	Vector2(-88.0, 6.0), Vector2(-44.0, -40.0), Vector2(-32.0, -150.0), Vector2(-40.0, -318.0),
-	Vector2(0.0, -300.0), Vector2(40.0, -318.0), Vector2(32.0, -150.0), Vector2(46.0, -40.0),
-	Vector2(90.0, 6.0), Vector2(30.0, -6.0), Vector2(0.0, 8.0), Vector2(-30.0, -6.0),
-])
-static var HEART_LEAVES: PackedVector2Array = PaperBrush.smooth([
-	Vector2(-54.0, 6.0), Vector2(-46.0, -30.0), Vector2(-14.0, -50.0), Vector2(24.0, -48.0),
-	Vector2(54.0, -20.0), Vector2(52.0, 18.0), Vector2(20.0, 36.0), Vector2(-24.0, 36.0),
-])
-static var MOUND: PackedVector2Array = PaperBrush.smooth([
-	Vector2(-37.0, 7.0), Vector2(-26.0, -7.0), Vector2(-8.0, -17.0), Vector2(10.0, -15.0),
-	Vector2(28.0, -6.0), Vector2(38.0, 7.0), Vector2(0.0, 11.0),
-])
-static var CLOD: PackedVector2Array = PaperBrush.smooth([
-	Vector2(-11.0, 2.0), Vector2(-6.0, -10.0), Vector2(5.0, -9.0), Vector2(11.0, 0.0),
-	Vector2(6.0, 10.0), Vector2(-5.0, 9.0),
-])
+const BITING_KINDS: Array[LaneBattle.DefenderKind] = [LaneBattle.DefenderKind.THORN_WOLF, LaneBattle.DefenderKind.MOSS_BEAR]
+const SHOT_INTERVALS: Dictionary = {
+	LaneBattle.DefenderKind.OWL_WILLOW: LaneBattle.WILLOW_INTERVAL,
+	LaneBattle.DefenderKind.GRIM_BADGER: LaneBattle.BADGER_INTERVAL,
+	LaneBattle.DefenderKind.BELL_TOAD: LaneBattle.TOAD_INTERVAL,
+	LaneBattle.DefenderKind.HORSE_CHESTNUT: LaneBattle.CHESTNUT_INTERVAL,
+	LaneBattle.DefenderKind.RESIN_PINE: LaneBattle.RESIN_INTERVAL,
+}
+const ABILITY_INTERVALS: Dictionary = {
+	LaneBattle.EnemyKind.WISP: LaneBattle.WISP_INTERVAL,
+	LaneBattle.EnemyKind.WAILING_WIDOW: LaneBattle.WAIL_INTERVAL,
+	LaneBattle.EnemyKind.HOLLOW_KING: LaneBattle.KING_INTERVAL,
+	LaneBattle.EnemyKind.DROUGHT_GARDENER: LaneBattle.GARDENER_INTERVAL,
+	LaneBattle.EnemyKind.DROUGHT_QUEEN: LaneBattle.QUEEN_INTERVAL,
+}
 
 var battle: LaneBattle = null
 var selected_kind: LaneBattle.DefenderKind = LaneBattle.DefenderKind.THORN_WOLF
@@ -55,7 +51,48 @@ func show_battle(new_battle: LaneBattle) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_hovered_tile = tile_from_point(get_local_mouse_position())
+	if battle != null:
+		_advance_puppets(delta)
 	queue_redraw()
+
+
+## Puppets remember their movement and turn the rules into poses.
+func _advance_puppets(delta: float) -> void:
+	for defender: LaneBattle.Defender in battle.defenders:
+		var motion: FigureMotion = _effects.motion_of(defender)
+		if motion == null:
+			continue
+		var action: float = _defender_action(defender)
+		var is_attacking: bool = action > 0.0 and BITING_KINDS.has(defender.kind)
+		motion.advance(delta, is_attacking, PuppetCatalog.defender(defender.kind).attack_time, defender.position, _prey_side(defender))
+		motion.work(delta, action, _defender_charge(defender))
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		var motion: FigureMotion = _effects.motion_of(enemy)
+		if motion == null:
+			continue
+		motion.advance(delta, _is_biting(enemy), PuppetCatalog.enemy(enemy.kind).attack_time, enemy.position)
+		motion.work(delta, 0.0, _enemy_charge(enemy))
+
+
+## Share of the time until the next shot that has passed.
+func _defender_charge(defender: LaneBattle.Defender) -> float:
+	if defender.kind == LaneBattle.DefenderKind.GHOST_STAG:
+		return 1.0 - defender.shot_timer / LaneBattle.STAG_INTERVAL
+	if not SHOT_INTERVALS.has(defender.kind):
+		return 0.0
+	return FigureMotion.READY_CHARGE if defender.shot_timer <= 0.0 else 1.0 - defender.shot_timer / float(SHOT_INTERVALS[defender.kind])
+
+
+func _enemy_charge(enemy: LaneBattle.Enemy) -> float:
+	match enemy.kind:
+		LaneBattle.EnemyKind.BELL_RINGER:
+			return enemy.bell_timer / LaneBattle.BELL_INTERVAL
+		LaneBattle.EnemyKind.TWIN_SHADE:
+			return enemy.twin_timer / LaneBattle.TWIN_RETURN_TIME
+	if not ABILITY_INTERVALS.has(enemy.kind):
+		return 0.0
+	var charge: float = enemy.ability_timer / float(ABILITY_INTERVALS[enemy.kind])
+	return FigureMotion.READY_CHARGE if charge >= 1.0 else charge
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,7 +138,7 @@ static func ground_point(lane: float, lane_position: float) -> Vector2:
 func _draw() -> void:
 	if battle == null:
 		return
-	_draw_heart_tree()
+	HeartTreeFigure.draw(self, HEART_PLACE, _time, battle.life_rings, _effects.heart_hit_age)
 	_draw_gate_glow()
 	_draw_hover()
 	_draw_ground()
@@ -112,27 +149,28 @@ func _draw() -> void:
 		_draw_lane_figures(lane)
 	for projectile: LaneBattle.Projectile in battle.projectiles:
 		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
-		if projectile.kind == LaneBattle.ProjectileKind.CHESTNUT:
-			_draw_chestnut(center)
-		elif projectile.kind == LaneBattle.ProjectileKind.CLOD:
-			draw_set_transform(center, _time * 9.0)
-			draw_colored_polygon(CLOD, Palette.SOIL.lightened(0.2))
-			draw_circle(Vector2(-3.0, -3.0), 3.5, Palette.VIOLET)
-			draw_set_transform(Vector2.ZERO)
-		else:
-			_draw_owl(center)
+		match projectile.kind:
+			LaneBattle.ProjectileKind.CHESTNUT:
+				PropFigure.draw_chestnut(self, center, _time)
+			LaneBattle.ProjectileKind.CLOD:
+				PropFigure.draw_clod(self, center, _time)
+			_:
+				PropFigure.draw_owl(self, center, _time)
 	_draw_air()
 
 
 ## Lanes are drawn from back to front so that tall figures overlap correctly.
 func _draw_lane_figures(lane: int) -> void:
+	for figure: BattleEffects.Fallen in _effects.fallen:
+		if figure.lane == lane:
+			_draw_fallen(figure)
 	for defender: LaneBattle.Defender in battle.defenders:
 		if defender.lane != lane:
 			continue
 		var base: Vector2 = ground_point(lane, defender.position)
 		DefenderFigure.draw(
-			self, defender.kind, base, _grown_scale(defender) * (1.0 + 0.08 * defender.growths), _time + defender.tile * 0.7 + lane * 1.3,
-			_defender_action(defender), 1.0, _effects.hit_flash(defender)
+			self, defender.kind, base, _grown_scale(defender) * _size_of(defender), _time,
+			0.0, 1.0, _effects.hit_flash(defender), _effects.motion_of(defender)
 		)
 		_draw_health(base, defender.health / defender.max_health, Palette.THORN)
 		if battle.can_regret(defender):
@@ -152,10 +190,26 @@ func _draw_lane_figures(lane: int) -> void:
 		if enemy.held_by != null:
 			_draw_roots(ground_point(lane, enemy.held_by.position), base)
 		EnemyFigure.draw(
-			self, enemy, base, _grown_scale(enemy) * (HEAVY_SCALE if LaneBattle.HEAVY_KINDS.has(enemy.kind) else 1.0), _time + enemy.position * 0.2,
-			1.0 if _is_biting(enemy) else 0.0, _effects.hit_flash(enemy)
+			self, enemy, base, _grown_scale(enemy) * _size_of(enemy), _time,
+			_effects.hit_flash(enemy), _effects.motion_of(enemy)
 		)
 		_draw_health(base, enemy.health / enemy.max_health, Palette.VIOLET)
+
+
+func _draw_fallen(figure: BattleEffects.Fallen) -> void:
+	var figure_scale: Vector2 = Vector2.ONE * FIGURE_SCALE * _size_of(figure.unit)
+	if figure.unit is LaneBattle.Defender:
+		var defender: LaneBattle.Defender = figure.unit as LaneBattle.Defender
+		DefenderFigure.draw(self, defender.kind, figure.place, figure_scale, _time, 0.0, 1.0, 0.0, figure.motion)
+	else:
+		EnemyFigure.draw(self, figure.unit as LaneBattle.Enemy, figure.place, figure_scale, _time, 0.0, figure.motion)
+
+
+## Fed bears grow, and the heaviest enemies tower above all others.
+static func _size_of(unit: RefCounted) -> float:
+	if unit is LaneBattle.Defender:
+		return 1.0 + 0.08 * (unit as LaneBattle.Defender).growths
+	return HEAVY_SCALE if LaneBattle.HEAVY_KINDS.has((unit as LaneBattle.Enemy).kind) else 1.0
 
 
 ## Marks a purchase that can still be taken back for its full price.
@@ -258,11 +312,6 @@ func _draw_air() -> void:
 			draw_circle(center + offset, 2.6, Palette.AMBER.lightened(0.35))
 
 
-func _draw_chestnut(center: Vector2) -> void:
-	draw_circle(center, 9.0, Palette.ROOT.darkened(0.1))
-	draw_circle(center + Vector2.from_angle(_time * 10.0) * 4.0, 4.0, Palette.BONE)
-
-
 func _draw_glow(center: Vector2, radius: Vector2, color: Color) -> void:
 	draw_set_transform(center, 0.0, Vector2(1.0, radius.y / radius.x))
 	draw_circle(Vector2.ZERO, radius.x, color)
@@ -362,6 +411,14 @@ func _is_biting(enemy: LaneBattle.Enemy) -> bool:
 	return false
 
 
+## 1 when the prey in biting contact stands ahead, -1 when it stands behind.
+func _prey_side(defender: LaneBattle.Defender) -> float:
+	for enemy: LaneBattle.Enemy in battle.enemies:
+		if enemy.lane == defender.lane and absf(enemy.position - defender.position) <= LaneBattle.CONTACT_RANGE:
+			return 1.0 if enemy.position >= defender.position else -1.0
+	return 1.0
+
+
 func _draw_hover() -> void:
 	if _hovered_tile == NO_TILE or not is_interactive:
 		return
@@ -414,32 +471,6 @@ func _draw_reach(lane_reach: int, tile_reach: int) -> void:
 	draw_rect(Rect2(LANE_ORIGIN + Vector2(area.position) * TILE_SIZE, Vector2(area.size) * TILE_SIZE), Palette.AMBER, false, 2.0)
 
 
-## The rings glow like embers. A breakthrough shakes the whole tree.
-func _draw_heart_tree() -> void:
-	var shake: float = sin(_time * 50.0) * 7.0 * maxf(1.0 - _effects.heart_hit_age * 2.0, 0.0)
-	var brush: PaperBrush = PaperBrush.new(self)
-	brush.draw_figure(Vector2(99.0 + shake, 606.0), Vector2.ONE, _paint_heart_tree)
-	for ring: int in range(LaneBattle.MAX_LIFE_RINGS):
-		var is_alive: bool = ring < battle.life_rings
-		var glow: float = 0.75 + 0.25 * sin(_time * 2.0 - ring * 0.8)
-		var tint: Color = Color(Palette.AMBER, glow) if is_alive else Color(Palette.BONE, 0.15)
-		draw_arc(Vector2(99.0 + shake, 410.0), 9.0 + ring * 9.0, 0.0, TAU, 40, tint, 5.0, true)
-
-
-func _paint_heart_tree(brush: PaperBrush) -> void:
-	brush.paper(HEART_TRUNK, Palette.BARK)
-	for groove: float in [-26.0, 24.0]:
-		brush.detail_stroke([Vector2(groove * 1.7, -20.0), Vector2(groove, -130.0), Vector2(groove * 0.9, -290.0)], 3.0, Palette.BARK.lightened(0.12))
-	for index: int in range(HEART_CROWNS.size()):
-		var crown: Vector3 = HEART_CROWNS[index]
-		var sway: float = sin(_time * 0.8 + index)
-		brush.part(Vector2(crown.x + sway * 3.0, crown.y), sway * 0.03, Vector2.ONE * crown.z)
-		brush.paper(HEART_LEAVES, Palette.MOSS.darkened(0.2).lightened(index * 0.06))
-		for leaf: int in range(6):
-			var place: Vector2 = Vector2.from_angle(leaf * 1.05 + index) * (12.0 + leaf * 4.0)
-			brush.detail_dot(place, 2.5, Palette.THORN)
-
-
 func _draw_gate_glow() -> void:
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		var center: Vector2 = LANE_ORIGIN + Vector2(1038.0, lane * TILE_SIZE.y + 66.0)
@@ -448,33 +479,12 @@ func _draw_gate_glow() -> void:
 			draw_circle(center, 24.0 - halo * 5.0, Color(Palette.VIOLET, 0.12 + 0.1 * pulse))
 
 
-## The mound cracks open and glows shortly before the dead rise.
 func _draw_soil(soil: LaneBattle.GraveSoil) -> void:
 	var base: Vector2 = ground_point(soil.lane, soil.tile) + Vector2(0.0, 6.0)
 	var danger: float = clampf(soil.age / LaneBattle.SOIL_RISE_TIME, 0.0, 1.0)
-	var tremble: float = sin(_time * 40.0) * 2.0 * maxf(danger - 0.75, 0.0) * 4.0
-	var growth: float = minf(_effects.appearance(soil), 1.0)
-	draw_set_transform(base + Vector2(tremble, 0.0), 0.0, Vector2.ONE * growth)
-	draw_circle(Vector2(0.0, -4.0), 34.0, Color(Palette.VIOLET, 0.18 * danger))
-	draw_colored_polygon(MOUND, Palette.SOIL.lerp(Palette.VIOLET, danger * 0.5))
-	for crack: Vector2 in [Vector2(-14.0, -5.0), Vector2(2.0, -10.0), Vector2(16.0, -4.0)]:
-		draw_line(crack, crack + Vector2(5.0, 8.0), Color(Palette.VIOLET.lightened(0.5), danger), 2.0, true)
-	draw_set_transform(Vector2.ZERO)
+	PropFigure.draw_mound(self, base, minf(_effects.appearance(soil), 1.0), danger, _time + soil.tile)
 	if soil.compost_progress > 0.0:
 		draw_arc(base, 26.0, -PI / 2.0, -PI / 2.0 + TAU * soil.compost_progress, 32, Palette.AMBER, 4.0, true)
-
-
-func _draw_owl(center: Vector2) -> void:
-	var flap: float = sin(_time * 18.0) * 11.0
-	draw_circle(center, 17.0, Color(Palette.PALE, 0.13))
-	for side: float in [-1.0, 1.0]:
-		draw_colored_polygon([
-			center + Vector2(side * 4.0, -5.0), center + Vector2(side * 23.0, -6.0 - flap),
-			center + Vector2(side * 17.0, 2.0 - flap * 0.5), center + Vector2(side * 5.0, 6.0),
-		], Color(Palette.PALE, 0.85))
-	draw_circle(center, 8.0, Palette.PALE)
-	draw_circle(center + Vector2(2.0, -2.0), 1.8, Palette.GROUND)
-	draw_circle(center + Vector2(6.0, -2.0), 1.8, Palette.GROUND)
 
 
 func _draw_roots(from: Vector2, to: Vector2) -> void:
