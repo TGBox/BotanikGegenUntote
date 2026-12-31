@@ -11,6 +11,7 @@ const WILLOW: LaneBattle.DefenderKind = LaneBattle.DefenderKind.OWL_WILLOW
 const MOTH: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOON_MOTH
 const BEAR: LaneBattle.DefenderKind = LaneBattle.DefenderKind.MOSS_BEAR
 const SWARM: LaneBattle.DefenderKind = LaneBattle.DefenderKind.FIREFLY_SWARM
+const HERON: LaneBattle.DefenderKind = LaneBattle.DefenderKind.GREY_HERON
 
 
 func _assert_true(condition: bool, message: String) -> bool:
@@ -55,6 +56,11 @@ func _create_plan(level_index: int) -> Array[Array]:
 		wishes = wishes.filter(func(entry: Array) -> bool: return entry[0] != WILLOW)
 		wishes.insert(10, [SWARM, 1, 2])
 		wishes.insert(11, [SWARM, 2, 2])
+	# Herons bring down the heavy enemies by the sea and take over from the moths.
+	if unlocked.has(HERON):
+		wishes = wishes.filter(func(entry: Array) -> bool: return entry[0] != MOTH and entry != [WOLF, 1, 3] and entry != [WOLF, 2, 3])
+		for place: Vector2i in [Vector2i(3, 1), Vector2i(3, 2), Vector2i(2, 0), Vector2i(2, 3)]:
+			wishes.insert(12, [HERON, place.y, place.x])
 	return wishes.filter(func(entry: Array) -> bool: return unlocked.has(entry[0]))
 
 
@@ -73,7 +79,8 @@ func test_every_level_can_be_won_with_unlocked_defenders() -> bool:
 		for random_seed: int in range(1, SEEDS + 1):
 			var battle: LaneBattle = _play(LevelCatalog.LEVELS[index], _create_plan(index), random_seed)
 			all_won = all_won and battle.outcome == LaneBattle.Outcome.WON
-			summary += " %d Ringe/%.0f s" % [battle.life_rings, battle.elapsed]
+			var spent: int = battle.roots.filter(func(root: LaneBattle.SleepingRoot) -> bool: return root.is_awake).size()
+			summary += " %d Ringe/%d Wurzeln/%.0f s" % [battle.life_rings, spent, battle.elapsed]
 		print("Balance Level %d:%s" % [index + 1, summary])
 	return _assert_true(all_won, "Every level must be winnable")
 

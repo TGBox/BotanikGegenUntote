@@ -61,6 +61,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0.0, 0.0, SIZE.x, top + 1.0), sky)
 	_draw_gradient(Rect2(0.0, top, SIZE.x, horizon - top), sky, haze.darkened(0.3))
 	_draw_stars(random)
+	if look.has("aurora"):
+		_draw_aurora(look["aurora"])
 	if has_moon:
 		_draw_moon()
 	_draw_clouds(haze, random)
@@ -85,6 +87,27 @@ func _draw_stars(random: RandomNumberGenerator) -> void:
 		var place: Vector2 = Vector2(random.randf() * SIZE.x, random.randf() * horizon * 0.8)
 		var strength: float = random.randf_range(0.12, 0.6) * (0.6 if has_moon else 1.0) * (1.0 - place.y / horizon)
 		draw_circle(place, random.randf_range(0.6, 1.5), Color(Palette.PARCHMENT, strength), true, -1.0, true)
+
+
+## Curtains of light hang in the clear winter sky.
+func _draw_aurora(tint: Color) -> void:
+	for curtain: int in range(3):
+		var color: Color = tint.lerp(Color("a878ff"), curtain * 0.4)
+		var last: Vector2 = Vector2.ZERO
+		var last_height: Vector2 = Vector2.ZERO
+		var last_strength: float = 0.0
+		for step: int in range(81):
+			var x: float = SIZE.x * step / 80.0
+			var foot: Vector2 = Vector2(x, horizon - tree_height * (0.85 + 0.3 * curtain + 0.22 * sin(x * 0.006 + curtain * 2.0) + 0.07 * sin(x * 0.021 + curtain)))
+			var strength: float = (0.22 + 0.17 * sin(x * 0.009 + curtain * 1.7)) * (0.86 + 0.14 * sin(x * 0.05 + curtain))
+			var height: Vector2 = Vector2(0.0, -tree_height * (0.75 + 0.25 * sin(x * 0.017 + curtain)))
+			if step > 0:
+				var hem: Vector2 = Vector2(0.0, tree_height * 0.12)
+				draw_polygon([last, foot, foot + height, last + last_height], [Color(color, last_strength), Color(color, strength), Color(color, 0.0), Color(color, 0.0)])
+				draw_polygon([last, foot, foot + hem, last + hem], [Color(color, last_strength), Color(color, strength), Color(color, 0.0), Color(color, 0.0)])
+			last = foot
+			last_height = height
+			last_strength = strength
 
 
 func _draw_moon() -> void:

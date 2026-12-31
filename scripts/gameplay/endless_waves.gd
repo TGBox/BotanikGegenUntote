@@ -29,6 +29,15 @@ const GUESTS: Dictionary = {
 	LaneBattle.EnemyKind.FOG_BEARER: Vector2i(4, 13),
 	LaneBattle.EnemyKind.BONE_STITCHER: Vector2i(5, 14),
 	LaneBattle.EnemyKind.PEAT_COLOSSUS: Vector2i(10, 15),
+	LaneBattle.EnemyKind.SHELL_SERVANT: Vector2i(3, 16),
+	LaneBattle.EnemyKind.BEACHCOMBER: Vector2i(3, 17),
+	LaneBattle.EnemyKind.NET_FISHER: Vector2i(4, 18),
+	LaneBattle.EnemyKind.JELLY_BRIDE: Vector2i(4, 19),
+	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: Vector2i(5, 21),
+	LaneBattle.EnemyKind.ANCHOR_HAULER: Vector2i(7, 22),
+	LaneBattle.EnemyKind.ICE_SKATER: Vector2i(3, 20),
+	LaneBattle.EnemyKind.FROST_ARCHER: Vector2i(5, 23),
+	LaneBattle.EnemyKind.SNOWMAN: Vector2i(5, 24),
 }
 
 
@@ -38,8 +47,7 @@ static func create(number: int, start: float, random: RandomNumberGenerator, har
 	var budget: int = budget_for(level)
 	var enemies: Dictionary = {}
 	if number % BOSS_EVERY == 0:
-		var is_king: bool = (number / BOSS_EVERY) % 2 == 1
-		enemies[LaneBattle.EnemyKind.HOLLOW_KING if is_king else LaneBattle.EnemyKind.DROUGHT_QUEEN] = 1
+		enemies[LaneBattle.BOSS_KINDS[(number / BOSS_EVERY - 1) % LaneBattle.BOSS_KINDS.size()]] = 1
 		budget = budget / 2
 	elif is_surge(number):
 		budget = int(budget * SURGE_FACTOR)

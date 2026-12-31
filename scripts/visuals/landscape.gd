@@ -3,12 +3,12 @@ extends RefCounted
 
 ## Colours, plants and weather of the places in which battles are fought.
 
-enum Kind { FOREST, MOOR, GRAVEYARD, UNDERWORLD, DROUGHT, HARBOUR }
-enum Weather { FIREFLIES, MOOR_LIGHTS, LEAVES, EMBERS, DUST, RAIN }
+enum Kind { FOREST, MOOR, GRAVEYARD, UNDERWORLD, DROUGHT, HARBOUR, WINTER }
+enum Weather { FIREFLIES, MOOR_LIGHTS, LEAVES, EMBERS, DUST, RAIN, SNOW }
 
 ## Used for all levels that do not name their own landscape.
-const CHAPTERS: Array[Kind] = [Kind.FOREST, Kind.UNDERWORLD, Kind.DROUGHT, Kind.HARBOUR]
-const CHAPTER_LIGHTS: Array[Color] = [Color("f2b04a"), Color("a88ad8"), Color("e8a860"), Color("7fc0c0")]
+const CHAPTERS: Array[Kind] = [Kind.FOREST, Kind.UNDERWORLD, Kind.DROUGHT, Kind.HARBOUR, Kind.WINTER]
+const CHAPTER_LIGHTS: Array[Color] = [Color("f2b04a"), Color("a88ad8"), Color("e8a860"), Color("7fc0c0"), Color("a8c8f0")]
 
 ## far, middle and near list the silhouettes from the horizon to the front.
 ## plants cover the living part of the lanes, relics lie close to the graves.
@@ -66,6 +66,15 @@ const LOOKS: Dictionary = {
 		"plants": [&"kelp", &"shell", &"moor_a", &"plank", &"starfish", &"moor_a", &"stone_moss", &"kelp", &"stone_a"],
 		"relics": [&"bone", &"shell", &"plank", &"skull", &"kelp"],
 		"weather": Weather.RAIN, "mist": 0.6, "wetness": 1.0,
+	},
+	Kind.WINTER: {
+		"sky": Color("0c1730"), "haze": Color("6a86ac"),
+		"light_tile": Color("8ea6ba"), "dark_tile": Color("6f889f"), "earth": Color("5d6a7c"), "dead": Color("454a66"),
+		"far": [&"fir_snow_a", &"fir_snow_b", &"fir_snow_a"], "middle": [&"fir_snow_b", &"bare_c", &"fir_snow_a", &"bare_a"], "near": [&"fir_snow_a", &"fir_snow_b", &"bare_b", &"fir_snow_a", &"grave_b"],
+		"landmarks": [&"ice_crag", &"ice_crag"],
+		"plants": [&"snow_a", &"snow_b", &"frost_a", &"snow_stone", &"frost_b", &"snow_b", &"rose_hips", &"snow_a", &"frost_a", &"twig"],
+		"relics": [&"skull", &"icicle", &"bone", &"snow_b", &"stone_b"],
+		"weather": Weather.SNOW, "mist": 0.45, "wetness": 0.5, "aurora": Color("6ff0c0"), "snow": 0.85,
 	},
 }
 

@@ -19,7 +19,7 @@ const HINTS: Dictionary = {
 	Kind.DEEP_ROOTS: "Alle Verteidiger halten ein Fünftel mehr aus.",
 	Kind.RICH_COMPOST: "Zersetzte Totenerde gibt 5 Lebenssaft mehr.",
 	Kind.SILVER_MOON: "Alle Verteidiger handeln ein Zehntel schneller.",
-	Kind.OLD_BARK: "Der erste Durchbruch kostet keinen Lebensring.",
+	Kind.OLD_BARK: "Nach den Wurzeln kostet noch ein Durchbruch keinen Lebensring.",
 }
 ## Life rings that have to be saved in all levels together.
 const RINGS_NEEDED: Dictionary = {

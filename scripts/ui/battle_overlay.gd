@@ -81,7 +81,19 @@ func _draw_boss(boss: LaneBattle.Enemy) -> void:
 	draw_colored_polygon(PaperStyle.cut(BOSS_AREA.grow(5.0), 5.0, 2.0), Palette.GROUND)
 	var filled: Rect2 = BOSS_AREA
 	filled.size.x *= clampf(boss.health / boss.max_health, 0.0, 1.0)
-	draw_rect(filled, Palette.VIOLET if boss.kind == LaneBattle.EnemyKind.HOLLOW_KING else Palette.MUSHROOM)
+	var tint: Color = Palette.MUSHROOM
+	if boss.kind == LaneBattle.EnemyKind.HOLLOW_KING:
+		tint = Palette.VIOLET
+	elif boss.kind == LaneBattle.EnemyKind.DEEP_ADMIRAL:
+		tint = Palette.WATER
+	elif boss.kind == LaneBattle.EnemyKind.FROST_GIANT:
+		tint = FrostLayer.COLD.darkened(0.2)
+	draw_rect(filled, tint)
+	# His ice lies over the health until it bursts.
+	if boss.has_armour:
+		var armour: Rect2 = BOSS_AREA
+		armour.size = Vector2(BOSS_AREA.size.x * clampf(boss.shield / LaneBattle.GIANT_ARMOUR, 0.0, 1.0), 5.0)
+		draw_rect(armour, Color.WHITE)
 
 
 func _draw_banner() -> void:

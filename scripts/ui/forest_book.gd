@@ -3,7 +3,7 @@ extends Control
 ## The forest book describes all defenders and every enemy met so far.
 
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
-const ENTRY_SIZE: Vector2 = Vector2(100.0, 100.0)
+const ENTRY_SIZE: Vector2 = Vector2(86.0, 100.0)
 const PORTRAIT_PLACE: Vector2 = Vector2(975.0, 372.0)
 const PORTRAIT_SCALE: float = 2.0
 const BOSS_SCALE: float = 1.6

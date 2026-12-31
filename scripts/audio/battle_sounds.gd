@@ -4,6 +4,10 @@ extends Node
 ## Listens to a battle by comparing it with the previous frame.
 
 const BITE_INTERVAL: float = 0.42
+const CHARGE_SOUNDS: Dictionary = {
+	LaneBattle.DefenderKind.GREY_HERON: "swoop",
+	LaneBattle.DefenderKind.LYNX: "pounce",
+}
 
 var _battle: LaneBattle = null
 var _wave: int = 0
@@ -17,6 +21,14 @@ var _soils: Dictionary = {}
 var _projectiles: Dictionary = {}
 var _withered: Dictionary = {}
 var _bite_timer: float = 0.0
+var _is_sea_rising: bool = false
+var _surges: int = 0
+var _is_cold_coming: bool = false
+var _icicles: int = 0
+var _hails: int = 0
+## Snowmen without a body and giants without their ice.
+var _broken: int = 0
+var _awake_roots: int = 0
 
 
 func watch(battle: LaneBattle) -> void:
@@ -29,6 +41,13 @@ func watch(battle: LaneBattle) -> void:
 	_soils.clear()
 	_projectiles.clear()
 	_withered.clear()
+	_is_sea_rising = false
+	_surges = 0
+	_is_cold_coming = false
+	_icicles = 0
+	_hails = 0
+	_broken = 0
+	_awake_roots = 0
 
 
 func _process(delta: float) -> void:
@@ -40,6 +59,8 @@ func _process(delta: float) -> void:
 	_check_soils()
 	_check_projectiles()
 	_check_ground()
+	_check_sea()
+	_check_frost()
 
 
 func _check_battle() -> void:
@@ -47,6 +68,10 @@ func _check_battle() -> void:
 		SoundManager.play_sound("wave", 0.02)
 	if _battle.life_rings < _life_rings:
 		SoundManager.play_sound("heart_hit")
+	var awake_roots: int = _battle.roots.filter(func(root: LaneBattle.SleepingRoot) -> bool: return root.is_awake).size()
+	if awake_roots > _awake_roots:
+		SoundManager.play_sound("roots", 0.03)
+	_awake_roots = awake_roots
 	if _battle.outcome != _outcome:
 		SoundManager.play_sound("win" if _battle.outcome == LaneBattle.Outcome.WON else "lose", 0.0)
 	_wave = _battle.current_wave()
@@ -67,7 +92,7 @@ func _check_defenders(delta: float) -> void:
 		is_biting = is_biting or _is_wolf_biting(defender)
 	for defender: LaneBattle.Defender in _defenders:
 		if not present.has(defender):
-			SoundManager.play_sound("wither" if defender.health <= 0.0 else "dig")
+			SoundManager.play_sound(_farewell(defender))
 	_defenders = present
 	_bite_timer = maxf(_bite_timer - delta, 0.0)
 	if is_biting and _bite_timer <= 0.0 and _battle.outcome == LaneBattle.Outcome.RUNNING:
@@ -77,13 +102,22 @@ func _check_defenders(delta: float) -> void:
 
 func _check_abilities(defender: LaneBattle.Defender, before: Vector4, now: Vector4) -> void:
 	if now.x > before.x:
-		SoundManager.play_sound("wail", 0.03)
+		if not defender.is_frozen:
+			SoundManager.play_sound("net" if defender.is_netted else "wail", 0.03)
 	if defender.kind == LaneBattle.DefenderKind.BELL_TOAD and now.y > before.y:
 		SoundManager.play_sound("toad")
 	if now.z > before.z:
-		SoundManager.play_sound("stag")
+		SoundManager.play_sound(CHARGE_SOUNDS.get(defender.kind, "stag"))
+	if defender.kind == LaneBattle.DefenderKind.STAG_BEETLE and now.y > before.y:
+		SoundManager.play_sound("throw")
 	if now.w < before.w:
 		SoundManager.play_sound("regrow")
+
+
+func _farewell(defender: LaneBattle.Defender) -> String:
+	if defender.health > 0.0:
+		return "dig"
+	return "scream" if defender.kind == LaneBattle.DefenderKind.MANDRAKE else "wither"
 
 
 func _is_wolf_biting(defender: LaneBattle.Defender) -> bool:
@@ -118,6 +152,8 @@ func _check_timers(enemy: LaneBattle.Enemy, before: Vector4) -> void:
 		SoundManager.play_sound("mirror")
 	if enemy.bell_timer < before.x and before.x > LaneBattle.BELL_INTERVAL - 0.2:
 		SoundManager.play_sound("bell", 0.03)
+	if enemy.kind == LaneBattle.EnemyKind.ANCHOR_HAULER and not enemy.has_anchor and before.y > LaneBattle.ANCHOR_WINDUP - 0.2 and enemy.ability_timer <= 0.0:
+		SoundManager.play_sound("clang")
 	if LaneBattle.BOSS_KINDS.has(enemy.kind) and enemy.ability_timer < before.y:
 		SoundManager.play_sound("king", 0.02)
 
@@ -149,8 +185,39 @@ func _check_projectiles() -> void:
 	for projectile: LaneBattle.Projectile in _battle.projectiles:
 		present[projectile] = true
 		if not _projectiles.has(projectile):
-			SoundManager.play_sound("throw" if projectile.kind == LaneBattle.ProjectileKind.CLOD else "owl")
+			match projectile.kind:
+				LaneBattle.ProjectileKind.CLOD:
+					SoundManager.play_sound("throw")
+				LaneBattle.ProjectileKind.VENOM:
+					SoundManager.play_sound("spit")
+				_:
+					SoundManager.play_sound("owl")
 	for projectile: LaneBattle.Projectile in _projectiles:
 		if not present.has(projectile):
 			SoundManager.play_sound("hit")
 	_projectiles = present
+
+
+## The sea roars whenever a tide starts to rise or a wave gets ready.
+func _check_sea() -> void:
+	var is_rising: bool = _battle.tide.edge < Tide.LOW_EDGE
+	if (is_rising and not _is_sea_rising) or _battle.surges.size() > _surges:
+		SoundManager.play_sound("surge", 0.03)
+	_is_sea_rising = is_rising
+	_surges = _battle.surges.size()
+
+
+## Wind announces the cold, and ice bursts whenever something shatters.
+func _check_frost() -> void:
+	var is_coming: bool = _battle.frost.warning() > 0.0
+	if is_coming and not _is_cold_coming:
+		SoundManager.play_sound("freeze", 0.03)
+	_is_cold_coming = is_coming
+	var broken: int = _battle.enemies.filter(func(enemy: LaneBattle.Enemy) -> bool: return enemy.is_head or (enemy.kind == LaneBattle.EnemyKind.FROST_GIANT and not enemy.has_armour)).size()
+	if broken > _broken or _battle.hails.size() < _hails or _battle.icicles.size() < _icicles:
+		SoundManager.play_sound("shatter")
+	if _battle.icicles.size() > _icicles:
+		SoundManager.play_sound("throw")
+	_broken = broken
+	_hails = _battle.hails.size()
+	_icicles = _battle.icicles.size()

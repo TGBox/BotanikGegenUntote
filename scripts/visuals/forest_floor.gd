@@ -37,6 +37,7 @@ func set_mood(light: Color, new_landscape: Landscape.Kind) -> void:
 	var shader: ShaderMaterial = _ground.material
 	for tone: String in ["light_tile", "dark_tile", "earth", "dead", "wetness"]:
 		shader.set_shader_parameter(tone, look[tone])
+	shader.set_shader_parameter("snow", look.get("snow", 0.0))
 	shader.set_shader_parameter("glow", light)
 	_picture.render_target_update_mode = SubViewport.UPDATE_ONCE
 	queue_redraw()

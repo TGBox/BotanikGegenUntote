@@ -23,6 +23,15 @@ const DEFENDERS: Dictionary = {
 	LaneBattle.DefenderKind.FIREFLY_SWARM: preload("firefly_swarm.gd"),
 	LaneBattle.DefenderKind.ECHO_BAT: preload("echo_bat.gd"),
 	LaneBattle.DefenderKind.RESIN_PINE: preload("resin_pine.gd"),
+	LaneBattle.DefenderKind.DAM_BEAVER: preload("dam_beaver.gd"),
+	LaneBattle.DefenderKind.MANDRAKE: preload("mandrake.gd"),
+	LaneBattle.DefenderKind.GREY_HERON: preload("grey_heron.gd"),
+	LaneBattle.DefenderKind.FIRE_SALAMANDER: preload("fire_salamander.gd"),
+	LaneBattle.DefenderKind.SUNDEW: preload("sundew.gd"),
+	LaneBattle.DefenderKind.STAG_BEETLE: preload("stag_beetle.gd"),
+	LaneBattle.DefenderKind.DORMOUSE: preload("dormouse.gd"),
+	LaneBattle.DefenderKind.HOLLY: preload("holly.gd"),
+	LaneBattle.DefenderKind.LYNX: preload("lynx.gd"),
 }
 const ENEMIES: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: preload("bone_servant.gd"),
@@ -42,6 +51,17 @@ const ENEMIES: Dictionary = {
 	LaneBattle.EnemyKind.BONE_STITCHER: preload("bone_stitcher.gd"),
 	LaneBattle.EnemyKind.BONE_PIPER: preload("bone_piper.gd"),
 	LaneBattle.EnemyKind.DROUGHT_QUEEN: preload("drought_queen.gd"),
+	LaneBattle.EnemyKind.SHELL_SERVANT: preload("shell_servant.gd"),
+	LaneBattle.EnemyKind.NET_FISHER: preload("net_fisher.gd"),
+	LaneBattle.EnemyKind.BEACHCOMBER: preload("beachcomber.gd"),
+	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: preload("lighthouse_keeper.gd"),
+	LaneBattle.EnemyKind.JELLY_BRIDE: preload("jelly_bride.gd"),
+	LaneBattle.EnemyKind.ANCHOR_HAULER: preload("anchor_hauler.gd"),
+	LaneBattle.EnemyKind.DEEP_ADMIRAL: preload("deep_admiral.gd"),
+	LaneBattle.EnemyKind.ICE_SKATER: preload("ice_skater.gd"),
+	LaneBattle.EnemyKind.SNOWMAN: preload("snowman.gd"),
+	LaneBattle.EnemyKind.FROST_ARCHER: preload("frost_archer.gd"),
+	LaneBattle.EnemyKind.FROST_GIANT: preload("frost_giant.gd"),
 }
 
 static var _defenders: Dictionary = {}

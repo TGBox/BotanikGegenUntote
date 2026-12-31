@@ -1,8 +1,16 @@
 # Changelog
 
+## SemVer v0.6.0
+
+- 2026-12-31 (d96a33f): feat(gameplay): add sleeping roots and the fifth chapter with frost and ice
+
+## SemVer v0.5.0
+
+- 2026-12-31 (5497ea8): feat(gameplay): add the fourth chapter with tides, new figures and the admiral
+
 ## SemVer v0.4.0
 
-- 2026-12-31 (e313f32): feat(visuals): give every landscape its own scenery, ground and battle effects
+- 2026-12-31 (de6d5fc): feat(visuals): give every landscape its own scenery, ground and battle effects
 
 ## SemVer v0.3.0
 

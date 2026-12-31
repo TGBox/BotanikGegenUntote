@@ -10,6 +10,11 @@ static func model(kind: LaneBattle.EnemyKind) -> LaneBattle.Enemy:
 	var enemy: LaneBattle.Enemy = LaneBattle.Enemy.new()
 	enemy.kind = kind
 	enemy.mirror = LaneBattle.MIRROR_STRENGTH
+	enemy.has_anchor = kind == LaneBattle.EnemyKind.ANCHOR_HAULER
+	enemy.has_armour = kind == LaneBattle.EnemyKind.FROST_GIANT
+	enemy.loot = LaneBattle.LOOT * 2
+	if kind == LaneBattle.EnemyKind.SHELL_SERVANT:
+		enemy.shield = LaneBattle.SHELL_STRENGTH
 	return enemy
 
 

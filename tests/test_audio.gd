@@ -9,6 +9,7 @@ const SOUNDS: Array[String] = [
 	"rise", "bell", "wither", "heart_hit", "wave", "win", "lose",
 	"toad", "stag", "wail", "regrow", "king",
 	"mirror", "dry", "sprout", "pit", "dig",
+	"net", "surge", "spit", "scream", "swoop", "clang",
 ]
 
 
