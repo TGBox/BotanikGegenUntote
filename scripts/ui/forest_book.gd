@@ -45,8 +45,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# The figure stands in front of a moonlit window in the page.
 	draw_colored_polygon(PaperStyle.cut(Rect2(745.0, 124.0, 460.0, 266.0), 12.0, 4.0), Palette.MIST.darkened(0.5))
-	draw_circle(Vector2(975.0, 262.0), 104.0, Color(Palette.PALE, 0.1), true, -1.0, true)
-	draw_circle(Vector2(975.0, 262.0), 80.0, Color(Palette.PALE, 0.12), true, -1.0, true)
+	SceneryArt.glow(self, Vector2(975.0, 262.0), Vector2(225.0, 130.0), Color(Palette.PALE, 0.4))
+	for tree: Vector2 in [Vector2(792.0, 1.0), Vector2(850.0, 0.7), Vector2(1106.0, 0.75), Vector2(1160.0, 1.05)]:
+		SceneryArt.far(self, &"fir_a", Vector2(tree.x, 372.0), Vector2.ONE * tree.y * 1.1, Palette.MIST.darkened(0.3))
+	for tile: int in range(3):
+		SceneryArt.far(self, &"grass_a", Vector2(829.0 + tile * 145.0, 378.0), Vector2(0.94, 1.0), Palette.MOSS)
 	if not _shows_enemies:
 		DefenderFigure.draw(self, _kind, PORTRAIT_PLACE, Vector2.ONE * PORTRAIT_SCALE, _time)
 	elif _known.has(_kind):

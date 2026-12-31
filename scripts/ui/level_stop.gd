@@ -33,8 +33,7 @@ func _draw() -> void:
 	var center: Vector2 = STOP_SIZE / 2.0
 	var radius: float = RADIUS + (4.0 if is_boss else 0.0) + (2.0 if is_hovered() and not disabled else 0.0)
 	if is_selected:
-		for halo: int in range(3):
-			draw_circle(center, radius + 7.0 + halo * 4.0 + 2.0 * sin(_time * 3.0), Color(Palette.AMBER, 0.16))
+		SceneryArt.glow(self, center, Vector2.ONE * (radius * 2.1 + 3.0 * sin(_time * 3.0)), Color(Palette.AMBER, 0.95))
 	var wood: Color = Palette.ROOT if not is_boss else Palette.VIOLET.darkened(0.1)
 	if disabled:
 		wood = Palette.FUR.darkened(0.6)

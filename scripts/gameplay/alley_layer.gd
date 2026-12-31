@@ -95,8 +95,11 @@ func _draw() -> void:
 	for text: Floating in _texts:
 		var share: float = text.age / MESSAGE_TIME
 		if text.is_blast and share < 0.4:
-			for ring: int in range(3):
-				draw_circle(text.place + Vector2(0.0, 30.0), HedgehogAlley.BLAST_RANGE * 100.0 * share * 2.5 * (1.0 - ring * 0.25), Color(Palette.AMBER.lerp(Palette.BERRY, ring * 0.3), 0.3 * (1.0 - share * 2.5)))
+			var spread: float = share * 2.5
+			var center: Vector2 = text.place + Vector2(0.0, 30.0)
+			var reach: Vector2 = Vector2.ONE * HedgehogAlley.BLAST_RANGE * 100.0
+			SceneryArt.glow(self, center, reach * (0.5 + spread), Color(Palette.AMBER, 1.0 - spread))
+			SceneryArt.wave(self, center, reach * spread, Color(Palette.BERRY.lightened(0.3), 1.0 - spread))
 		Lettering.centered(self, Lettering.TITLE, text.text, text.place + Vector2(0.0, -46.0 * share), text.font_size, Color(Palette.AMBER, minf((1.0 - share) * 3.0, 1.0)), 8)
 
 

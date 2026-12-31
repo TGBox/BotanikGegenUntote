@@ -149,6 +149,7 @@ func _draw() -> void:
 		_draw_lane_figures(lane)
 	for projectile: LaneBattle.Projectile in battle.projectiles:
 		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
+		_draw_trail(projectile, center)
 		match projectile.kind:
 			LaneBattle.ProjectileKind.CHESTNUT:
 				PropFigure.draw_chestnut(self, center, _time)
@@ -157,6 +158,17 @@ func _draw() -> void:
 			_:
 				PropFigure.draw_owl(self, center, _time)
 	_draw_air()
+
+
+## Owls leave a trail of light, thrown things a trail of dust.
+func _draw_trail(projectile: LaneBattle.Projectile, center: Vector2) -> void:
+	var direction: float = 1.0 if projectile.target == null or projectile.target.position >= projectile.position else -1.0
+	var is_owl: bool = projectile.kind != LaneBattle.ProjectileKind.CHESTNUT and projectile.kind != LaneBattle.ProjectileKind.CLOD
+	var tint: Color = Color("c8fff4") if is_owl else Palette.ROOT.lightened(0.35)
+	for step: int in range(1, 7):
+		var share: float = 1.0 - step / 7.0
+		var place: Vector2 = center + Vector2(-direction * step * 11.0, sin(_time * 14.0 + step) * 2.5)
+		SceneryArt.glow(self, place, Vector2.ONE * (5.0 + 11.0 * share), Color(tint, 0.5 * share))
 
 
 ## Lanes are drawn from back to front so that tall figures overlap correctly.
@@ -228,8 +240,7 @@ func _draw_auras() -> void:
 		if defender.kind == LaneBattle.DefenderKind.WEAVER_SPIDER:
 			_draw_web(defender)
 		elif defender.kind == LaneBattle.DefenderKind.MOON_MOTH:
-			for halo: int in range(4):
-				_draw_glow(base, Vector2(LaneBattle.MOTH_RANGE * TILE_SIZE.x, 150.0) * (1.0 - halo * 0.2), Color(Palette.PALE, 0.035))
+			SceneryArt.glow(self, base, Vector2(LaneBattle.MOTH_RANGE * TILE_SIZE.x, 160.0), Color(Palette.PALE, 0.26 + 0.04 * sin(_time * 1.5)))
 		elif defender.kind == LaneBattle.DefenderKind.BELL_TOAD:
 			var age: float = LaneBattle.TOAD_INTERVAL - defender.shot_timer
 			for ring: int in range(3):
@@ -239,23 +250,23 @@ func _draw_auras() -> void:
 	for enemy: LaneBattle.Enemy in battle.enemies:
 		var base: Vector2 = ground_point(enemy.visible_lane, enemy.position)
 		if enemy.kind == LaneBattle.EnemyKind.CANDLE_MONK:
-			for halo: int in range(3):
-				_draw_glow(base, Vector2(LaneBattle.CANDLE_RANGE * TILE_SIZE.x, 130.0) * (1.0 - halo * 0.25), Color(Palette.AMBER, 0.05 + 0.01 * sin(_time * 9.0)))
+			SceneryArt.glow(self, base, Vector2(LaneBattle.CANDLE_RANGE * TILE_SIZE.x, 140.0), Color(Palette.AMBER, 0.3 + 0.04 * sin(_time * 9.0) * sin(_time * 5.3)))
 		elif battle.is_king_protected(enemy):
 			for soil: LaneBattle.GraveSoil in battle.soils:
 				var ground: Vector2 = ground_point(soil.lane, soil.tile)
 				var pulse: float = 0.35 + 0.2 * sin(_time * 4.0 + soil.lane)
-				draw_line(ground, base, Color(Palette.VIOLET, pulse), 4.0, true)
+				draw_line(ground, base, Color(Palette.VIOLET, pulse * 0.5), 9.0, true)
+				draw_line(ground, base, Color(Palette.VIOLET.lightened(0.35), pulse), 3.0, true)
 
 
 ## Springs, withered tiles and pits belong to the ground.
 func _draw_ground() -> void:
 	for spring: Vector2i in battle.springs:
 		var center: Vector2 = ground_point(spring.y, spring.x) + Vector2(0.0, -2.0)
-		_draw_glow(center, Vector2(40.0, 15.0), Palette.WATER.darkened(0.35))
+		SceneryArt.ground(self, &"pond", center)
 		for ring: int in range(2):
 			var spread: float = fposmod(_time * 0.4 + ring * 0.5 + spring.x * 0.3, 1.0)
-			_draw_glow(center, Vector2(38.0, 14.0) * spread, Color(Palette.WATER.lightened(0.3), 0.35 * (1.0 - spread)))
+			SceneryArt.wave(self, center, Vector2(33.0, 9.5) * spread, Color(Palette.WATER.lightened(0.6), 0.6 * (1.0 - spread)))
 	for dry_tile: LaneBattle.WitheredTile in battle.withered:
 		_draw_withered(dry_tile)
 	for mole: LaneBattle.Defender in battle.defenders:
@@ -267,22 +278,14 @@ func _draw_ground() -> void:
 
 
 func _draw_pit(center: Vector2) -> void:
-	_draw_glow(center, Vector2(40.0, 15.0), Palette.ROOT.darkened(0.35))
-	_draw_glow(center, Vector2(33.0, 11.0), Palette.GROUND.darkened(0.4))
+	SceneryArt.ground(self, &"pit", center)
 
 
+## The plates of dry earth fade while the ground is being watered again.
 func _draw_withered(dry_tile: LaneBattle.WitheredTile) -> void:
-	var strength: float = 1.0 - dry_tile.revival
-	var corner: Vector2 = LANE_ORIGIN + Vector2(dry_tile.tile, dry_tile.lane) * TILE_SIZE
-	draw_rect(Rect2(corner, TILE_SIZE).grow(-3.0), Color(Palette.ROOT.lerp(Palette.AMBER, 0.25).darkened(0.35), 0.75 * strength))
-	var middle: Vector2 = corner + TILE_SIZE * Vector2(0.45, 0.55)
-	var ink: Color = Color(Palette.GROUND, 0.8 * strength)
-	for crack: int in range(6):
-		var direction: Vector2 = Vector2.from_angle(crack * TAU / 6.0 + dry_tile.tile * 0.7 + dry_tile.lane)
-		var bend: Vector2 = middle + direction * 22.0
-		var end: Vector2 = middle + direction.rotated(0.35) * 42.0
-		draw_polyline([middle, bend, end], ink, 2.5, true)
-		draw_line(bend, bend + direction.rotated(-0.9) * 16.0, ink, 1.8, true)
+	var middle: Vector2 = LANE_ORIGIN + (Vector2(dry_tile.tile, dry_tile.lane) + Vector2(0.5, 0.5)) * TILE_SIZE
+	var side: float = -1.0 if (dry_tile.tile + dry_tile.lane) % 2 == 0 else 1.0
+	SceneryArt.ground(self, &"parched", middle, Vector2(side * 0.98, 0.98), Color(0.82, 0.8, 0.8, 0.95 * (1.0 - dry_tile.revival)))
 
 
 ## Fog, swarms and the bond between twins float above all figures.
@@ -293,8 +296,7 @@ func _draw_air() -> void:
 			for puff: int in range(9):
 				var angle: float = puff * TAU / 9.0 + _time * 0.15
 				var place: Vector2 = Vector2.from_angle(angle) * Vector2(105.0, 75.0) * (0.55 + 0.4 * absf(sin(puff * 2.3)))
-				for layer: int in range(4):
-					draw_circle(base + place + Vector2(0.0, -30.0), 24.0 + layer * 12.0 + 6.0 * sin(_time + puff), Color(Palette.PALE.darkened(0.2), 0.045))
+				SceneryArt.glow(self, base + place + Vector2(0.0, -30.0), Vector2(92.0, 66.0) * (1.0 + 0.1 * sin(_time + puff)), Color(Palette.PALE.darkened(0.15), 0.3))
 		elif enemy.kind == LaneBattle.EnemyKind.DROUGHT_QUEEN:
 			for dry_tile: LaneBattle.WitheredTile in battle.withered:
 				var rise: float = fposmod(_time * 0.5 + dry_tile.tile * 0.37 + dry_tile.lane * 0.21, 1.0)
@@ -306,16 +308,10 @@ func _draw_air() -> void:
 		if lantern.kind != LaneBattle.DefenderKind.FIREFLY_SWARM:
 			continue
 		var center: Vector2 = ground_point(lantern.swarm_place.y, lantern.swarm_place.x) + Vector2(4.0, -34.0)
-		draw_circle(center, 24.0, Color(Palette.AMBER, 0.1))
+		SceneryArt.glow(self, center, Vector2.ONE * 58.0, Color(Palette.AMBER, 0.45))
 		for light: int in range(8):
 			var offset: Vector2 = Vector2(sin(_time * (3.0 + light * 0.4) + light), cos(_time * (2.6 + light * 0.5) + light * 2.0)) * 19.0
 			draw_circle(center + offset, 2.6, Palette.AMBER.lightened(0.35))
-
-
-func _draw_glow(center: Vector2, radius: Vector2, color: Color) -> void:
-	draw_set_transform(center, 0.0, Vector2(1.0, radius.y / radius.x))
-	draw_circle(Vector2.ZERO, radius.x, color)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_web(spider: LaneBattle.Defender) -> void:
@@ -424,11 +420,11 @@ func _draw_hover() -> void:
 		return
 	if is_digging:
 		var is_occupied: bool = hovered_defender() != null
-		draw_rect(Rect2(LANE_ORIGIN + Vector2(_hovered_tile) * TILE_SIZE, TILE_SIZE), Color(Palette.AMBER if is_occupied else Palette.BERRY, 0.3))
+		_draw_marked_area(Rect2i(_hovered_tile, Vector2i.ONE), Palette.AMBER if is_occupied else Palette.BERRY, 0.3)
 		return
 	var allowed: bool = battle.can_place(selected_kind, _hovered_tile.y, _hovered_tile.x)
 	var tint: Color = Palette.AMBER if allowed else Palette.BERRY
-	draw_rect(Rect2(LANE_ORIGIN + Vector2(_hovered_tile) * TILE_SIZE, TILE_SIZE), Color(tint, 0.3))
+	_draw_marked_area(Rect2i(_hovered_tile, Vector2i.ONE), tint, 0.3)
 	match selected_kind:
 		LaneBattle.DefenderKind.SPORE_CIRCLE:
 			_draw_reach(LaneBattle.SPORE_LANE_REACH, LaneBattle.SPORE_TILE_REACH)
@@ -468,15 +464,29 @@ func _draw_reach(lane_reach: int, tile_reach: int) -> void:
 	var field: Rect2i = Rect2i(0, 0, LaneBattle.TILE_COUNT, LaneBattle.LANE_COUNT)
 	var reach: Vector2i = Vector2i(tile_reach, lane_reach)
 	var area: Rect2i = Rect2i(_hovered_tile - reach, reach * 2 + Vector2i.ONE).intersection(field)
-	draw_rect(Rect2(LANE_ORIGIN + Vector2(area.position) * TILE_SIZE, Vector2(area.size) * TILE_SIZE), Palette.AMBER, false, 2.0)
+	_draw_marked_area(area, Palette.AMBER, 0.07)
 
 
+func _draw_marked_area(tiles: Rect2i, tint: Color, strength: float) -> void:
+	var area: Rect2 = Rect2(LANE_ORIGIN + Vector2(tiles.position) * TILE_SIZE, Vector2(tiles.size) * TILE_SIZE).grow(-3.0)
+	var outline: PackedVector2Array = PaperStyle.cut(area, 11.0, 2.0)
+	draw_colored_polygon(outline, Color(tint, strength))
+	outline.append(outline[0])
+	draw_polyline(outline, Color(Palette.GROUND, 0.45), 4.5, true)
+	draw_polyline(outline, Color(tint, 0.9), 2.0, true)
+
+
+## The gates flare up whenever somebody steps out.
 func _draw_gate_glow() -> void:
 	for lane: int in range(LaneBattle.LANE_COUNT):
-		var center: Vector2 = LANE_ORIGIN + Vector2(1038.0, lane * TILE_SIZE.y + 66.0)
+		var center: Vector2 = LANE_ORIGIN + Vector2(1034.0, lane * TILE_SIZE.y + 62.0)
+		var flare: float = _effects.gate_flare(lane)
 		var pulse: float = 0.5 + 0.5 * sin(_time * 1.4 + lane * 1.1)
-		for halo: int in range(4):
-			draw_circle(center, 24.0 - halo * 5.0, Color(Palette.VIOLET, 0.12 + 0.1 * pulse))
+		SceneryArt.glow(self, center + Vector2(-26.0 * flare, 0.0), Vector2(26.0 + 70.0 * flare, 44.0 + 26.0 * flare), Color(Palette.VIOLET, 0.55 + 0.25 * pulse))
+		for ring: int in range(3):
+			var depth: float = fposmod(_time * 0.22 + ring / 3.0 + lane * 0.17, 1.0)
+			SceneryArt.wave(self, center, Vector2(19.0, 33.0) * (1.0 - depth), Color(Palette.VIOLET.lightened(0.35 + 0.4 * flare), 0.6 * sin(depth * PI)))
+		SceneryArt.glow(self, center, Vector2(9.0, 15.0), Color(Palette.PALE, 0.35 + 0.65 * flare))
 
 
 func _draw_soil(soil: LaneBattle.GraveSoil) -> void:
@@ -484,6 +494,7 @@ func _draw_soil(soil: LaneBattle.GraveSoil) -> void:
 	var danger: float = clampf(soil.age / LaneBattle.SOIL_RISE_TIME, 0.0, 1.0)
 	PropFigure.draw_mound(self, base, minf(_effects.appearance(soil), 1.0), danger, _time + soil.tile)
 	if soil.compost_progress > 0.0:
+		SceneryArt.glow(self, base, Vector2(56.0, 26.0), Color(Palette.THORN.lightened(0.3), 0.6 * soil.compost_progress))
 		draw_arc(base, 26.0, -PI / 2.0, -PI / 2.0 + TAU * soil.compost_progress, 32, Palette.AMBER, 4.0, true)
 
 
@@ -500,6 +511,15 @@ func _draw_roots(from: Vector2, to: Vector2) -> void:
 func _draw_health(base: Vector2, ratio: float, tint: Color) -> void:
 	if ratio >= 1.0:
 		return
-	var origin: Vector2 = base + Vector2(-25.0, 6.0)
-	draw_rect(Rect2(origin, Vector2(50.0, 5.0)), Palette.GROUND)
-	draw_rect(Rect2(origin, Vector2(50.0 * clampf(ratio, 0.0, 1.0), 5.0)), tint)
+	var left: Vector2 = base + Vector2(-23.0, 9.0)
+	var right: Vector2 = left + Vector2(46.0, 0.0)
+	_draw_bar(left, right, 9.0, Palette.GROUND)
+	if ratio > 0.0:
+		_draw_bar(left, left.lerp(right, ratio), 5.0, tint)
+		draw_line(left + Vector2(0.0, -1.2), left.lerp(right, ratio) + Vector2(0.0, -1.2), Color(tint.lightened(0.5), 0.7), 1.2, true)
+
+
+func _draw_bar(from: Vector2, to: Vector2, width: float, tint: Color) -> void:
+	draw_line(from, to, tint, width, true)
+	draw_circle(from, width * 0.5, tint, true, -1.0, true)
+	draw_circle(to, width * 0.5, tint, true, -1.0, true)

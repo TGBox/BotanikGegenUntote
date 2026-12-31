@@ -90,7 +90,7 @@ Alle Modi sind von Anfang an offen (`scripts/gameplay/game_mode.gd`).
 
 Schriften: Grenze Gotisch und Alegreya Sans, beide unter der SIL Open Font License (`assets/fonts/`). Knöpfe und Tafeln zeichnet `paper_style.gd`.
 
-Die Kulissen zeichnet der Code in `scripts/visuals/`. Alle Figuren sind Puppen aus einzelnen Vektorteilen: Die Teile liegen als SVG in `assets/sprites/figures/`, Posen und Bewegungen stehen je Figur in `scripts/visuals/puppets/`. Welche Puppe zu welchem Wesen gehört, steht in `puppet_catalog.gd`. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
+Jede Landschaft hat eigene Farben, Pflanzen, Silhouetten und eigenes Wetter (`scripts/visuals/landscape.gd`). Ein Level folgt seinem Kapitel oder nennt im `level_catalog.gd` unter `landscape` eine andere. Die Teile dafür liegen als SVG in `assets/sprites/scenery/`, ihre Tabellen stehen in `scenery_art.gd`. Boden und Nebel malen zwei Shader in `assets/shaders/`, Treffer, Staub und Laub steuert `battle_effects.gd`. Alle Figuren sind Puppen aus einzelnen Vektorteilen: Die Teile liegen als SVG in `assets/sprites/figures/`, Posen und Bewegungen stehen je Figur in `scripts/visuals/puppets/`. Welche Puppe zu welchem Wesen gehört, steht in `puppet_catalog.gd`. Farbe von Mond und Nebel legt jedes Level im `level_catalog.gd` fest.
 
 Musik und Geräusche sind selbst komponiert und komplett synthetisch. `tools/audio/generate_audio.py` erzeugt sie neu (benötigt Python mit numpy sowie ffmpeg).
 

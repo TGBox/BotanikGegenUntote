@@ -1,8 +1,13 @@
 # Changelog
 
+## SemVer v0.4.0
+
+- 2026-12-31 (e313f32): feat(visuals): give every landscape its own scenery, ground and battle effects
+
 ## SemVer v0.3.0
 
-- 2026-12-31 (40b7f38): feat(visuals): rebuild all figures as animated vector puppets
+- 2026-12-31 (bb05fcc): Merge pull request #5 from TGBox/feature/figuren-puppen
+- 2026-12-31 (3633863): feat(visuals): rebuild all figures as animated vector puppets
 
 ## SemVer v0.2.1
 

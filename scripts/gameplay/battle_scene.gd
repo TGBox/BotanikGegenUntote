@@ -22,6 +22,8 @@ var _cards: Array[BattleCard] = []
 @onready var _field: BattleField = $Field
 @onready var _alley_layer: AlleyLayer = $AlleyLayer
 @onready var _backdrop: ForestBackdrop = $Backdrop
+@onready var _floor: ForestFloor = $Floor
+@onready var _fireflies: Fireflies = $Fireflies
 @onready var _sounds: BattleSounds = $Sounds
 @onready var _overlay: BattleOverlay = $HUD/Root/Overlay
 @onready var _sap_sign: Control = $HUD/Root/SapSign
@@ -65,7 +67,10 @@ func _ready() -> void:
 	_map_button.pressed.connect(_leave_to.bind(MAP_SCENE if _is_journey() else MODES_SCENE))
 	_map_button.text = "Zur Karte" if _is_journey() else "Zu den Spielmodi"
 	GameManager.pause_toggled.connect(func(_paused: bool) -> void: _update_hud())
-	_backdrop.set_mood(_level["light"], _level["has_moon"])
+	var landscape: Landscape.Kind = Landscape.of_level(_level, LevelCatalog.chapter_of(_level_index) if _is_journey() else 0)
+	_backdrop.set_mood(_level["light"], _level["has_moon"], landscape)
+	_floor.set_mood(_level["light"], landscape)
+	_fireflies.set_mood(_level["light"], landscape)
 	var has_boss: bool = _is_journey() and LevelCatalog.has_boss(_level)
 	SoundManager.play_music("boss" if has_boss else "battle")
 	_start_battle()
