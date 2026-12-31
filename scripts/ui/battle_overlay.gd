@@ -86,7 +86,14 @@ func _draw_boss(boss: LaneBattle.Enemy) -> void:
 		tint = Palette.VIOLET
 	elif boss.kind == LaneBattle.EnemyKind.DEEP_ADMIRAL:
 		tint = Palette.WATER
+	elif boss.kind == LaneBattle.EnemyKind.FROST_GIANT:
+		tint = FrostLayer.COLD.darkened(0.2)
 	draw_rect(filled, tint)
+	# His ice lies over the health until it bursts.
+	if boss.has_armour:
+		var armour: Rect2 = BOSS_AREA
+		armour.size = Vector2(BOSS_AREA.size.x * clampf(boss.shield / LaneBattle.GIANT_ARMOUR, 0.0, 1.0), 5.0)
+		draw_rect(armour, Color.WHITE)
 
 
 func _draw_banner() -> void:

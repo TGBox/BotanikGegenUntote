@@ -29,6 +29,9 @@ const DEFENDERS: Dictionary = {
 	LaneBattle.DefenderKind.FIRE_SALAMANDER: preload("fire_salamander.gd"),
 	LaneBattle.DefenderKind.SUNDEW: preload("sundew.gd"),
 	LaneBattle.DefenderKind.STAG_BEETLE: preload("stag_beetle.gd"),
+	LaneBattle.DefenderKind.DORMOUSE: preload("dormouse.gd"),
+	LaneBattle.DefenderKind.HOLLY: preload("holly.gd"),
+	LaneBattle.DefenderKind.LYNX: preload("lynx.gd"),
 }
 const ENEMIES: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: preload("bone_servant.gd"),
@@ -55,6 +58,10 @@ const ENEMIES: Dictionary = {
 	LaneBattle.EnemyKind.JELLY_BRIDE: preload("jelly_bride.gd"),
 	LaneBattle.EnemyKind.ANCHOR_HAULER: preload("anchor_hauler.gd"),
 	LaneBattle.EnemyKind.DEEP_ADMIRAL: preload("deep_admiral.gd"),
+	LaneBattle.EnemyKind.ICE_SKATER: preload("ice_skater.gd"),
+	LaneBattle.EnemyKind.SNOWMAN: preload("snowman.gd"),
+	LaneBattle.EnemyKind.FROST_ARCHER: preload("frost_archer.gd"),
+	LaneBattle.EnemyKind.FROST_GIANT: preload("frost_giant.gd"),
 }
 
 static var _defenders: Dictionary = {}

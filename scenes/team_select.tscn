@@ -49,7 +49,7 @@ offset_right = 1246.0
 offset_bottom = 500.0
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 10
-columns = 8
+columns = 9
 
 [node name="HintPanel" type="PanelContainer" parent="."]
 offset_left = 34.0

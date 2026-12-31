@@ -28,6 +28,10 @@ const NAMES: Dictionary = {
 	LaneBattle.EnemyKind.JELLY_BRIDE: "Quallenbraut",
 	LaneBattle.EnemyKind.ANCHOR_HAULER: "Ankerschlepper",
 	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Der Admiral der Tiefe",
+	LaneBattle.EnemyKind.ICE_SKATER: "Schlittschuhläuferin",
+	LaneBattle.EnemyKind.SNOWMAN: "Schneemann",
+	LaneBattle.EnemyKind.FROST_ARCHER: "Frostschütze",
+	LaneBattle.EnemyKind.FROST_GIANT: "Der Reifriese",
 }
 const HINTS: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: "Schwach, kommt aber in Massen.",
@@ -54,6 +58,10 @@ const HINTS: Dictionary = {
 	LaneBattle.EnemyKind.JELLY_BRIDE: "Ihr Schleier brennt. Wer sie beißt, nimmt selbst Schaden. Schüsse sind sicherer.",
 	LaneBattle.EnemyKind.ANCHOR_HAULER: "Schlägt einmal mit dem Anker zu und lässt ihn dann liegen. Ohne Anker wird er schnell.",
 	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Ruft Sturmfluten und schickt Wogen durch die vollste Reihe. Ein Damm bricht sie.",
+	LaneBattle.EnemyKind.ICE_SKATER: "Gleitet mit einer Pirouette am ersten Verteidiger vorbei. Der zweite hält sie auf.",
+	LaneBattle.EnemyKind.SNOWMAN: "Fällt er auseinander, rollt sein Kopf schnell weiter. Feuer schmilzt ihn ganz.",
+	LaneBattle.EnemyKind.FROST_ARCHER: "Schießt aus der Ferne Eiszapfen auf den Ersten in seiner Reihe.",
+	LaneBattle.EnemyKind.FROST_GIANT: "Lässt Eiszapfen vom Himmel fallen und ruft die Kälte. Bricht sein Eis, wird er schneller.",
 }
 const LORE: Dictionary = {
 	LaneBattle.EnemyKind.BONE_SERVANT: "Hat vergessen, wem er dient. Geht zur Sicherheit weiter.",
@@ -80,4 +88,8 @@ const LORE: Dictionary = {
 	LaneBattle.EnemyKind.JELLY_BRIDE: "Sagte Ja, ohne nach dem Beruf des Bräutigams zu fragen. Kapitän.",
 	LaneBattle.EnemyKind.ANCHOR_HAULER: "Man sagte ihm, er solle den Anker nicht loslassen. Das war vor zweihundert Jahren.",
 	LaneBattle.EnemyKind.DEEP_ADMIRAL: "Ging mit seinem Schiff unter. Das Schiff hat ihm das nie verziehen.",
+	LaneBattle.EnemyKind.ICE_SKATER: "Brach vor hundert Wintern im Eis ein und übt seitdem dieselbe Kür.",
+	LaneBattle.EnemyKind.SNOWMAN: "Kinder haben ihn gebaut. An die Möhre erinnert er sich noch.",
+	LaneBattle.EnemyKind.FROST_ARCHER: "Hat noch nie danebengeschossen. Es hat nur niemand gezählt.",
+	LaneBattle.EnemyKind.FROST_GIANT: "Er wollte nur, dass der Winter bleibt. Der Frühling hat nie gefragt.",
 }

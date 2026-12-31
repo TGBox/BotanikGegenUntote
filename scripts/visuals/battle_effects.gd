@@ -45,6 +45,9 @@ class Seen extends RefCounted:
 	var flinch_timer: float = FLINCH_TIME * 0.5
 	var place: Vector2
 	var motion: FigureMotion = FigureMotion.new()
+	## Hoard timer of a dormouse in the previous frame.
+	var hoard: float = 0.0
+	var is_head: bool = false
 
 
 ## A figure that is still falling over after it left the battle.
@@ -88,11 +91,13 @@ func _process(delta: float) -> void:
 		heart_hit_age = 0.0
 		_shake_heart()
 	_life_rings = _battle.life_rings
+	_follow_roots()
 	var present: Dictionary = {}
 	for defender: LaneBattle.Defender in _battle.defenders:
 		_track(present, defender, defender.health, BattleField.ground_point(defender.lane, defender.position), delta)
 	for enemy: LaneBattle.Enemy in _battle.enemies:
 		_track(present, enemy, enemy.health + enemy.shield, BattleField.ground_point(enemy.visible_lane, enemy.position), delta)
+	_follow_winter()
 	for soil: LaneBattle.GraveSoil in _battle.soils:
 		_track(present, soil, 1.0 - soil.compost_progress, BattleField.ground_point(soil.lane, soil.tile), delta)
 	for thing: RefCounted in _seen:
@@ -283,7 +288,7 @@ func _show_end(thing: RefCounted, seen: Seen) -> void:
 	var soil: LaneBattle.GraveSoil = thing as LaneBattle.GraveSoil
 	if soil != null:
 		if soil.compost_progress >= 1.0:
-			_gather_sap(seen.place)
+			_gather_sap(seen.place, _battle.compost_sap)
 		return
 	if thing is LaneBattle.Defender:
 		_scatter(&"leaf", middle, seen.place.y, 11, 150.0)
@@ -299,7 +304,7 @@ func _show_end(thing: RefCounted, seen: Seen) -> void:
 
 
 ## Drops of sap fly to the counter in the upper left corner.
-func _gather_sap(place: Vector2) -> void:
+func _gather_sap(place: Vector2, amount: int) -> void:
 	_spread_wave(place, Vector2(60.0, 22.0), Color(Palette.AMBER, 0.8), 0.5)
 	for index: int in range(7):
 		var drop: Piece = _add(&"drop", place + Vector2(randf_range(-16.0, 16.0), -10.0), randf_range(0.7, 1.0))
@@ -309,8 +314,44 @@ func _gather_sap(place: Vector2) -> void:
 		drop.lifetime = 0.75 + index * 0.06
 	var note: Note = Note.new()
 	note.place = place + Vector2(-16.0, -34.0)
-	note.text = "+%d" % _battle.compost_sap
+	note.text = "+%d" % amount
 	_notes.append(note)
+
+
+## Earth and leaves fly wherever a root of the heart tree breaks through.
+func _follow_roots() -> void:
+	for root: LaneBattle.SleepingRoot in _battle.roots:
+		if not root.is_striking():
+			continue
+		var place: Vector2 = BattleField.ground_point(root.lane, root.front())
+		_scatter(&"crumb", place, place.y, 3, 190.0, 1.2)
+		_scatter(&"leaf", place + Vector2(0.0, -20.0), place.y, 1, 150.0)
+		_raise_dust(place, 2, Color(Palette.ROOT.lightened(0.3), 0.6), 1.3)
+
+
+## Sap from a hoard, a snowman that falls apart, and bursting ice.
+func _follow_winter() -> void:
+	for defender: LaneBattle.Defender in _battle.defenders:
+		var seen: Seen = _seen.get(defender)
+		if seen != null and defender.kind == LaneBattle.DefenderKind.DORMOUSE:
+			if defender.shot_timer < seen.hoard:
+				_gather_sap(seen.place, LaneBattle.DORMOUSE_SAP)
+			seen.hoard = defender.shot_timer
+	for enemy: LaneBattle.Enemy in _battle.enemies:
+		var seen: Seen = _seen.get(enemy)
+		var has_lost_part: bool = enemy.is_head or (enemy.kind == LaneBattle.EnemyKind.FROST_GIANT and not enemy.has_armour)
+		if seen != null and has_lost_part and not seen.is_head:
+			seen.is_head = true
+			_scatter(&"shard", seen.place + Vector2(0.0, -50.0), seen.place.y, 5 if enemy.is_head else 16, 260.0, 1.4)
+			_raise_dust(seen.place, 9, Color(0.9, 0.96, 1.0, 0.8), 1.5)
+	for hail: LaneBattle.Hail in _battle.hails:
+		if hail.delay < 0.04:
+			var place: Vector2 = BattleField.ground_point(hail.lane, hail.tile)
+			_scatter(&"shard", place + Vector2(0.0, -14.0), place.y, 5, 170.0)
+	if _battle.frost.age < 0.05:
+		for lane: int in range(LaneBattle.LANE_COUNT):
+			for tile: int in range(0, LaneBattle.TILE_COUNT, 2):
+				_raise_dust(BattleField.ground_point(lane, tile + 0.5 * (lane % 2)), 1, Color(0.88, 0.95, 1.0, 0.6), 1.3)
 
 
 ## A lost life ring shakes leaves out of the crown.

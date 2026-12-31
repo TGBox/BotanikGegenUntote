@@ -11,6 +11,7 @@ const NO_TILE: Vector2i = Vector2i(-1, -1)
 const FIGURE_SCALE: float = 0.85
 const HEAVY_SCALE: float = 1.2
 const FLIGHT_HEIGHT: float = 90.0
+const LEAP_HEIGHT: float = 46.0
 const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
 const LANE_ORIGIN: Vector2 = Vector2(210.0, 190.0)
 const HEART_PLACE: Vector2 = Vector2(99.0, 606.0)
@@ -25,6 +26,7 @@ const SHOT_INTERVALS: Dictionary = {
 	LaneBattle.DefenderKind.GREY_HERON: LaneBattle.HERON_INTERVAL,
 	LaneBattle.DefenderKind.FIRE_SALAMANDER: LaneBattle.SALAMANDER_INTERVAL,
 	LaneBattle.DefenderKind.STAG_BEETLE: LaneBattle.BEETLE_INTERVAL,
+	LaneBattle.DefenderKind.LYNX: LaneBattle.LYNX_INTERVAL,
 }
 const ABILITY_INTERVALS: Dictionary = {
 	LaneBattle.EnemyKind.WISP: LaneBattle.WISP_INTERVAL,
@@ -36,6 +38,8 @@ const ABILITY_INTERVALS: Dictionary = {
 	LaneBattle.EnemyKind.BEACHCOMBER: LaneBattle.LOOT_INTERVAL,
 	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: LaneBattle.BEAM_INTERVAL,
 	LaneBattle.EnemyKind.DEEP_ADMIRAL: LaneBattle.ADMIRAL_INTERVAL,
+	LaneBattle.EnemyKind.FROST_ARCHER: LaneBattle.ICICLE_INTERVAL,
+	LaneBattle.EnemyKind.FROST_GIANT: LaneBattle.GIANT_INTERVAL,
 }
 
 var battle: LaneBattle = null
@@ -86,6 +90,8 @@ func _advance_puppets(delta: float) -> void:
 func _defender_charge(defender: LaneBattle.Defender) -> float:
 	if defender.kind == LaneBattle.DefenderKind.GHOST_STAG:
 		return 1.0 - defender.shot_timer / LaneBattle.STAG_INTERVAL
+	if defender.kind == LaneBattle.DefenderKind.DORMOUSE:
+		return defender.shot_timer / LaneBattle.DORMOUSE_INTERVAL
 	if not SHOT_INTERVALS.has(defender.kind):
 		return 0.0
 	return FigureMotion.READY_CHARGE if defender.shot_timer <= 0.0 else 1.0 - defender.shot_timer / float(SHOT_INTERVALS[defender.kind])
@@ -149,18 +155,24 @@ func _draw() -> void:
 	if battle == null:
 		return
 	HeartTreeFigure.draw(self, HEART_PLACE, _time, battle.life_rings, _effects.heart_hit_age)
+	for root: LaneBattle.SleepingRoot in battle.roots:
+		RootLayer.draw_bed(self, root, _time)
 	_draw_gate_glow()
 	_draw_hover()
 	_draw_ground()
+	FrostLayer.draw_ice(self, battle, _time)
 	TideLayer.draw_water(self, battle, _time)
 	for soil: LaneBattle.GraveSoil in battle.soils:
 		_draw_soil(soil)
 	_draw_auras()
 	for lane: int in range(LaneBattle.LANE_COUNT):
 		_draw_lane_figures(lane)
+		RootLayer.draw_strike(self, battle.roots[lane])
 		TideLayer.draw_shallows(self, battle, lane, _time)
 	TideLayer.draw_surges(self, battle, _time)
 	TideLayer.draw_beams(self, battle, _time)
+	FrostLayer.draw_icicles(self, battle, _time)
+	FrostLayer.draw_cold(self, battle, _time)
 	for projectile: LaneBattle.Projectile in battle.projectiles:
 		var center: Vector2 = ground_point(projectile.lane, projectile.position) + Vector2(0.0, -46.0)
 		_draw_trail(projectile, center)
@@ -197,7 +209,8 @@ func _draw_lane_figures(lane: int) -> void:
 	for defender: LaneBattle.Defender in battle.defenders:
 		if defender.lane != lane:
 			continue
-		var base: Vector2 = ground_point(lane, defender.position)
+		var base: Vector2 = ground_point(defender.visible_lane, defender.position)
+		base.y -= _leap_height(defender)
 		DefenderFigure.draw(
 			self, defender.kind, base, _grown_scale(defender) * _size_of(defender), _time,
 			0.0, 1.0, _effects.hit_flash(defender), _effects.motion_of(defender), defender
@@ -211,6 +224,8 @@ func _draw_lane_figures(lane: int) -> void:
 			draw_arc(base + Vector2(0.0, -36.0), 42.0, 0.0, TAU, 32, Color(Palette.AMBER, 0.25 + 0.5 * defender.resin / LaneBattle.RESIN_STRENGTH), 3.0, true)
 		if defender.stun_time > 0.0 and defender.is_netted:
 			TideLayer.draw_net(self, base, defender.stun_time, _time)
+		elif defender.stun_time > 0.0 and defender.is_frozen:
+			FrostLayer.draw_block(self, base, defender.stun_time, _time)
 		elif defender.stun_time > 0.0:
 			_draw_fright(base + Vector2(0.0, -88.0))
 	for enemy: LaneBattle.Enemy in battle.enemies:
@@ -236,6 +251,16 @@ func _draw_lane_figures(lane: int) -> void:
 		if enemy.daze_time > 0.0:
 			TideLayer.draw_daze(self, base + Vector2(0.0, -92.0 * _size_of(enemy)), _time)
 		_draw_health(base, enemy.health / enemy.max_health, Palette.VIOLET)
+
+
+## A lynx flies in an arc, highest halfway to her prey.
+func _leap_height(defender: LaneBattle.Defender) -> float:
+	if defender.kind != LaneBattle.DefenderKind.LYNX or not defender.is_charging or defender.prey == null:
+		return 0.0
+	var place: Vector2 = Vector2(defender.position, defender.visible_lane)
+	var from_home: float = place.distance_to(Vector2(defender.tile, defender.lane))
+	var to_prey: float = place.distance_to(Vector2(defender.prey.position, defender.prey.lane))
+	return LEAP_HEIGHT * sin(clampf(from_home / maxf(from_home + to_prey, 0.01), 0.0, 1.0) * PI)
 
 
 func _draw_fallen(figure: BattleEffects.Fallen) -> void:
@@ -494,6 +519,10 @@ func _draw_hover() -> void:
 			_draw_reach(0, int(LaneBattle.HERON_RANGE))
 		LaneBattle.DefenderKind.FIRE_SALAMANDER:
 			_draw_reach(0, int(LaneBattle.SALAMANDER_RANGE))
+		LaneBattle.DefenderKind.LYNX:
+			_draw_reach(LaneBattle.LYNX_LANE_REACH, int(LaneBattle.LYNX_RANGE))
+		LaneBattle.DefenderKind.DORMOUSE, LaneBattle.DefenderKind.HOLLY:
+			_draw_reach(0, 0)
 		_:
 			_draw_reach(0, 1)
 	if allowed:

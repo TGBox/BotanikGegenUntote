@@ -9,6 +9,7 @@ uniform vec4 earth : source_color;
 uniform vec4 dead : source_color;
 uniform vec4 glow : source_color;
 uniform float wetness = 0.0;
+uniform float snow = 0.0;
 uniform vec2 origin = vec2(210.0, 190.0);
 uniform vec2 tile_size = vec2(100.0, 104.0);
 
@@ -50,9 +51,9 @@ void fragment() {
 	float bare = smoothstep(0.69, 0.73, cloud(place / 60.0 + 31.0));
 	color = mix(color, earth.rgb * (0.85 + 0.3 * noise(place / 6.0)), bare * 0.55);
 
-	// Short strokes of grass.
+	// Short strokes of grass, unless snow covers them.
 	float stroke = noise(vec2(place.x / 2.6, place.y / 11.0));
-	color *= 1.0 + 0.16 * smoothstep(0.74, 0.86, stroke) - 0.12 * smoothstep(0.24, 0.12, stroke);
+	color *= 1.0 + (0.16 * smoothstep(0.74, 0.86, stroke) - 0.12 * smoothstep(0.24, 0.12, stroke)) * (1.0 - snow);
 
 	// A soft groove runs between the tiles.
 	vec2 edge = abs(fract(tile + 0.5) - 0.5) * tile_size;

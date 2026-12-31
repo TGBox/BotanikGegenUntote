@@ -310,6 +310,10 @@ def create_sounds() -> dict[str, np.ndarray]:
         "scream": mix(1.3, (0, 0.6, fade(glide(1.2, 980, 620), 0.02, 0.6)), (0, 0.5, fade(glide(1.2, 1310, 830), 0.02, 0.6)), (0, 0.4, fade(noise(1.2, 900, 4200), 0.02, 0.7))),
         "swoop": mix(0.8, (0, 0.8, fade(noise(0.6, 400, 2200), 0.2, 0.3)), (0.05, 0.4, fade(glide(0.2, 420, 300), 0.02, 0.1)), (0.24, 0.4, fade(glide(0.22, 400, 280), 0.02, 0.12))),
         "clang": mix(1.2, (0, 0.9, drum(0.5, 130, 45)), (0, 0.5, fade(glide(1.0, 640, 630) * np.exp(-5 * seconds(1.0)), 0.002, 0.2)), (0, 0.35, fade(glide(1.0, 1510, 1490) * np.exp(-8 * seconds(1.0)), 0.002, 0.2))),
+        "roots": mix(1.5, (0, 0.9, drum(0.9, 95, 32)), *[(0.05 + index * 0.09, 0.75 - index * 0.06, crack(0.22, 250, 2600, 18)) for index in range(7)], *[(0.08 + index * 0.12, 0.5, drum(0.2, 150 - index * 9, 60)) for index in range(5)], (0.1, 0.35, fade(glide(1.2, 70, 140), 0.2, 0.7))),
+        "freeze": mix(1.3, (0, 0.5, fade(noise(1.1, 2500, 9000), 0.35, 0.6)), *[(0.1 + index * 0.08, 0.45, harp(note, 0.5)) for index, note in enumerate(["B6", "F#6", "D6", "B5"])], (0.35, 0.5, crack(0.6, 2500, 9500, 12))),
+        "shatter": mix(1.0, (0, 0.9, crack(0.25, 1800, 9500, 24)), (0.04, 0.5, tune(["E7", "B6", "G6", "D6"], 0.05, lambda note: harp(note, 0.4), 0.7)), (0, 0.5, drum(0.3, 200, 80))),
+        "pounce": mix(0.6, (0, 0.7, fade(noise(0.4, 300, 1900), 0.14, 0.2)), (0.02, 0.5, fade(glide(0.35, 190, 330), 0.05, 0.15)), (0.3, 0.6, drum(0.2, 170, 70))),
     }
 
 

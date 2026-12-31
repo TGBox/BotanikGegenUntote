@@ -1,7 +1,7 @@
 class_name Fireflies
 extends Node2D
 
-## Everything that drifts through the air: fireflies, leaves, embers or rain.
+## Everything that drifts through the air: fireflies, leaves, embers, rain or snow.
 
 @export var count: int = 16
 @export var area: Rect2 = Rect2(0.0, 90.0, 1280.0, 560.0)
@@ -38,6 +38,8 @@ func _draw() -> void:
 			_draw_leaves(7, &"dry_leaf", 60.0)
 		Landscape.Weather.RAIN:
 			_draw_rain(70)
+		Landscape.Weather.SNOW:
+			_draw_snow(80)
 
 
 ## A fixed place for every index, spread evenly over the area.
@@ -82,3 +84,14 @@ func _draw_rain(amount: int) -> void:
 			var age: float = fposmod(_time * 1.7 + home.x * 9.0, 1.0)
 			var splash: Vector2 = Vector2(fposmod(home.x * 7.3, 1.0) * area.size.x, 210.0 + home.y * 380.0)
 			SceneryArt.wave(self, splash, Vector2(13.0, 4.5) * age, Color(light.lightened(0.4), 0.35 * (1.0 - age)))
+
+
+## Large flakes fall in front, small ones behind them.
+func _draw_snow(amount: int) -> void:
+	for index: int in range(amount):
+		var home: Vector2 = _home(index)
+		var size: float = 0.25 + 0.2 * (index % 4)
+		var fall: float = fposmod(home.y + _time * (0.04 + 0.075 * size), 1.0)
+		var x: float = fposmod(home.x * area.size.x - _time * 22.0 * (0.5 + size), area.size.x + 30.0) - 15.0
+		var center: Vector2 = area.position + Vector2(x + sin(_time * 0.9 + index * 1.7) * 14.0, fall * area.size.y)
+		SceneryArt.effect(self, &"flake", center, _time * 0.5 * sin(index * 2.0) + index, Vector2.ONE * size, Color(0.92, 0.97, 1.0, 0.3 + 0.55 * size))

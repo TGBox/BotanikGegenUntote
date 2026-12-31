@@ -70,6 +70,8 @@ func test_blessings_change_the_battle() -> bool:
 	BlessingCatalog.apply(BlessingCatalog.Kind.MORNING_DEW, battle)
 	BlessingCatalog.apply(BlessingCatalog.Kind.DEEP_ROOTS, battle)
 	BlessingCatalog.apply(BlessingCatalog.Kind.OLD_BARK, battle)
+	battle.roots[1].is_awake = true
+	battle.roots[1].age = 9.0
 	battle.place(LaneBattle.DefenderKind.THORN_WOLF, 0, 9)
 	battle.spawn_enemy(LaneBattle.EnemyKind.BONE_SERVANT, 1, LaneBattle.HEART_POSITION)
 	battle.step(0.01)

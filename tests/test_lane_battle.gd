@@ -27,6 +27,12 @@ func _quiet_battle() -> LaneBattle:
 	return LaneBattle.new(waves)
 
 
+## The root of this lane has already struck.
+func _spend_root(battle: LaneBattle, lane: int) -> void:
+	battle.roots[lane].is_awake = true
+	battle.roots[lane].age = 9.0
+
+
 func _run(battle: LaneBattle, seconds: float) -> void:
 	for _index: int in range(roundi(seconds / STEP)):
 		battle.step(STEP)
@@ -177,6 +183,7 @@ func test_lady_turns_soil_into_shield() -> bool:
 
 func test_breakthrough_costs_life_ring() -> bool:
 	var battle: LaneBattle = _quiet_battle()
+	_spend_root(battle, 0)
 	battle.spawn_enemy(SERVANT, 0, 0.0)
 	_run(battle, 3.0)
 	return _assert_true(battle.life_rings == LaneBattle.MAX_LIFE_RINGS - 1 and battle.enemies.is_empty(), "Breakthrough must cost one ring")
@@ -522,6 +529,7 @@ func test_bosses_ignore_toads_and_old_bark() -> bool:
 	battle.step(STEP)
 	var is_steady: bool = queen.position < 8.0 and queen.ability_timer > 5.0
 	battle.spares_first_breakthrough = true
+	_spend_root(battle, 0)
 	queen.position = LaneBattle.HEART_POSITION
 	battle.step(STEP)
 	return _assert_true(is_steady and battle.outcome == LaneBattle.Outcome.LOST, "Bosses must not be pushed or spared")

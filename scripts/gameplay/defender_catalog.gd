@@ -28,6 +28,9 @@ const NAMES: Dictionary = {
 	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Feuersalamander",
 	LaneBattle.DefenderKind.SUNDEW: "Sonnentau",
 	LaneBattle.DefenderKind.STAG_BEETLE: "Hirschkäfer",
+	LaneBattle.DefenderKind.DORMOUSE: "Siebenschläfer",
+	LaneBattle.DefenderKind.HOLLY: "Stechpalme",
+	LaneBattle.DefenderKind.LYNX: "Luchs",
 }
 const HINTS: Dictionary = {
 	LaneBattle.DefenderKind.THORN_WOLF: "Beißt Gegner auf seinem Feld und den Feldern daneben.",
@@ -54,6 +57,9 @@ const HINTS: Dictionary = {
 	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Spuckt Gift. Es brennt 5 Sekunden weiter, und vergiftete Wunden lassen sich nicht nähen.",
 	LaneBattle.DefenderKind.SUNDEW: "Klebt einen Gegner fest und verdaut ihn. Von ihm bleibt nicht einmal Totenerde übrig.",
 	LaneBattle.DefenderKind.STAG_BEETLE: "Packt den ersten Gegner und wirft ihn vier Felder zurück. Schwere Brocken zwickt er kräftig.",
+	LaneBattle.DefenderKind.DORMOUSE: "Schläft und gräbt dabei alle sieben Sekunden etwas Saft aus seinem Vorrat.",
+	LaneBattle.DefenderKind.HOLLY: "Immergrün und zäh. Wer in sie beißt, sticht sich. Kälte macht ihr nichts aus.",
+	LaneBattle.DefenderKind.LYNX: "Springt Gegner in seiner und den Reihen daneben an und kehrt auf sein Feld zurück.",
 }
 const LORE: Dictionary = {
 	LaneBattle.DefenderKind.THORN_WOLF: "Knurrt im Wind. Meint es meistens nicht so.",
@@ -80,4 +86,7 @@ const LORE: Dictionary = {
 	LaneBattle.DefenderKind.FIRE_SALAMANDER: "Wird bei Regen erst richtig munter. Endlich fragt jemand nach ihm.",
 	LaneBattle.DefenderKind.SUNDEW: "Freut sich über jeden Besuch. Besonders über den, der bleibt.",
 	LaneBattle.DefenderKind.STAG_BEETLE: "Hat noch nie einen Streit angefangen. Nur geworfen.",
+	LaneBattle.DefenderKind.DORMOUSE: "Weckt man ihn vor dem Frühling, hat er dafür nur ein Gähnen übrig.",
+	LaneBattle.DefenderKind.HOLLY: "Hat als Einzige im Winter noch Farbe und lässt das alle wissen.",
+	LaneBattle.DefenderKind.LYNX: "Seine Ohren hören den Schnee fallen. Er findet ihn zu laut.",
 }

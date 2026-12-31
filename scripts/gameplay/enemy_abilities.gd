@@ -207,6 +207,47 @@ static func command_sea(battle: LaneBattle, admiral: LaneBattle.Enemy, delta: fl
 		battle.tide.call_storm(LaneBattle.STORM_REACH, LaneBattle.STORM_TIME)
 
 
+## Holds the icicle ready until somebody stands in its way.
+static func throw_icicle(battle: LaneBattle, archer: LaneBattle.Enemy, delta: float) -> void:
+	archer.ability_timer = minf(archer.ability_timer + delta, LaneBattle.ICICLE_INTERVAL)
+	if archer.ability_timer < LaneBattle.ICICLE_INTERVAL:
+		return
+	for defender: LaneBattle.Defender in battle.defenders:
+		var distance: float = archer.position - defender.position
+		if defender.lane == archer.lane and distance > 0.0 and distance <= LaneBattle.ICICLE_RANGE and not defender.is_charging:
+			var icicle: LaneBattle.Icicle = LaneBattle.Icicle.new()
+			icicle.lane = archer.lane
+			icicle.position = archer.position - 0.4
+			battle.icicles.append(icicle)
+			archer.ability_timer = 0.0
+			return
+
+
+## Hail and cold snaps take turns. His ice bursts into two snowmen.
+static func rule_winter(battle: LaneBattle, giant: LaneBattle.Enemy, delta: float) -> void:
+	if giant.has_armour and (giant.shield <= 0.0 or giant.health < giant.max_health * 0.5):
+		giant.has_armour = false
+		giant.shield = 0.0
+		for lane: int in [giant.lane - 1, giant.lane + 1]:
+			if lane >= 0 and lane < LaneBattle.LANE_COUNT:
+				battle.spawn_enemy(LaneBattle.EnemyKind.SNOWMAN, lane, minf(giant.position + 0.5, LaneBattle.SPAWN_POSITION))
+	giant.ability_timer += delta
+	if giant.ability_timer < LaneBattle.GIANT_INTERVAL:
+		return
+	giant.ability_timer = 0.0
+	giant.sea_calls += 1
+	if giant.sea_calls % 2 == 0:
+		battle.frost.call_early()
+		return
+	var victims: Array[LaneBattle.Defender] = battle.defenders.duplicate()
+	for _index: int in range(mini(LaneBattle.HAIL_COUNT, victims.size())):
+		var victim: LaneBattle.Defender = victims.pop_at(battle.random_index(victims.size()))
+		var hail: LaneBattle.Hail = LaneBattle.Hail.new()
+		hail.lane = victim.lane
+		hail.tile = victim.tile
+		battle.hails.append(hail)
+
+
 static func _fullest_lane(battle: LaneBattle) -> int:
 	var counts: Array[int] = []
 	counts.resize(LaneBattle.LANE_COUNT)

@@ -324,3 +324,39 @@ static func throw_back(battle: LaneBattle, beetle: LaneBattle.Defender, delta: f
 	target.take_damage(LaneBattle.BEETLE_DAMAGE)
 	target.flight_left = LaneBattle.BEETLE_THROW
 	target.trapped_time = 0.0
+
+
+static func dig_up_hoard(battle: LaneBattle, dormouse: LaneBattle.Defender, delta: float) -> void:
+	dormouse.shot_timer += delta
+	if dormouse.shot_timer >= LaneBattle.DORMOUSE_INTERVAL:
+		dormouse.shot_timer = 0.0
+		dormouse.has_acted = true
+		battle.sap += LaneBattle.DORMOUSE_SAP
+
+
+## The lynx leaps at an enemy, even in a neighbouring lane, and trots back.
+static func pounce(battle: LaneBattle, lynx: LaneBattle.Defender, delta: float) -> void:
+	var place: Vector2 = Vector2(lynx.position, lynx.visible_lane)
+	if lynx.is_charging:
+		if lynx.prey == null or lynx.prey.health <= 0.0 or not battle.enemies.has(lynx.prey):
+			lynx.is_charging = false
+			lynx.prey = null
+			return
+		var goal: Vector2 = Vector2(lynx.prey.position - 0.4, lynx.prey.lane)
+		place = place.move_toward(goal, LaneBattle.LYNX_SPEED * delta)
+		if place.is_equal_approx(goal):
+			lynx.prey.take_damage(LaneBattle.LYNX_DAMAGE)
+			_get_stung(lynx, lynx.prey, 1.0)
+			lynx.is_charging = false
+			lynx.prey = null
+	else:
+		place = place.move_toward(Vector2(lynx.tile, lynx.lane), LaneBattle.LYNX_RETURN_SPEED * delta)
+		lynx.shot_timer = maxf(lynx.shot_timer - delta, 0.0)
+		if lynx.shot_timer <= 0.0:
+			lynx.prey = battle.find_target(lynx, LaneBattle.LYNX_LANE_REACH, LaneBattle.LYNX_RANGE)
+			if lynx.prey != null:
+				lynx.has_acted = true
+				lynx.is_charging = true
+				lynx.shot_timer = LaneBattle.LYNX_INTERVAL
+	lynx.position = place.x
+	lynx.visible_lane = place.y

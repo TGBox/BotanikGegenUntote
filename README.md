@@ -31,9 +31,9 @@ godot --path .
 
 ## 🌲 Prototyp „Wurzelwacht“
 
-Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 24 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
+Eigenständiges Lane-Defense-Spiel (Arbeitstitel): Waldgeister verteidigen den Herzbaum gegen das Totenreich. Startszene ist `scenes/main_menu.tscn`, danach folgen Levelkarte, Teamauswahl (bis zu 5 von 27 Verteidigern) und Level, die Regeln und Balance-Werte stehen in `scripts/gameplay/lane_battle.gd`, die Fähigkeiten in `defender_abilities.gd` und `enemy_abilities.gd`.
 
-Achtundzwanzig Level in vier Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Das Waldbuch beschreibt alle Figuren. Gerettete Lebensringe schalten Segen frei (`blessing_catalog.gd`), einer davon darf mit in den Kampf. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
+Sechsunddreißig Level in fünf Kapiteln mit je 4 Reihen (`scripts/gameplay/level_catalog.gd`). Wer ein Level gewinnt, öffnet das nächste und schaltet in den meisten davon einen Verteidiger frei. Der Fortschritt liegt in `user://progress.cfg`. Das Waldbuch beschreibt alle Figuren. Gerettete Lebensringe schalten Segen frei (`blessing_catalog.gd`), einer davon darf mit in den Kampf. Reihenfolge und Reihen der Gegner wechseln von Runde zu Runde.
 
 Ein Kauf lässt sich 8 Sekunden lang zum vollen Preis zurücknehmen (Knopf „Rückgängig“ oder Z), solange der Verteidiger noch nichts getan hat. Danach gibt das Ausgraben (X oder Rechtsklick) höchstens die Hälfte zurück.
 
@@ -108,6 +108,10 @@ Jede Landschaft hat eigene Farben, Pflanzen, Silhouetten und eigenes Wetter (`sc
 Musik und Geräusche sind selbst komponiert und komplett synthetisch. `tools/audio/generate_audio.py` erzeugt sie neu (benötigt Python mit numpy sowie ffmpeg).
 
 Im vierten Kapitel steigt das Wasser (`tide.gd`): Bei Flut laufen die Toten schneller und Verteidiger handeln langsamer, dafür ruht die Totenerde und verdorrter Boden erholt sich. Wasser, Wellen und Netze zeichnet `scripts/visuals/tide_layer.gd`.
+
+Im fünften Kapitel kommt die Kälte (`frost.gd`): Kälteeinbrüche kündigen sich an und frieren jeden Verteidiger ohne Nachbarn für einige Sekunden ein. Danach liegt Eis auf freien Feldern, auf dem die Toten schneller gleiten. Bepflanzen bricht das Eis, der Feuersalamander schmilzt es. Eis, Hagel und Frost zeichnet `scripts/visuals/frost_layer.gd`.
+
+Neben jeder Reihe schläft eine Wurzel des Herzbaums. Erreicht ein Gegner das Ende seiner Reihe, schlägt sie einmal pro Kampf durch die ganze Reihe und reißt alle normalen Gegner mit. Bosse verletzt sie nur und wirft sie zurück. Erst danach kosten Durchbrüche Lebensringe. Gezeichnet wird sie in `scripts/visuals/root_layer.gd`.
 
 Auf Quellen heilen Verteidiger von selbst. Verdorrte Felder sind gesperrt, bis Kompost oder eine Tauschnecke sie belebt.
 

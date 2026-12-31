@@ -64,9 +64,9 @@ offset_left = 40.0
 offset_top = 176.0
 offset_right = 690.0
 offset_bottom = 500.0
-theme_override_constants/h_separation = 10
+theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 10
-columns = 6
+columns = 7
 
 [node name="NameLabel" type="Label" parent="."]
 offset_left = 730.0

@@ -79,7 +79,8 @@ func test_every_level_can_be_won_with_unlocked_defenders() -> bool:
 		for random_seed: int in range(1, SEEDS + 1):
 			var battle: LaneBattle = _play(LevelCatalog.LEVELS[index], _create_plan(index), random_seed)
 			all_won = all_won and battle.outcome == LaneBattle.Outcome.WON
-			summary += " %d Ringe/%.0f s" % [battle.life_rings, battle.elapsed]
+			var spent: int = battle.roots.filter(func(root: LaneBattle.SleepingRoot) -> bool: return root.is_awake).size()
+			summary += " %d Ringe/%d Wurzeln/%.0f s" % [battle.life_rings, spent, battle.elapsed]
 		print("Balance Level %d:%s" % [index + 1, summary])
 	return _assert_true(all_won, "Every level must be winnable")
 

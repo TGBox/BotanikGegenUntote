@@ -35,6 +35,9 @@ const GUESTS: Dictionary = {
 	LaneBattle.EnemyKind.JELLY_BRIDE: Vector2i(4, 19),
 	LaneBattle.EnemyKind.LIGHTHOUSE_KEEPER: Vector2i(5, 21),
 	LaneBattle.EnemyKind.ANCHOR_HAULER: Vector2i(7, 22),
+	LaneBattle.EnemyKind.ICE_SKATER: Vector2i(3, 20),
+	LaneBattle.EnemyKind.FROST_ARCHER: Vector2i(5, 23),
+	LaneBattle.EnemyKind.SNOWMAN: Vector2i(5, 24),
 }
 
 
