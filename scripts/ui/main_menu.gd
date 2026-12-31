@@ -52,7 +52,7 @@ func _draw() -> void:
 		DefenderFigure.draw(self, _defenders[index], Vector2(500.0 + index * 160.0, GROUND_LINE), Vector2.ONE * 1.45, _time + index * 0.9)
 	for index: int in range(SHOWN_ENEMIES):
 		var enemy: LaneBattle.Enemy = EnemyFigure.model(_enemies[index])
-		EnemyFigure.draw(self, enemy, Vector2(1050.0 + index * 130.0, GROUND_LINE), Vector2.ONE * 1.45, _time + index, 0.0, 0.0)
+		EnemyFigure.draw(self, enemy, Vector2(1050.0 + index * 130.0, GROUND_LINE), Vector2.ONE * 1.45, _time + index)
 
 
 func _describe_journey() -> void:

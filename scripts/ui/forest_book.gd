@@ -51,7 +51,7 @@ func _draw() -> void:
 		DefenderFigure.draw(self, _kind, PORTRAIT_PLACE, Vector2.ONE * PORTRAIT_SCALE, _time)
 	elif _known.has(_kind):
 		var figure_scale: float = BOSS_SCALE if LaneBattle.HEAVY_KINDS.has(_kind) else PORTRAIT_SCALE
-		EnemyFigure.draw(self, EnemyFigure.model(_kind), PORTRAIT_PLACE, Vector2.ONE * figure_scale, _time, 0.0, 0.0)
+		EnemyFigure.draw(self, EnemyFigure.model(_kind), PORTRAIT_PLACE, Vector2.ONE * figure_scale, _time)
 
 
 func _show_side(shows_enemies: bool) -> void:
@@ -77,7 +77,7 @@ func _create_entry(kind: int) -> Button:
 	var shows_enemies: bool = _shows_enemies
 	entry.draw.connect(func() -> void:
 		if shows_enemies:
-			EnemyFigure.draw(entry, EnemyFigure.model(kind), Vector2(52.0, 88.0), Vector2.ONE * 0.72, 1.0, 0.0, 0.0)
+			EnemyFigure.draw(entry, EnemyFigure.model(kind), Vector2(52.0, 88.0), Vector2.ONE * 0.72, 1.0)
 		else:
 			DefenderFigure.draw(entry, kind, Vector2(50.0, 86.0), Vector2.ONE * 0.8)
 	)

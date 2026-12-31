@@ -1,8 +1,13 @@
 # Changelog
 
+## SemVer v0.3.0
+
+- 2026-12-31 (40b7f38): feat(visuals): rebuild all figures as animated vector puppets
+
 ## SemVer v0.2.1
 
-- 2026-12-26 (ad9deaa): fix: fix icon usage
+- 2026-12-26 (5b05bfd): Merge pull request #4 from TGBox/icon-fix
+- 2026-12-26 (ea0c656): fix: fix icon usage
 
 ## SemVer v0.2.0
 
