@@ -25,9 +25,10 @@ func _ready() -> void:
 	# Painting once spares weak graphics chips the shader in every frame.
 	_picture.size = Vector2i(AREA.size * PICTURE_SCALE)
 	_picture.disable_3d = true
-	_picture.canvas_transform = Transform2D(0.0, Vector2.ONE * PICTURE_SCALE, 0.0, -AREA.position * PICTURE_SCALE)
 	_picture.add_child(_ground)
 	add_child(_picture)
+	# The viewport knows its canvas only once it is in the tree.
+	_picture.canvas_transform = Transform2D(0.0, Vector2.ONE * PICTURE_SCALE, 0.0, -AREA.position * PICTURE_SCALE)
 	set_mood(Palette.AMBER, landscape)
 
 
