@@ -1,11 +1,17 @@
 # Changelog
 
+## SemVer v0.7.0
+
+- 2027-01-01 (db400b7): fix: fix project data not getting recognized
+
 ## SemVer v0.6.0
 
-- 2026-12-31 (d96a33f): feat(gameplay): add sleeping roots and the fifth chapter with frost and ice
+- 2026-12-31 (2d50ddb): Merge pull request #7 from TGBox/feature/fuenftes-kapitel
+- 2026-12-31 (cedecee): feat(gameplay): add sleeping roots and the fifth chapter with frost and ice
 
 ## SemVer v0.5.0
 
+- 2026-12-31 (642da82): Merge pull request #6 from TGBox/feature/umgebung
 - 2026-12-31 (5497ea8): feat(gameplay): add the fourth chapter with tides, new figures and the admiral
 
 ## SemVer v0.4.0

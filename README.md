@@ -27,6 +27,12 @@ Oder im Godot Project Manager auf **Importieren** klicken und die Datei `project
 godot --path .
 ```
 
+Nach einem `git pull` oder Branch-Wechsel mit neuen Dateien liest Godot das Projekt beim direkten Start nicht neu ein. Dann fehlen Klassen und Bilder, und im Kampf erscheinen laufend Fehler wie `Invalid access to property or key 'awaits_call' on a base object of type 'Nil'`. Vorher einmal den Editor öffnen, in VS Code die Aufgabe „Godot: Projekt neu einlesen“ starten oder:
+
+```bash
+godot --headless --import --path .
+```
+
 ---
 
 ## 🌲 Prototyp „Wurzelwacht“
